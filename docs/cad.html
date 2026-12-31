@@ -1289,18 +1289,39 @@
         return false;
       }
 
+      let pinchWorldMid = null;
+      let twoFingerActive = false;
+
+      function getCanvasCoords(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: ((clientX - rect.left) / rect.width) * W,
+          y: ((clientY - rect.top) / rect.height) * H
+        };
+      }
+
       // Pointer / Touch Events
       function onPointerDown(ev) {
         if (ev.touches && ev.touches.length === 2) {
           ev.preventDefault();
           dragging = false;
-          pinchStartDist = Math.hypot(
-            ev.touches[0].clientX - ev.touches[1].clientX,
-            ev.touches[0].clientY - ev.touches[1].clientY
-          );
+          dragStart = null;
+          dragCurrent = null;
+          twoFingerActive = true;
+          const p0 = getCanvasCoords(ev.touches[0].clientX, ev.touches[0].clientY);
+          const p1 = getCanvasCoords(ev.touches[1].clientX, ev.touches[1].clientY);
+          pinchStartDist = Math.hypot(p1.x - p0.x, p1.y - p0.y) || 1;
           pinchStartZoom = viewZoom;
+          const midX = (p0.x + p1.x) / 2;
+          const midY = (p0.y + p1.y) / 2;
+          pinchWorldMid = {
+            x: (midX - viewPanX) / viewZoom,
+            y: (midY - viewPanY) / viewZoom
+          };
+          redraw();
           return;
         }
+        if (twoFingerActive) return;
         const touch = ev.touches ? ev.touches[0] : ev;
         if (!touch) return;
 
@@ -1413,16 +1434,21 @@
       }
 
       function onPointerMove(ev) {
-        if (ev.touches && ev.touches.length === 2 && pinchStartDist > 0) {
+        if (ev.touches && ev.touches.length === 2 && pinchStartDist > 0 && pinchWorldMid) {
           ev.preventDefault();
-          const d = Math.hypot(
-            ev.touches[0].clientX - ev.touches[1].clientX,
-            ev.touches[0].clientY - ev.touches[1].clientY
-          );
-          viewZoom = Math.max(0.5, Math.min(3.5, pinchStartZoom * (d / pinchStartDist)));
+          const p0 = getCanvasCoords(ev.touches[0].clientX, ev.touches[0].clientY);
+          const p1 = getCanvasCoords(ev.touches[1].clientX, ev.touches[1].clientY);
+          const d = Math.hypot(p1.x - p0.x, p1.y - p0.y) || 1;
+          const nextZoom = Math.max(0.4, Math.min(4.0, pinchStartZoom * (d / pinchStartDist)));
+          const midX = (p0.x + p1.x) / 2;
+          const midY = (p0.y + p1.y) / 2;
+          viewZoom = nextZoom;
+          viewPanX = midX - pinchWorldMid.x * nextZoom;
+          viewPanY = midY - pinchWorldMid.y * nextZoom;
           redraw();
           return;
         }
+        if (twoFingerActive) return;
         const touch = ev.touches ? ev.touches[0] : ev;
         if (!touch) return;
         if (dragging && activeTool === 'pan' && panStart) {
@@ -1448,8 +1474,22 @@
         }
       }
 
-      function onPointerUp() {
-        pinchStartDist = 0;
+      function onPointerUp(ev) {
+        if (ev && ev.touches) {
+          if (ev.touches.length === 0) {
+            twoFingerActive = false;
+            pinchStartDist = 0;
+            pinchWorldMid = null;
+          } else if (twoFingerActive) {
+            pinchStartDist = 0;
+            pinchWorldMid = null;
+            return;
+          }
+        } else {
+          twoFingerActive = false;
+          pinchStartDist = 0;
+          pinchWorldMid = null;
+        }
         if (!dragging) return;
         dragging = false;
         if (activeTool === 'pan') { panStart = null; return; }
