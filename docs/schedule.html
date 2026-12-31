@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>吉曜工程｜工程進度表</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --navy: #0f172a;
+      --blue: #2563eb;
+      --amber: #f59e0b;
+      --green: #10b981;
+      --red: #ef4444;
+      --purple: #8b5cf6;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 14px;
+      padding-bottom: 40px;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: linear-gradient(135deg, #0f172a, #1e3a8a);
+      color: #fff;
+      padding: 12px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      box-shadow: 0 2px 10px rgba(15,23,42,.2);
+    }
+    .brand { display: flex; align-items: center; gap: 8px; }
+    .brand-bar { width: 4px; height: 22px; background: var(--amber); border-radius: 2px; }
+    .brand h1 { margin: 0; font-size: 16px; font-weight: 800; }
+    .brand small { display: block; font-size: 11px; color: #cbd5e1; }
+    .top-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .btn {
+      border: none; border-radius: 8px; padding: 7px 11px; font-size: 12.5px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+      transition: opacity .15s;
+    }
+    .btn:active { opacity: .8; }
+    .btn-amber { background: var(--amber); color: #111827; }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-navy { background: var(--navy); color: #fff; }
+    .btn-outline { background: #fff; color: var(--ink); border: 1px solid var(--border); }
+    .btn-ghost { background: rgba(255,255,255,.14); color: #fff; border: 1px solid rgba(255,255,255,.25); }
+    .btn-danger { background: #fee2e2; color: #b91c1c; }
+    .btn-xs { padding: 4px 8px; font-size: 11.5px; }
+
+    .wrap { max-width: 1240px; margin: 0 auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 8px; }
+    .kpi {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 10px 12px;
+    }
+    .kpi .label { font-size: 11.5px; color: var(--muted); }
+    .kpi .val { font-size: 20px; font-weight: 800; margin-top: 2px; }
+    .kpi.warn .val { color: var(--red); }
+    .kpi.ok .val { color: var(--green); }
+    .kpi.blue .val { color: var(--blue); }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .card-head {
+      padding: 11px 14px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      background: #f8fafc;
+    }
+    .card-head h2 { margin: 0; font-size: 14.5px; font-weight: 800; }
+    .card-body { padding: 12px 14px; }
+
+    .month-nav { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .month-title { font-weight: 800; font-size: 15px; min-width: 110px; text-align: center; }
+
+    .legend { display: flex; gap: 8px; flex-wrap: wrap; font-size: 11.5px; align-items: center; }
+    .legend-item { display: inline-flex; align-items: center; gap: 4px; }
+    .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+    .gantt-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .gantt-table {
+      width: 100%; border-collapse: collapse; min-width: 820px; font-size: 12px;
+    }
+    .gantt-table th, .gantt-table td {
+      border: 1px solid #e2e8f0; text-align: center; padding: 4px 2px;
+    }
+    .gantt-table th { background: #f8fafc; color: var(--muted); font-weight: 700; }
+    .gantt-table th.col-site, .gantt-table td.col-site {
+      position: sticky; left: 0; z-index: 5; background: #fff;
+      text-align: left; padding: 6px 8px; min-width: 168px; max-width: 210px;
+      box-shadow: 2px 0 4px rgba(15,23,42,.05);
+    }
+    .gantt-table th.col-site { background: #f1f5f9; z-index: 6; }
+    .gantt-table th.today-col, .gantt-table td.today-col { background: #fef9c3 !important; }
+    .gantt-table th.weekend { background: #f1f5f9; color: #94a3b8; }
+    .bar-cell { height: 22px; border-radius: 4px; font-size: 10px; color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+    .overlap-badge { display: inline-block; background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; border-radius: 6px; padding: 1px 6px; font-size: 11px; font-weight: 700; }
+    .overdue-badge { display: inline-block; background: #dc2626; color: #fff; border-radius: 6px; padding: 1px 6px; font-size: 10.5px; font-weight: 700; }
+    .status-pill { display: inline-block; border-radius: 99px; padding: 2px 7px; font-size: 10.5px; font-weight: 700; }
+
+    .site-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; }
+    .site-card {
+      border: 1px solid var(--border); border-radius: 10px; padding: 11px 12px;
+      background: #fff; display: flex; flex-direction: column; gap: 7px;
+    }
+    .site-card.overdue { border-color: #fca5a5; background: #fffbfb; }
+    .progress-track { height: 8px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 99px; transition: width .2s; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,42,.55); z-index: 60;
+      display: none; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: 14px; width: 100%; max-width: 480px;
+      max-height: 90vh; overflow-y: auto; padding: 16px;
+      box-shadow: 0 20px 50px rgba(0,0,0,.25);
+    }
+    .modal h3 { margin: 0 0 10px 0; font-size: 16px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .form-full { grid-column: 1 / -1; }
+    .field label { display: block; font-size: 11.5px; font-weight: 700; color: var(--muted); margin-bottom: 3px; }
+    .field input, .field select, .field textarea {
+      width: 100%; padding: 8px 9px; border: 1px solid #cbd5e1; border-radius: 8px;
+      font-size: 13.5px; font-family: inherit;
+    }
+    .toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; color: #fff; padding: 9px 16px; border-radius: 99px;
+      font-size: 12.5px; font-weight: 700; z-index: 90; display: none;
+      box-shadow: 0 8px 24px rgba(0,0,0,.25);
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-bar"></div>
+      <div>
+        <h1>吉曜工程｜工程進度表</h1>
+        <small>STEP 1 案場開工 ＋ STEP 4 多案場月進度排程</small>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="btn btn-ghost" id="btn-sync-cloud" type="button">☁️ 帶入日報表案場</button>
+      <button class="btn btn-ghost" id="btn-copy-line" type="button">📋 複製 LINE 進度</button>
+      <button class="btn btn-amber" id="btn-new-task" type="button">＋ 新增案場 / 工班排程</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="kpi-grid">
+      <div class="kpi blue"><div class="label">進行中工項</div><div class="val" id="kpi-active">0</div></div>
+      <div class="kpi warn"><div class="label">⚠️ 逾期未完工</div><div class="val" id="kpi-overdue">0</div></div>
+      <div class="kpi"><div class="label">⚡ 本月撞期天數</div><div class="val" id="kpi-overlap">0</div></div>
+      <div class="kpi ok"><div class="label">已完工結案</div><div class="val" id="kpi-done">0</div></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div class="month-nav">
+          <button class="btn btn-outline btn-xs" id="btn-prev-m" type="button">◀ 上月</button>
+          <span class="month-title" id="month-label">2026年 12月</span>
+          <button class="btn btn-outline btn-xs" id="btn-next-m" type="button">下月 ▶</button>
+          <button class="btn btn-outline btn-xs" id="btn-today" type="button">本月</button>
+        </div>
+        <div class="legend" id="crew-legend"></div>
+      </div>
+      <div class="card-body" style="padding:8px;">
+        <div id="overlap-banner" style="margin-bottom:8px;"></div>
+        <div class="gantt-scroll">
+          <table class="gantt-table" id="gantt-table"></table>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>案場開工與進度卡片（點「📷 去拍照」直接切換原生相機）</h2>
+        <select id="filter-status" style="padding:5px 8px;border-radius:8px;border:1px solid var(--border);font-size:12.5px;">
+          <option value="ALL">全部狀態</option>
+          <option value="施工中">施工中</option>
+          <option value="規劃中">規劃中</option>
+          <option value="驗收中">驗收中</option>
+          <option value="已完工">已完工</option>
+        </select>
+      </div>
+      <div class="card-body">
+        <div class="site-grid" id="site-cards"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="task-modal">
+    <div class="modal">
+      <h3 id="modal-title">新增案場 / 工班排程</h3>
+      <form id="task-form" class="form-grid">
+        <input type="hidden" id="f-id" />
+        <div class="field form-full">
+          <label>案場 / 工地名稱 *</label>
+          <input id="f-site" required placeholder="例如：林口機電廠房 B1F" />
+        </div>
+        <div class="field">
+          <label>工程編號（選填）</label>
+          <input id="f-code" placeholder="如：115-JY-012" />
+        </div>
+        <div class="field">
+          <label>工班 / 工項分類</label>
+          <select id="f-crew">
+            <option value="配管拉線">配管／拉線</option>
+            <option value="配電盤插座">配電盤／開關插座</option>
+            <option value="照明弱電">照明／弱電</option>
+            <option value="給排水消防">給排水／消防</option>
+            <option value="缺失驗收">缺失改善／驗收</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>進場日期 *</label>
+          <input id="f-start" type="date" required />
+        </div>
+        <div class="field">
+          <label>預計完工日 *</label>
+          <input id="f-end" type="date" required />
+        </div>
+        <div class="field">
+          <label>目前狀態</label>
+          <select id="f-status">
+            <option value="規劃中">規劃中</option>
+            <option value="施工中" selected>施工中</option>
+            <option value="驗收中">驗收中</option>
+            <option value="已完工">已完工</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>完成進度（<span id="f-pct-lbl">0</span>%）</label>
+          <input id="f-pct" type="range" min="0" max="100" step="5" value="0" />
+        </div>
+        <div class="field form-full">
+          <label>負責人 / 班底（選填）</label>
+          <input id="f-leader" placeholder="例如：王主任、陳師傅" />
+        </div>
+        <div class="field form-full">
+          <label>施工範圍與備註</label>
+          <textarea id="f-note" rows="2" placeholder="輸入重要里程碑、業主配合事項或注意事項..."></textarea>
+        </div>
+        <div class="form-full" style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
+          <button class="btn btn-outline" id="btn-cancel-modal" type="button">取消</button>
+          <button class="btn btn-blue" type="submit">儲存排程</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'jiyao_schedule_v1';
+      const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbxWPXIF5MrP5HDUM3Z3NFEV_g1npacQPlf9Yfg5sqMn1Fmu36Pj-7NxlTvf242qJAWg9w/exec';
+
+      const CREW_META = {
+        '配管拉線': { label: '配管／拉線', color: '#2563eb' },
+        '配電盤插座': { label: '配電盤／插座', color: '#f59e0b' },
+        '照明弱電': { label: '照明／弱電', color: '#10b981' },
+        '給排水消防': { label: '給排水／消防', color: '#8b5cf6' },
+        '缺失驗收': { label: '缺失／驗收', color: '#ef4444' }
+      };
+
+      function fmtDate(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${dd}`;
+      }
+
+      const todayStr = fmtDate(new Date());
+      let viewYear = new Date().getFullYear();
+      let viewMonth = new Date().getMonth() + 1;
+
+      function defaultTasks() {
+        const ym = `${viewYear}-${String(viewMonth).padStart(2, '0')}`;
+        return [
+          {
+            id: 'T_DEMO_1',
+            site: '示範案場 A棟 1F',
+            code: '115-JY-001',
+            crew: '配管拉線',
+            start: `${ym}-02`,
+            end: `${ym}-12`,
+            status: '施工中',
+            pct: 65,
+            leader: '吉曜工班',
+            note: 'EMT 配管與主幹線拉線'
+          },
+          {
+            id: 'T_DEMO_2',
+            site: '示範案場 A棟 1F',
+            code: '115-JY-001',
+            crew: '配電盤插座',
+            start: `${ym}-10`,
+            end: `${ym}-20`,
+            status: '規劃中',
+            pct: 15,
+            leader: '吉曜工班',
+            note: '分電盤安裝與插座定位'
+          }
+        ];
+      }
+
+      let tasks = [];
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        tasks = raw ? JSON.parse(raw) : defaultTasks();
+        if (!Array.isArray(tasks)) tasks = defaultTasks();
+      } catch (_) {
+        tasks = defaultTasks();
+      }
+
+      function saveTasks() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks)); } catch (_) {}
+      }
+
+      function esc(s) {
+        return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove('show'), 2800);
+      }
+
+      function isOverdue(t) {
+        return t.status !== '已完工' && Number(t.pct) < 100 && t.end && t.end < todayStr;
+      }
+
+      function renderLegend() {
+        document.getElementById('crew-legend').innerHTML = Object.values(CREW_META).map(m =>
+          `<span class="legend-item"><span class="dot" style="background:${m.color}"></span>${m.label}</span>`
+        ).join('');
+      }
+
+      function renderAll() {
+        document.getElementById('month-label').textContent = `${viewYear}年 ${viewMonth}月`;
+        const daysInMonth = new Date(viewYear, viewMonth, 0).getDate();
+        const ym = `${viewYear}-${String(viewMonth).padStart(2, '0')}`;
+
+        // KPIs
+        const activeCnt = tasks.filter(t => t.status === '施工中' || t.status === '驗收中').length;
+        const overdueCnt = tasks.filter(isOverdue).length;
+        const doneCnt = tasks.filter(t => t.status === '已完工' || Number(t.pct) >= 100).length;
+
+        // Overlap detection per day of current month
+        const dayCounts = {};
+        for (let d = 1; d <= daysInMonth; d++) {
+          const ds = `${ym}-${String(d).padStart(2, '0')}`;
+          dayCounts[d] = tasks.filter(t => t.status !== '已完工' && t.start <= ds && t.end >= ds).length;
+        }
+        const overlapDays = Object.entries(dayCounts).filter(([, c]) => c >= 2).map(([d]) => Number(d));
+
+        document.getElementById('kpi-active').textContent = activeCnt;
+        document.getElementById('kpi-overdue').textContent = overdueCnt;
+        document.getElementById('kpi-overlap').textContent = overlapDays.length;
+        document.getElementById('kpi-done').textContent = doneCnt;
+
+        const overlapEl = document.getElementById('overlap-banner');
+        overlapEl.innerHTML = overlapDays.length > 0
+          ? `<span class="overlap-badge">⚡ 本月有 ${overlapDays.length} 天同時有 2 組以上工班重疊施工（${overlapDays.slice(0, 8).map(d => d + '日').join('、')}${overlapDays.length > 8 ? '…' : ''}），請留意人力調度</span>`
+          : `<span style="font-size:12px;color:#10b981;font-weight:700;">✅ 本月排程無工班重疊衝突</span>`;
+
+        // Gantt table
+        const tbl = document.getElementById('gantt-table');
+        let headHtml = `<thead><tr><th class="col-site">案場 / 工班</th>`;
+        for (let d = 1; d <= daysInMonth; d++) {
+          const dt = new Date(viewYear, viewMonth - 1, d);
+          const ds = `${ym}-${String(d).padStart(2, '0')}`;
+          const isWk = dt.getDay() === 0 || dt.getDay() === 6;
+          const isTd = ds === todayStr;
+          const ov = dayCounts[d] >= 2 ? 'style="color:#dc2626;"' : '';
+          headHtml += `<th class="${isTd ? 'today-col' : ''} ${isWk ? 'weekend' : ''}" ${ov}>${d}</th>`;
+        }
+        headHtml += `</tr></thead>`;
+
+        const monthStart = `${ym}-01`;
+        const monthEnd = `${ym}-${String(daysInMonth).padStart(2, '0')}`;
+        const visibleTasks = tasks.filter(t => !(t.end < monthStart || t.start > monthEnd));
+
+        let bodyHtml = '<tbody>';
+        if (visibleTasks.length === 0) {
+          bodyHtml += `<tr><td colspan="${daysInMonth + 1}" style="padding:20px;color:#64748b;">本月尚無排程，請點右上角「＋ 新增案場 / 工班排程」</td></tr>`;
+        } else {
+          visibleTasks.forEach(t => {
+            const crew = CREW_META[t.crew] || CREW_META['配管拉線'];
+            const ovd = isOverdue(t);
+            bodyHtml += `<tr><td class="col-site">
+              <div style="font-weight:800;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(t.site)}</div>
+              <div style="font-size:11px;color:#64748b;display:flex;align-items:center;gap:4px;margin-top:2px;">
+                <span class="dot" style="background:${crew.color}"></span>${esc(crew.label)} · ${t.pct}%
+                ${ovd ? '<span class="overdue-badge">逾期</span>' : ''}
+              </div>
+            </td>`;
+            for (let d = 1; d <= daysInMonth; d++) {
+              const ds = `${ym}-${String(d).padStart(2, '0')}`;
+              const isTd = ds === todayStr;
+              const inRange = t.start <= ds && t.end >= ds;
+              if (inRange) {
+                const bg = ovd ? '#dc2626' : crew.color;
+                bodyHtml += `<td class="${isTd ? 'today-col' : ''}" style="padding:2px 1px;"><div class="bar-cell" style="background:${bg};" title="${esc(t.site)} (${t.start}~${t.end})"></div></td>`;
+              } else {
+                bodyHtml += `<td class="${isTd ? 'today-col' : ''}"></td>`;
+              }
+            }
+            bodyHtml += `</tr>`;
+          });
+        }
+        bodyHtml += '</tbody>';
+        tbl.innerHTML = headHtml + bodyHtml;
+
+        // Site Cards
+        const filterStatus = document.getElementById('filter-status').value;
+        const cardTasks = tasks.filter(t => filterStatus === 'ALL' || t.status === filterStatus);
+        const cardsEl = document.getElementById('site-cards');
+        if (cardTasks.length === 0) {
+          cardsEl.innerHTML = `<div style="color:#64748b;padding:14px;">目前篩選條件下無案場排程</div>`;
+        } else {
+          cardsEl.innerHTML = cardTasks.map(t => {
+            const crew = CREW_META[t.crew] || CREW_META['配管拉線'];
+            const ovd = isOverdue(t);
+            return `
+              <div class="site-card ${ovd ? 'overdue' : ''}">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;">
+                  <div>
+                    <div style="font-weight:800;font-size:14.5px;">${esc(t.site)}</div>
+                    <div style="font-size:11.5px;color:#64748b;">
+                      ${t.code ? '編號：' + esc(t.code) + ' · ' : ''}<span style="color:${crew.color};font-weight:700;">${esc(crew.label)}</span>
+                    </div>
+                  </div>
+                  <div style="display:flex;gap:4px;align-items:center;">
+                    ${ovd ? '<span class="overdue-badge">⚠️ 逾期</span>' : ''}
+                    <span class="status-pill" style="background:#e2e8f0;color:#0f172a;">${esc(t.status)}</span>
+                  </div>
+                </div>
+                <div style="font-size:12px;color:#334155;">
+                  工期：<strong>${esc(t.start)}</strong> ～ <strong>${esc(t.end)}</strong>${t.leader ? ' · 負責：' + esc(t.leader) : ''}
+                </div>
+                <div>
+                  <div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:3px;">
+                    <span>完成進度</span><strong>${t.pct}%</strong>
+                  </div>
+                  <div class="progress-track">
+                    <div class="progress-fill" style="width:${t.pct}%;background:${ovd ? '#dc2626' : crew.color};"></div>
+                  </div>
+                </div>
+                ${t.note ? `<div style="font-size:11.5px;color:#64748b;">備註：${esc(t.note)}</div>` : ''}
+                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:2px;">
+                  ${window.AndroidBridge ? `<button class="btn btn-navy btn-xs" data-shoot="${esc(t.site)}" type="button">📷 去拍此工地</button>` : ''}
+                  <button class="btn btn-outline btn-xs" data-edit="${esc(t.id)}" type="button">編輯</button>
+                  <button class="btn btn-outline btn-xs" data-done="${esc(t.id)}" type="button">✅ 標記完工</button>
+                  <button class="btn btn-danger btn-xs" data-del="${esc(t.id)}" type="button">刪除</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      // Modal logic
+      const modal = document.getElementById('task-modal');
+      const pctInput = document.getElementById('f-pct');
+      pctInput.addEventListener('input', () => {
+        document.getElementById('f-pct-lbl').textContent = pctInput.value;
+      });
+
+      function openModal(editTask) {
+        document.getElementById('modal-title').textContent = editTask ? '編輯案場排程' : '新增案場 / 工班排程';
+        document.getElementById('f-id').value = editTask ? editTask.id : '';
+        document.getElementById('f-site').value = editTask ? editTask.site : '';
+        document.getElementById('f-code').value = editTask ? (editTask.code || '') : '';
+        document.getElementById('f-crew').value = editTask ? editTask.crew : '配管拉線';
+        document.getElementById('f-start').value = editTask ? editTask.start : todayStr;
+        const nextWeek = new Date(); nextWeek.setDate(nextWeek.getDate() + 7);
+        document.getElementById('f-end').value = editTask ? editTask.end : fmtDate(nextWeek);
+        document.getElementById('f-status').value = editTask ? editTask.status : '施工中';
+        pctInput.value = editTask ? editTask.pct : 0;
+        document.getElementById('f-pct-lbl').textContent = pctInput.value;
+        document.getElementById('f-leader').value = editTask ? (editTask.leader || '') : '';
+        document.getElementById('f-note').value = editTask ? (editTask.note || '') : '';
+        modal.classList.add('open');
+      }
+
+      document.getElementById('btn-new-task').addEventListener('click', () => openModal(null));
+      document.getElementById('btn-cancel-modal').addEventListener('click', () => modal.classList.remove('open'));
+
+      document.getElementById('task-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('f-id').value || ('T_' + Date.now());
+        const start = document.getElementById('f-start').value;
+        const end = document.getElementById('f-end').value;
+        if (end < start) {
+          showToast('預計完工日不可早於進場日期');
+          return;
+        }
+        const item = {
+          id,
+          site: document.getElementById('f-site').value.trim(),
+          code: document.getElementById('f-code').value.trim(),
+          crew: document.getElementById('f-crew').value,
+          start,
+          end,
+          status: document.getElementById('f-status').value,
+          pct: Number(pctInput.value) || 0,
+          leader: document.getElementById('f-leader').value.trim(),
+          note: document.getElementById('f-note').value.trim()
+        };
+        const idx = tasks.findIndex(t => t.id === id);
+        if (idx >= 0) tasks[idx] = item; else tasks.unshift(item);
+        saveTasks();
+        modal.classList.remove('open');
+        renderAll();
+        showToast('已儲存案場排程');
+        if (window.AndroidBridge && window.AndroidBridge.syncSitesToCamera) {
+          try {
+            const sites = Array.from(new Set(tasks.map(t => t.site).filter(Boolean)));
+            window.AndroidBridge.syncSitesToCamera(JSON.stringify(sites));
+          } catch (_) {}
+        }
+      });
+
+      document.getElementById('btn-prev-m').addEventListener('click', () => {
+        viewMonth--; if (viewMonth < 1) { viewMonth = 12; viewYear--; } renderAll();
+      });
+      document.getElementById('btn-next-m').addEventListener('click', () => {
+        viewMonth++; if (viewMonth > 12) { viewMonth = 1; viewYear++; } renderAll();
+      });
+      document.getElementById('btn-today').addEventListener('click', () => {
+        viewYear = new Date().getFullYear(); viewMonth = new Date().getMonth() + 1; renderAll();
+      });
+      document.getElementById('filter-status').addEventListener('change', renderAll);
+
+      document.addEventListener('click', (e) => {
+        const shootBtn = e.target.closest('[data-shoot]');
+        if (shootBtn && window.AndroidBridge) {
+          window.AndroidBridge.openCameraForSite(shootBtn.getAttribute('data-shoot') || '', '');
+          return;
+        }
+        const editBtn = e.target.closest('[data-edit]');
+        if (editBtn) {
+          const found = tasks.find(t => t.id === editBtn.getAttribute('data-edit'));
+          if (found) openModal(found);
+          return;
+        }
+        const doneBtn = e.target.closest('[data-done]');
+        if (doneBtn) {
+          const found = tasks.find(t => t.id === doneBtn.getAttribute('data-done'));
+          if (found) {
+            found.status = '已完工'; found.pct = 100;
+            saveTasks(); renderAll(); showToast(`已標記「${found.site}」完工`);
+          }
+          return;
+        }
+        const delBtn = e.target.closest('[data-del]');
+        if (delBtn) {
+          const id = delBtn.getAttribute('data-del');
+          tasks = tasks.filter(t => t.id !== id);
+          saveTasks(); renderAll(); showToast('已刪除排程');
+        }
+      });
+
+      document.getElementById('btn-copy-line').addEventListener('click', () => {
+        const lines = [`【吉曜工程｜${viewYear}年${viewMonth}月 工程進度摘要】`];
+        tasks.forEach((t, i) => {
+          const tag = isOverdue(t) ? '⚠️逾期' : t.status;
+          lines.push(`${i + 1}. ${t.site}（${(CREW_META[t.crew] || {}).label || t.crew}）${t.start}~${t.end}｜${t.pct}% [${tag}]`);
+        });
+        const text = lines.join('\n');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast('已複製 LINE 工程進度摘要'));
+        } else {
+          showToast('請長按複製進度文字');
+        }
+      });
+
+      document.getElementById('btn-sync-cloud').addEventListener('click', async () => {
+        showToast('正在從日報表雲端讀取案場清單...');
+        try {
+          const res = await fetch(`${DEFAULT_GAS_URL}?action=fetch&t=${Date.now()}`, { cache: 'no-store' });
+          const data = await res.json();
+          const logs = (data && data.logs) || (data && data.data && data.data.logs) || [];
+          const siteSet = new Set();
+          logs.forEach(l => {
+            const s = String(l.site || l.location || '').trim();
+            if (s && !s.startsWith('請假') && s !== '未指定') siteSet.add(s);
+          });
+          let added = 0;
+          const existing = new Set(tasks.map(t => t.site));
+          const nextWeek = new Date(); nextWeek.setDate(nextWeek.getDate() + 14);
+          siteSet.forEach(s => {
+            if (!existing.has(s)) {
+              tasks.push({
+                id: 'T_CLOUD_' + Date.now() + '_' + added,
+                site: s,
+                code: '',
+                crew: '配管拉線',
+                start: todayStr,
+                end: fmtDate(nextWeek),
+                status: '施工中',
+                pct: 30,
+                leader: '',
+                note: '由日報表雲端同步帶入'
+              });
+              added++;
+            }
+          });
+          saveTasks();
+          renderAll();
+          showToast(`雲端共讀到 ${siteSet.size} 個案場，已新增 ${added} 筆進度卡片`);
+        } catch (err) {
+          showToast('雲端同步失敗，請確認網路連線');
+        }
+      });
+
+      renderLegend();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,4170 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>吉曜工程-日報表 2.0｜側邊欄快速點名・工務日誌與出勤薪資系統</title>
+  <meta name="description" content="吉曜工程專屬工務日報表 2.0：側邊欄快速加入人員、一鍵沿用昨日班底、案場成本統計、薪資分級權限保護，完整相容 Google 試算表雲端同步。" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Cpath d='M12 44h40v6H12zm6-4a14 14 0 0 1 28 0z' fill='%23f59e0b'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #f3f5f8;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --surface-hover: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --ink: #0f172a;
+      --ink-secondary: #475569;
+      --ink-muted: #64748b;
+      --amber: #d97706;
+      --amber-bright: #f59e0b;
+      --amber-soft: #fef3c7;
+      --amber-border: #fcd34d;
+      --blue: #1d4ed8;
+      --blue-soft: #eff6ff;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --emerald-border: #a7f3d0;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --navy: #0f172a;
+      --navy-soft: #1e293b;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 16px 36px rgba(15, 23, 42, 0.16);
+      --sidebar-w: 320px;
+      --header-h: 62px;
+      --font: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", "Segoe UI", sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+    button { cursor: pointer; }
+    a { color: var(--blue); text-decoration: none; }
+    .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+
+    /* ===== Top Header ===== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--navy);
+      color: #f8fafc;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: var(--shadow-sm);
+    }
+    .header-inner {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: nowrap;
+    }
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--amber-bright);
+      color: #111827;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      font-weight: 800;
+    }
+    .brand-title-wrap { min-width: 0; }
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+    .brand-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+    .version-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.18);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      white-space: nowrap;
+    }
+    .brand-sub {
+      font-size: 11.5px;
+      color: #94a3b8;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .hdr-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 11px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.07);
+      color: #f8fafc;
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .hdr-btn:hover { background: rgba(255, 255, 255, 0.14); }
+    .hdr-btn.sync-ok {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.16);
+      color: #a7f3d0;
+    }
+    .hdr-btn.sync-dirty {
+      border-color: rgba(245, 158, 11, 0.6);
+      background: rgba(245, 158, 11, 0.22);
+      color: #fde68a;
+    }
+    .hdr-btn.admin-unlocked {
+      border-color: rgba(16, 185, 129, 0.55);
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+    }
+    .hdr-btn.mobile-only { display: none; }
+
+    /* ===== App Shell (Sidebar + Main) ===== */
+    .app-shell {
+      max-width: 1480px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+      gap: 18px;
+      padding: 16px;
+      align-items: start;
+    }
+
+    /* ===== Quick-Add Staff Sidebar ===== */
+    .sidebar {
+      position: sticky;
+      top: calc(var(--header-h) + 14px);
+      max-height: calc(100vh - var(--header-h) - 28px);
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    .sidebar-head {
+      padding: 14px 14px 12px;
+      background: linear-gradient(180deg, #fffbeb 0%, #ffffff 100%);
+      border-bottom: 1px solid var(--border);
+    }
+    .sidebar-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .sidebar-title {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .sidebar-close-btn {
+      display: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 8px;
+      width: 30px;
+      height: 30px;
+      place-items: center;
+      color: var(--ink-secondary);
+    }
+    .target-date-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: var(--navy);
+      color: #f8fafc;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .target-date-pill .count {
+      background: var(--amber-bright);
+      color: #111827;
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+    .quick-context {
+      display: grid;
+      gap: 7px;
+    }
+    .field-mini label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-bottom: 3px;
+    }
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      outline: none;
+      border-color: var(--amber);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15);
+    }
+    .input-sm, .select-sm {
+      padding: 6px 8px;
+      font-size: 12.5px;
+    }
+    .hours-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+    .seg-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      color: var(--ink-secondary);
+      border-radius: 7px;
+      padding: 5px 4px;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-align: center;
+      transition: all 0.12s ease;
+    }
+    .seg-btn.active {
+      background: var(--navy);
+      color: #ffffff;
+      border-color: var(--navy);
+    }
+    .sidebar-actions-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 8px 13px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-xs { padding: 4px 8px; font-size: 11.5px; border-radius: 7px; }
+    .btn-primary { background: var(--amber); color: #ffffff; }
+    .btn-primary:hover:not(:disabled) { background: #b45309; }
+    .btn-navy { background: var(--navy); color: #ffffff; }
+    .btn-navy:hover:not(:disabled) { background: #1e293b; }
+    .btn-emerald { background: var(--emerald); color: #ffffff; }
+    .btn-emerald:hover:not(:disabled) { background: #047857; }
+    .btn-outline {
+      background: var(--surface);
+      border-color: var(--border-strong);
+      color: var(--ink);
+    }
+    .btn-outline:hover:not(:disabled) { background: var(--surface-hover); }
+    .btn-soft-amber {
+      background: var(--amber-soft);
+      border-color: var(--amber-border);
+      color: #92400e;
+    }
+    .btn-soft-amber:hover:not(:disabled) { background: #fde68a; }
+    .btn-danger-outline {
+      background: var(--red-soft);
+      border-color: #fecaca;
+      color: var(--red);
+    }
+    .btn-danger-outline:hover:not(:disabled) { background: #fee2e2; }
+
+    .sidebar-filter {
+      padding: 10px 14px 8px;
+      border-bottom: 1px solid var(--border);
+      display: grid;
+      gap: 8px;
+      background: var(--surface);
+    }
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--ink-secondary);
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .chip.active {
+      background: var(--amber-soft);
+      border-color: var(--amber-border);
+      color: #92400e;
+      font-weight: 700;
+    }
+    .sidebar-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .staff-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+    .staff-row:hover { border-color: var(--border-strong); background: var(--surface-alt); }
+    .staff-row.checked-in {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+    }
+    .staff-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: #e2e8f0;
+      color: var(--navy);
+      font-weight: 800;
+      font-size: 13px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .staff-row.checked-in .staff-avatar {
+      background: var(--emerald);
+      color: #ffffff;
+    }
+    .staff-info { flex: 1; min-width: 0; }
+    .staff-name-line {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .staff-name {
+      font-weight: 800;
+      font-size: 13.5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .staff-group-tag {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: #f1f5f9;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+    .staff-meta {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .staff-add-btn {
+      padding: 5px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--amber-border);
+      background: var(--amber-soft);
+      color: #92400e;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .staff-add-btn:hover { background: var(--amber-bright); color: #111827; border-color: var(--amber-bright); }
+    .staff-done-btn {
+      padding: 4px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--emerald-border);
+      background: #ffffff;
+      color: var(--emerald);
+      font-size: 11.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .sidebar-footer {
+      border-top: 1px solid var(--border);
+      padding: 10px 12px;
+      background: var(--surface-alt);
+    }
+    .quick-new-staff-form {
+      margin-top: 8px;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: grid;
+      gap: 7px;
+    }
+    .form-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+    .warn-note {
+      font-size: 11.5px;
+      color: #b45309;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 7px;
+      padding: 6px 8px;
+    }
+
+    /* ===== Main Workspace ===== */
+    .main-col {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding-bottom: 76px;
+    }
+
+    /* Primary Tabs Bar */
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 5px;
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto;
+    }
+    .nav-tab {
+      flex: 1;
+      min-width: 96px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 12px;
+      border-radius: 9px;
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-size: 13.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+    .nav-tab:hover { background: var(--surface-hover); color: var(--ink); }
+    .nav-tab.active {
+      background: var(--navy);
+      color: #ffffff;
+    }
+    .nav-badge {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+    }
+    .nav-tab:not(.active) .nav-badge {
+      background: #e2e8f0;
+      color: var(--ink-secondary);
+    }
+
+    /* Cards & Sections */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    .card-head {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .card-sub {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+    .card-body { padding: 16px; }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .kpi-box {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .kpi-label { font-size: 12px; color: var(--ink-muted); font-weight: 600; }
+    .kpi-value { font-size: 22px; font-weight: 800; margin-top: 2px; letter-spacing: -0.02em; }
+    .kpi-value.amber { color: var(--amber); }
+    .kpi-value.emerald { color: var(--emerald); }
+    .kpi-value.blue { color: var(--blue); }
+    .kpi-note { font-size: 11px; color: var(--ink-muted); margin-top: 2px; }
+
+    /* Sub-toggle */
+    .sub-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .view-switch {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .view-switch button {
+      border: none;
+      background: transparent;
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+    }
+    .view-switch button.active {
+      background: var(--amber-soft);
+      color: #92400e;
+    }
+
+    /* Calendar Grid */
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-bottom: 6px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+    .cal-weekdays .sun { color: var(--red); }
+    .cal-weekdays .sat { color: var(--blue); }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .cal-cell {
+      min-height: 76px;
+      padding: 6px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      text-align: left;
+      transition: all 0.12s ease;
+    }
+    .cal-cell:hover { border-color: var(--amber); background: #fffdf7; }
+    .cal-cell.empty {
+      border-color: transparent;
+      background: transparent;
+      pointer-events: none;
+    }
+    .cal-cell.has-work { background: #f8fafc; }
+    .cal-cell.today { border-color: var(--blue); }
+    .cal-cell.selected {
+      border: 2px solid var(--amber);
+      background: #fffbeb;
+      box-shadow: 0 2px 8px rgba(217, 119, 6, 0.14);
+    }
+    .cal-day-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .cal-day-num {
+      font-weight: 800;
+      font-size: 13px;
+    }
+    .cal-cell.today .cal-day-num {
+      background: var(--blue);
+      color: #ffffff;
+      padding: 0 6px;
+      border-radius: 999px;
+      font-size: 11.5px;
+    }
+    .cal-cnt-badge {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border: 1px solid var(--emerald-border);
+    }
+    .cal-names {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+      width: 100%;
+    }
+    .cal-name-pill {
+      font-size: 10.5px;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: #e2e8f0;
+      color: var(--ink);
+      font-weight: 600;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Day Log Cards */
+    .log-list { display: flex; flex-direction: column; gap: 10px; }
+    .log-card {
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .log-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .log-who {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-emerald { background: var(--emerald-soft); color: var(--emerald); border: 1px solid var(--emerald-border); }
+    .badge-amber { background: var(--amber-soft); color: #92400e; border: 1px solid var(--amber-border); }
+    .badge-blue { background: var(--blue-soft); color: var(--blue); border: 1px solid #bfdbfe; }
+    .badge-slate { background: #e2e8f0; color: #334155; }
+    .badge-red { background: var(--red-soft); color: var(--red); border: 1px solid #fecaca; }
+
+    .log-detail-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 6px 14px;
+      font-size: 13px;
+    }
+    .log-kv strong { color: var(--ink-muted); font-weight: 600; margin-right: 4px; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      min-width: 680px;
+    }
+    table.data-table th {
+      text-align: left;
+      padding: 10px 10px;
+      background: var(--surface-alt);
+      color: var(--ink-secondary);
+      font-size: 12px;
+      font-weight: 700;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    table.data-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    table.data-table tr:hover td { background: #f8fafc; }
+
+    /* Partners Grid */
+    .partner-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 12px;
+    }
+    .partner-card {
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+    .partner-card:hover { border-color: var(--amber); transform: translateY(-1px); }
+
+    /* Site Summary Grid */
+    .site-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 10px;
+    }
+    .site-stat-card {
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .site-stat-card h4 { margin: 0; font-size: 14px; font-weight: 800; }
+
+    /* Admin Locked Banner */
+    .lock-panel {
+      padding: 28px 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .lock-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      background: var(--amber-soft);
+      color: var(--amber);
+      display: grid;
+      place-items: center;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(15, 23, 42, 0.56);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border);
+    }
+    .modal-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-head h3 { margin: 0; font-size: 16px; font-weight: 800; }
+    .modal-body { padding: 16px 18px; display: grid; gap: 12px; }
+    .modal-foot {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      background: var(--surface-alt);
+    }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 99;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast {
+      background: var(--navy);
+      color: #ffffff;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      border-left: 4px solid var(--amber-bright);
+      max-width: 340px;
+    }
+    .toast.err { border-left-color: var(--red); }
+    .toast.ok { border-left-color: var(--emerald); }
+
+    /* Mobile Drawer Backdrop & FAB */
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 55;
+      background: rgba(15, 23, 42, 0.5);
+    }
+    .drawer-backdrop.open { display: block; }
+    .mobile-fab {
+      display: none;
+      position: fixed;
+      right: 16px;
+      bottom: 18px;
+      z-index: 45;
+      padding: 12px 16px;
+      border-radius: 999px;
+      border: none;
+      background: var(--amber);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 800;
+      box-shadow: var(--shadow-lg);
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Empty state */
+    .empty-box {
+      padding: 24px 16px;
+      text-align: center;
+      color: var(--ink-muted);
+      background: var(--surface-alt);
+      border: 1px dashed var(--border-strong);
+      border-radius: 12px;
+      font-size: 13px;
+    }
+
+    /* Audit issue row */
+    .audit-item {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* ===== Explicit Mobile Mode (Toggleable On-Page) ===== */
+    body.mode-mobile {
+      background: #e2e8f0;
+    }
+    body.mode-mobile .header-inner {
+      max-width: 460px;
+      padding: 8px 10px;
+      gap: 6px;
+    }
+    body.mode-mobile .brand-group {
+      gap: 6px;
+      flex: 1;
+      min-width: 0;
+    }
+    body.mode-mobile .brand-mark {
+      display: none;
+    }
+    body.mode-mobile .brand-title-wrap {
+      min-width: 0;
+      overflow: hidden;
+    }
+    body.mode-mobile .brand-sub,
+    body.mode-mobile .version-tag,
+    body.mode-mobile .hdr-btn .hide-xs,
+    body.mode-mobile #btn-open-sidebar span,
+    body.mode-mobile #header-user-name {
+      display: none;
+    }
+    body.mode-mobile .brand-title {
+      font-size: 14px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    body.mode-mobile .header-actions {
+      gap: 5px;
+    }
+    body.mode-mobile .hdr-btn {
+      padding: 6px 7px;
+      font-size: 11.5px;
+    }
+    body.mode-mobile .hdr-btn.mobile-only {
+      display: inline-flex;
+      padding: 6px 7px;
+    }
+    body.mode-mobile .app-shell {
+      max-width: 460px;
+      grid-template-columns: 1fr;
+      padding: 10px 10px 16px;
+      background: var(--bg);
+      min-height: calc(100vh - 54px);
+      box-shadow: 0 0 28px rgba(15, 23, 42, 0.14);
+    }
+    body.mode-mobile .main-col {
+      padding-bottom: 108px;
+    }
+    body.mode-mobile .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: min(88vw, 350px);
+      max-height: 100vh;
+      z-index: 60;
+      border-radius: 0 16px 16px 0;
+      transform: translateX(-105%);
+      transition: transform 0.22s ease;
+    }
+    body.mode-mobile .sidebar.open {
+      transform: translateX(0);
+    }
+    body.mode-mobile .sidebar-close-btn {
+      display: grid;
+    }
+    body.mode-mobile .nav-tabs {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 460px;
+      z-index: 44;
+      border-radius: 14px 14px 0 0;
+      border-bottom: none;
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+      box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.12);
+      gap: 4px;
+    }
+    body.mode-mobile .nav-tab {
+      min-width: 0;
+      padding: 7px 4px;
+      font-size: 12px;
+      flex-direction: column;
+      gap: 2px;
+    }
+    body.mode-mobile .nav-badge {
+      display: none;
+    }
+    body.mode-mobile .mobile-fab {
+      display: inline-flex;
+      bottom: 72px;
+      right: max(14px, calc(50% - 216px));
+      padding: 10px 14px;
+      font-size: 13px;
+    }
+    body.mode-mobile .kpi-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    body.mode-mobile .kpi-value {
+      font-size: 18px;
+    }
+    body.mode-mobile .cal-cell {
+      min-height: 56px;
+      padding: 4px;
+    }
+    body.mode-mobile .cal-name-pill {
+      font-size: 9.5px;
+      padding: 0 4px;
+    }
+    body.mode-mobile .form-2col {
+      grid-template-columns: 1fr;
+    }
+    body.mode-mobile .toast-wrap {
+      left: 50%;
+      right: auto;
+      transform: translateX(-50%);
+      bottom: 124px;
+      width: min(92vw, 420px);
+    }
+    body.mode-mobile .hdr-btn.mode-switch-btn {
+      background: rgba(245, 158, 11, 0.24);
+      border-color: rgba(245, 158, 11, 0.65);
+      color: #fde68a;
+    }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 1040px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+        padding: 12px;
+      }
+      .hdr-btn.mobile-only { display: inline-flex; }
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: min(88vw, 350px);
+        max-height: 100vh;
+        z-index: 60;
+        border-radius: 0 16px 16px 0;
+        transform: translateX(-105%);
+        transition: transform 0.22s ease;
+      }
+      .sidebar.open { transform: translateX(0); }
+      .sidebar-close-btn { display: grid; }
+      .mobile-fab { display: inline-flex; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .header-inner { padding: 8px 12px; gap: 6px; }
+      .brand-sub { display: none; }
+      .hdr-btn .hide-xs { display: none; }
+      .cal-cell { min-height: 60px; padding: 4px; }
+      .cal-name-pill { font-size: 9.5px; padding: 0 4px; }
+      .form-2col { grid-template-columns: 1fr; }
+      .toast-wrap { left: 12px; right: 12px; bottom: 72px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== Top Header ===== -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <button id="btn-open-sidebar" class="hdr-btn mobile-only" type="button" title="開啟快速加人側邊欄">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+          <span>加人</span>
+        </button>
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M2 18a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v2z"/><path d="M10 10V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5"/><path d="M4 15v-3a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v3"/></svg>
+        </div>
+        <div class="brand-title-wrap">
+          <div class="brand-title-row">
+            <h1 class="brand-title">吉曜工程-日報表</h1>
+            <span class="version-tag">2.0 測試版</span>
+          </div>
+          <div class="brand-sub">側邊欄快速點名 · 案場成本彙總 · Google 試算表同步</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="btn-mode-toggle" class="hdr-btn mode-switch-btn" type="button" title="在電腦寬版與手機行動版之間一鍵切換">
+          <span id="mode-toggle-label">📱 手機版</span>
+        </button>
+        <button id="btn-header-sync" class="hdr-btn" type="button" title="從 Google 試算表拉取最新資料">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+          <span id="header-sync-label" class="hide-xs">同步雲端</span>
+        </button>
+        <button id="btn-identity" class="hdr-btn" type="button" title="切換目前操作人員身分">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>
+          <span id="header-user-name">柳俊彬</span>
+        </button>
+        <button id="btn-admin-lock" class="hdr-btn" type="button" title="切換管理員權限（解鎖薪資與後台設定）">
+          <svg id="icon-lock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span id="header-lock-label" class="hide-xs">現場模式</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div id="drawer-backdrop" class="drawer-backdrop"></div>
+
+  <!-- ===== Main Two-Column App Shell ===== -->
+  <div class="app-shell">
+
+    <!-- ===== Left Persistent Sidebar: Quick-Add Staff ===== -->
+    <aside id="staff-sidebar" class="sidebar" aria-label="側邊欄快速加入人員">
+      <div class="sidebar-head">
+        <div class="sidebar-title-row">
+          <h2 class="sidebar-title">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.4"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+            快速加入人員
+          </h2>
+          <button id="btn-close-sidebar" class="sidebar-close-btn" type="button" aria-label="關閉側邊欄">✕</button>
+        </div>
+
+        <div class="target-date-pill">
+          <span id="sidebar-date-label">2026-12-30 (週三)</span>
+          <span id="sidebar-date-count" class="count">0 人出工</span>
+        </div>
+
+        <div class="quick-context">
+          <div class="field-mini">
+            <label for="sb-site-master">出工案場（主檔快選）</label>
+            <select id="sb-site-master" class="select select-sm"></select>
+          </div>
+          <div class="form-2col">
+            <div class="field-mini">
+              <label for="sb-site-detail">細部位置 / 教室</label>
+              <input id="sb-site-detail" class="input input-sm" type="text" placeholder="如：T105教室" />
+            </div>
+            <div class="field-mini">
+              <label for="sb-work-item">預設施工項目</label>
+              <select id="sb-work-item" class="select select-sm"></select>
+            </div>
+          </div>
+          <div class="field-mini">
+            <label>快速工時</label>
+            <div class="hours-row" id="sb-hours-group">
+              <button type="button" class="seg-btn active" data-hours="8">1工 (8h)</button>
+              <button type="button" class="seg-btn" data-hours="4">半工 (4h)</button>
+              <button type="button" class="seg-btn" data-hours="10">加班 (10h)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="sidebar-actions-row">
+          <button id="btn-copy-prev-crew" class="btn btn-soft-amber btn-sm" type="button">
+            ⚡ 沿用前次出工班底
+          </button>
+          <button id="btn-batch-selected" class="btn btn-navy btn-sm" type="button" style="display:none;">
+            批次加入 (0)
+          </button>
+        </div>
+      </div>
+
+      <div class="sidebar-filter">
+        <input id="sb-search" class="input input-sm" type="search" placeholder="搜尋姓名、工號或組別..." />
+        <div class="chip-row" id="sb-group-chips">
+          <button type="button" class="chip active" data-group="ALL">全部</button>
+          <button type="button" class="chip" data-group="固定班底">固定班底</button>
+          <button type="button" class="chip" data-group="點工師傅">點工師傅</button>
+          <button type="button" class="chip" data-group="外包工班">外包工班</button>
+        </div>
+      </div>
+
+      <div id="sb-staff-list" class="sidebar-list"></div>
+
+      <div class="sidebar-footer">
+        <button id="btn-toggle-new-staff" class="btn btn-outline btn-sm" type="button" style="width:100%;">
+          ＋ 側邊欄快速新增人員
+        </button>
+        <form id="form-quick-new-staff" class="quick-new-staff-form" style="display:none;">
+          <div id="new-staff-warn" class="warn-note" style="display:none;"></div>
+          <div class="form-2col">
+            <input id="ns-name" class="input input-sm" type="text" required placeholder="姓名 *（如：阿義）" />
+            <select id="ns-group" class="select select-sm">
+              <option value="固定班底">固定班底</option>
+              <option value="點工師傅" selected>點工師傅</option>
+              <option value="外包工班">外包工班</option>
+            </select>
+          </div>
+          <div class="form-2col">
+            <select id="ns-dept" class="select select-sm">
+              <option value="工務組">工務組</option>
+              <option value="機電組">機電組</option>
+              <option value="水電組">水電組</option>
+              <option value="鋼構組">鋼構組</option>
+              <option value="品管組">品管組</option>
+              <option value="外包支援">外包支援</option>
+            </select>
+            <input id="ns-role" class="input input-sm" type="text" placeholder="職稱（如：水電技師）" value="現場技師" />
+          </div>
+          <div class="form-2col">
+            <input id="ns-rate" class="input input-sm mono" type="number" min="0" step="100" placeholder="預設日薪（元）" value="3000" />
+            <input id="ns-phone" class="input input-sm" type="tel" placeholder="電話（選填）" />
+          </div>
+          <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-secondary);">
+            <input id="ns-auto-checkin" type="checkbox" checked />
+            建立後立即加入選定日期出工
+          </label>
+          <div style="display:flex;gap:6px;">
+            <button type="submit" class="btn btn-primary btn-sm" style="flex:1;">建立人員</button>
+            <button id="btn-cancel-new-staff" type="button" class="btn btn-outline btn-sm">取消</button>
+          </div>
+        </form>
+      </div>
+    </aside>
+
+    <!-- ===== Right Main Workspace ===== -->
+    <main class="main-col">
+      <!-- Navigation Tabs -->
+      <nav class="nav-tabs" aria-label="主要功能頁籤">
+        <button class="nav-tab active" data-tab="journal" type="button">
+          📅 首頁日誌 <span id="tab-badge-month" class="nav-badge">0</span>
+        </button>
+        <button class="nav-tab" data-tab="checkin" type="button">
+          ⏱️ 簽到打卡
+        </button>
+        <button class="nav-tab" data-tab="partners" type="button">
+          🔗 協力廠商
+        </button>
+        <button class="nav-tab" data-tab="admin" type="button">
+          ⚙️ 後台管理
+        </button>
+      </nav>
+
+      <!-- ===== TAB 1: 首頁日誌 ===== -->
+      <section id="tab-journal" class="tab-panel">
+        <div id="cloud-month-bar" class="card" style="margin-bottom:12px;">
+          <div class="card-body" style="padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span id="cloud-banner-status" style="font-size:12.5px;font-weight:700;color:var(--ink-secondary);">⏳ 正在連線 Google 試算表拉取全月資料...</span>
+              <div id="month-jump-chips" class="chip-row"></div>
+            </div>
+            <button id="btn-banner-pull" class="btn btn-soft-amber btn-xs" type="button">🔄 重新拉取全月雲端資料</button>
+          </div>
+        </div>
+        <div class="kpi-grid" id="journal-kpis"></div>
+
+        <div class="sub-bar" style="margin-top:14px;">
+          <div class="view-switch">
+            <button id="btn-view-calendar" class="active" type="button">月曆檢視</button>
+            <button id="btn-view-table" type="button">全月出工表格</button>
+            <button id="btn-view-sites" type="button">案場工數彙總</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <select id="filter-site" class="select select-sm" style="width:auto;min-width:140px;"></select>
+            <select id="filter-emp" class="select select-sm" style="width:auto;min-width:118px;"></select>
+            <button id="btn-copy-line-report" class="btn btn-emerald btn-sm" type="button">
+              📋 複製今日 LINE 回報
+            </button>
+          </div>
+        </div>
+
+        <!-- View A: Calendar + Selected Day Detail -->
+        <div id="view-calendar" style="display:grid;gap:14px;margin-top:12px;">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title" id="cal-month-title">2026年 12月</h2>
+                <div class="card-sub" id="cal-month-subtitle">點擊日期後，可從左側邊欄一鍵加入出工人員</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <button id="btn-cal-prev" class="btn btn-outline btn-sm" type="button">◀ 上月</button>
+                <button id="btn-cal-today" class="btn btn-soft-amber btn-sm" type="button">今天</button>
+                <button id="btn-cal-next" class="btn btn-outline btn-sm" type="button">下月 ▶</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="cal-weekdays">
+                <span class="sun">日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span class="sat">六</span>
+              </div>
+              <div id="cal-grid" class="cal-grid"></div>
+            </div>
+          </div>
+
+          <!-- Selected Date Detail -->
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title" id="day-detail-title">12月30日 出工明細</h3>
+                <div class="card-sub" id="day-detail-sub">點左側人員即加入；點工時鈕可快速切換 4h / 8h / 10h</div>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button id="btn-day-open-sidebar" class="btn btn-primary btn-sm" type="button">＋ 快速加人</button>
+                <button id="btn-day-add-expense" class="btn btn-outline btn-sm" type="button">＋ 現場支出</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div id="day-logs-list" class="log-list"></div>
+
+              <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                  <strong style="font-size:13.5px;">當日現場其他支出</strong>
+                  <span id="day-expense-total" class="badge badge-amber mono">NT$ 0</span>
+                </div>
+                <div id="day-expenses-list" class="log-list"></div>
+              </div>
+
+              <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                  <strong style="font-size:13.5px;">📷 當日現場照片與 PDF 查驗報告</strong>
+                  <span id="day-media-count" class="badge badge-blue mono">0 筆</span>
+                </div>
+                <div id="day-media-list" class="log-list"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- View B: Full Month Table -->
+        <div id="view-table" class="card" style="display:none;margin-top:12px;">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title" id="table-month-title">全月每日出工表格</h2>
+              <div class="card-sub">按日期檢視整月出工人員、案場與施作內容</div>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <button id="btn-tbl-all" class="chip active" type="button">顯示全部天數</button>
+              <button id="btn-tbl-workonly" class="chip" type="button">僅看有出工日</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width:110px;">日期</th>
+                  <th style="width:90px;">出工數</th>
+                  <th>出工人員與施作明細</th>
+                  <th style="width:90px;">快速操作</th>
+                </tr>
+              </thead>
+              <tbody id="month-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- View C: Site Summary -->
+        <div id="view-sites" class="card" style="display:none;margin-top:12px;">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">本月各案場工數與成本彙總</h2>
+              <div class="card-sub">自動歸納相似地名至標準案場主檔（薪資與總成本於管理員解鎖後顯示）</div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div id="site-summary-grid" class="site-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== TAB 2: 簽到打卡 ===== -->
+      <section id="tab-checkin" class="tab-panel" style="display:none;">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">⏱️ 簽到打卡與施工日誌</h2>
+              <div class="card-sub">支援案場主檔＋細部位置分離填寫，與水電／機電工項一鍵快選</div>
+            </div>
+          </div>
+          <div class="card-body">
+            <form id="form-checkin" style="display:grid;gap:14px;">
+              <div class="form-2col">
+                <div class="field-mini">
+                  <label for="ci-emp">簽到同仁 *</label>
+                  <select id="ci-emp" class="select" required></select>
+                </div>
+                <div class="field-mini">
+                  <label for="ci-status">出勤狀態</label>
+                  <select id="ci-status" class="select">
+                    <option value="已簽到">上班簽到（正常出工）</option>
+                    <option value="已簽退">下班簽退</option>
+                    <option value="外勤出差">外勤會勘 / 支援</option>
+                    <option value="請假/公休">請假 / 公休</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-2col">
+                <div class="field-mini">
+                  <label for="ci-date">工作日期 *</label>
+                  <input id="ci-date" class="input mono" type="date" required />
+                </div>
+                <div class="field-mini">
+                  <label>工時（小時）</label>
+                  <div style="display:flex;gap:6px;">
+                    <input id="ci-hours" class="input mono" type="number" step="0.5" min="0" max="24" value="8" style="width:92px;" />
+                    <button type="button" class="chip ci-hr-chip" data-h="4">4h 半工</button>
+                    <button type="button" class="chip ci-hr-chip active" data-h="8">8h 整日</button>
+                    <button type="button" class="chip ci-hr-chip" data-h="10">10h 加班</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-2col">
+                <div class="field-mini">
+                  <label for="ci-in">簽到時間</label>
+                  <div style="display:flex;gap:6px;">
+                    <input id="ci-in" class="input mono" type="time" value="08:00" />
+                    <button id="btn-ci-now" type="button" class="btn btn-outline btn-sm">現在</button>
+                  </div>
+                </div>
+                <div class="field-mini">
+                  <label for="ci-out">簽退時間（選填）</label>
+                  <input id="ci-out" class="input mono" type="time" value="17:00" />
+                </div>
+              </div>
+
+              <div class="form-2col">
+                <div class="field-mini">
+                  <label for="ci-site-master">案場主檔 *</label>
+                  <select id="ci-site-master" class="select"></select>
+                </div>
+                <div class="field-mini">
+                  <label for="ci-site-detail">細部位置 / 樓層 / 教室（選填）</label>
+                  <input id="ci-site-detail" class="input" type="text" placeholder="如：建築館 1F 土壤力學實驗室、T105教室" />
+                </div>
+              </div>
+
+              <div class="field-mini">
+                <label>常用水電／機電工項快選（可複選疊加）</label>
+                <div id="ci-work-chips" class="chip-row"></div>
+              </div>
+
+              <div class="field-mini">
+                <label for="ci-content">工作內容說明 *</label>
+                <textarea id="ci-content" class="textarea" rows="3" required placeholder="請描述今日施作內容或點選上方常用工項標籤..."></textarea>
+              </div>
+
+              <div class="field-mini">
+                <label for="ci-notes">備註事項（選填）</label>
+                <input id="ci-notes" class="input" type="text" placeholder="如：待補料、業主會勘變更、安全覆核完成" />
+              </div>
+
+              <div style="display:flex;gap:10px;justify-content:flex-end;">
+                <button type="submit" class="btn btn-primary">✓ 確認提交簽到與日誌</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== TAB 3: 協力廠商 & 常用網址 ===== -->
+      <section id="tab-partners" class="tab-panel" style="display:none;">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">🔗 協力廠商與常用工務網址</h2>
+              <div class="card-sub">整合常用連結與協力廠商名冊，支援同步至 Google 試算表「協力廠商名冊」</div>
+            </div>
+            <button id="btn-add-partner" class="btn btn-primary btn-sm" type="button">＋ 新增廠商 / 網址</button>
+          </div>
+          <div class="card-body">
+            <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+              <input id="partner-search" class="input input-sm" type="search" placeholder="搜尋廠商名稱、分類或備註..." style="max-width:280px;" />
+              <div id="partner-cat-chips" class="chip-row"></div>
+            </div>
+            <div id="partner-grid" class="partner-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== TAB 4: 後台管理 ===== -->
+      <section id="tab-admin" class="tab-panel" style="display:none;">
+        <div id="admin-locked-view" class="card">
+          <div class="lock-panel">
+            <div class="lock-icon">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </div>
+            <h2 style="margin:0;font-size:18px;font-weight:800;">管理員權限保護中（現場模式）</h2>
+            <p style="margin:0;max-width:460px;color:var(--ink-secondary);font-size:13.5px;">
+              為保護同仁薪資隱私與雲端資料庫安全，目前隱藏<strong>日薪標準、薪資結算表、案場成本與 Google 試算表同步網址</strong>。請輸入管理密碼解鎖後台。
+            </p>
+            <div style="display:flex;gap:8px;align-items:center;margin-top:6px;">
+              <button id="btn-unlock-from-admin" class="btn btn-primary" type="button">🔓 輸入管理密碼解鎖</button>
+            </div>
+            <div style="font-size:12px;color:var(--ink-muted);">沿用原系統預設密碼（可在解鎖後修改）</div>
+          </div>
+        </div>
+
+        <div id="admin-unlocked-view" style="display:none;gap:14px;flex-direction:column;">
+          <!-- Cloud Sync Card -->
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">☁️ Google 試算表雲端同步（100% 相容原資料庫）</h2>
+                <div class="card-sub" id="sync-meta-status">尚未執行同步</div>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button id="btn-change-pin" class="btn btn-outline btn-sm" type="button">🔑 修改密碼</button>
+                <button id="btn-lock-admin" class="btn btn-outline btn-sm" type="button">🔒 立即上鎖</button>
+              </div>
+            </div>
+            <div class="card-body" style="display:grid;gap:12px;">
+              <div class="field-mini">
+                <label for="gas-url-input">Google Apps Script Web App URL</label>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <input id="gas-url-input" class="input mono" type="url" style="flex:1;min-width:240px;" />
+                  <button id="btn-save-gas-url" class="btn btn-navy btn-sm" type="button">儲存網址</button>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <button id="btn-gas-ping" class="btn btn-outline btn-sm" type="button">📡 測試連線</button>
+                <button id="btn-gas-pull" class="btn btn-soft-amber btn-sm" type="button">⬇️ 從雲端拉取最新資料</button>
+                <button id="btn-gas-push" class="btn btn-emerald btn-sm" type="button">⬆️ 上傳覆寫至試算表</button>
+                <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-secondary);margin-left:auto;">
+                  <input id="chk-auto-sync" type="checkbox" />
+                  異動後自動上傳雲端（測試版預設關閉，避免誤覆寫舊站資料）
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Admin Sub-Tabs -->
+          <div class="card">
+            <div class="card-head">
+              <div class="view-switch" id="admin-subtabs">
+                <button class="active" data-admtab="payroll" type="button">💰 薪資與案場結算</button>
+                <button data-admtab="logs" type="button">📋 全體日誌明細</button>
+                <button data-admtab="expenses" type="button">🧾 其他支出表</button>
+                <button data-admtab="audit" type="button">🩺 資料體檢清理 <span id="audit-badge" class="badge badge-red" style="margin-left:3px;display:none;">0</span></button>
+                <button data-admtab="sites" type="button">🏗️ 案場主檔設定</button>
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button id="btn-export-logs-csv" class="btn btn-outline btn-sm" type="button">⬇️ 匯出日誌 CSV</button>
+                <button id="btn-export-payroll-csv" class="btn btn-primary btn-sm" type="button">⬇️ 匯出薪資 CSV</button>
+              </div>
+            </div>
+
+            <div class="card-body">
+              <!-- Payroll Sub-Tab -->
+              <div id="admtab-payroll">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+                  <strong id="payroll-title">本月人員薪資結算（可直接調整日薪標準）</strong>
+                  <span id="payroll-grand-total" class="badge badge-emerald mono" style="font-size:13px;">合計 NT$ 0</span>
+                </div>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>工號</th>
+                        <th>姓名 / 分組</th>
+                        <th>部門 / 職稱</th>
+                        <th>計薪標準 (NT$)</th>
+                        <th>本月天數</th>
+                        <th>累計工時</th>
+                        <th>本月應發薪資</th>
+                        <th>操作</th>
+                      </tr>
+                    </thead>
+                    <tbody id="payroll-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- All Logs Sub-Tab -->
+              <div id="admtab-logs" style="display:none;">
+                <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+                  <input id="adm-log-search" class="input input-sm" type="search" placeholder="搜尋日期、姓名、地點、工項或備註..." style="max-width:300px;" />
+                  <span id="adm-log-count" class="badge badge-slate" style="align-self:center;">共 0 筆</span>
+                </div>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>日期</th>
+                        <th>同仁</th>
+                        <th>狀態 / 時間</th>
+                        <th>工時</th>
+                        <th>估算薪資</th>
+                        <th>工作地點</th>
+                        <th>工作內容 / 備註</th>
+                        <th>操作</th>
+                      </tr>
+                    </thead>
+                    <tbody id="adm-logs-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Expenses Sub-Tab -->
+              <div id="admtab-expenses" style="display:none;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                  <strong>當日其他支出明細</strong>
+                  <button id="btn-adm-add-expense" class="btn btn-primary btn-sm" type="button">＋ 新增支出</button>
+                </div>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>支出日期</th>
+                        <th>類別</th>
+                        <th>支出項目說明</th>
+                        <th>金額 (NT$)</th>
+                        <th>經手人</th>
+                        <th>發票/收據</th>
+                        <th>備註</th>
+                        <th>操作</th>
+                      </tr>
+                    </thead>
+                    <tbody id="adm-expenses-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Audit Sub-Tab -->
+              <div id="admtab-audit" style="display:none;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+                  <div>
+                    <strong>歷史資料體檢與一鍵清理</strong>
+                    <div class="card-sub">自動偵測日薪為 0、疑似把工項誤建為人員、以及含錯字或分散的案場地名</div>
+                  </div>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <button id="btn-audit-fix-zero-salary" class="btn btn-soft-amber btn-sm" type="button">💰 一鍵補算 0 元日薪</button>
+                    <button id="btn-audit-fix-typos" class="btn btn-emerald btn-sm" type="button">✨ 一鍵修正地名錯字</button>
+                  </div>
+                </div>
+                <div id="audit-list" class="log-list"></div>
+              </div>
+
+              <!-- Site Masters Sub-Tab -->
+              <div id="admtab-sites" style="display:none;">
+                <div style="display:flex;gap:8px;margin-bottom:12px;">
+                  <input id="new-site-master-input" class="input input-sm" type="text" placeholder="輸入新案場主檔名稱（如：台科大圖書館廁所整修工程）" style="max-width:360px;" />
+                  <button id="btn-add-site-master" class="btn btn-primary btn-sm" type="button">＋ 加入案場</button>
+                </div>
+                <div id="site-masters-list" class="chip-row"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Mobile Floating Button -->
+  <button id="mobile-fab-add" class="mobile-fab" type="button">
+    ＋ 快速加人
+  </button>
+
+  <!-- ===== MODALS ===== -->
+  <!-- 1. Admin PIN Modal -->
+  <div id="modal-pin" class="modal-backdrop">
+    <div class="modal" style="max-width:400px;">
+      <div class="modal-head">
+        <h3>管理員身分驗證</h3>
+        <button class="btn btn-xs btn-outline" data-close-modal="modal-pin" type="button">✕</button>
+      </div>
+      <form id="form-pin">
+        <div class="modal-body">
+          <div style="font-size:13px;color:var(--ink-secondary);">解鎖後可檢視與調整員工薪資、案場成本、刪除歷史紀錄與管理 Google 試算表雲端同步。</div>
+          <div class="field-mini">
+            <label for="pin-input">管理密碼（預設 8888）</label>
+            <input id="pin-input" class="input mono" type="password" inputmode="numeric" autocomplete="off" placeholder="請輸入管理密碼" required />
+          </div>
+          <div id="pin-error" class="warn-note" style="display:none;color:var(--red);background:var(--red-soft);border-color:#fecaca;"></div>
+        </div>
+        <div class="modal-foot">
+          <button class="btn btn-outline btn-sm" data-close-modal="modal-pin" type="button">取消</button>
+          <button class="btn btn-primary btn-sm" type="submit">解鎖管理權限</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. Identity Switch Modal -->
+  <div id="modal-identity" class="modal-backdrop">
+    <div class="modal" style="max-width:420px;">
+      <div class="modal-head">
+        <h3>切換目前操作身分</h3>
+        <button class="btn btn-xs btn-outline" data-close-modal="modal-identity" type="button">✕</button>
+      </div>
+      <div class="modal-body" id="identity-list"></div>
+    </div>
+  </div>
+
+  <!-- 3. Edit Log Modal -->
+  <div id="modal-edit-log" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>編輯出工日誌</h3>
+        <button class="btn btn-xs btn-outline" data-close-modal="modal-edit-log" type="button">✕</button>
+      </div>
+      <form id="form-edit-log">
+        <input id="el-id" type="hidden" />
+        <div class="modal-body">
+          <div class="form-2col">
+            <div class="field-mini">
+              <label>同仁姓名</label>
+              <input id="el-name" class="input" type="text" required />
+            </div>
+            <div class="field-mini">
+              <label>工作日期</label>
+              <input id="el-date" class="input mono" type="date" required />
+            </div>
+          </div>
+          <div class="form-2col">
+            <div class="field-mini">
+              <label>出勤狀態</label>
+              <select id="el-status" class="select">
+                <option value="已簽到">已簽到</option>
+                <option value="已簽退">已簽退</option>
+                <option value="外勤出差">外勤出差</option>
+                <option value="請假/公休">請假/公休</option>
+              </select>
+            </div>
+            <div class="field-mini">
+              <label>工時（小時）</label>
+              <input id="el-hours" class="input mono" type="number" step="0.5" min="0" max="24" required />
+            </div>
+          </div>
+          <div class="form-2col">
+            <div class="field-mini">
+              <label>簽到時間</label>
+              <input id="el-in" class="input mono" type="time" />
+            </div>
+            <div class="field-mini">
+              <label>簽退時間</label>
+              <input id="el-out" class="input mono" type="time" />
+            </div>
+          </div>
+          <div class="field-mini">
+            <label>工作地點（案場與細部位置）</label>
+            <input id="el-location" class="input" type="text" required />
+          </div>
+          <div class="field-mini">
+            <label>工作內容</label>
+            <textarea id="el-content" class="textarea" rows="3"></textarea>
+          </div>
+          <div class="field-mini">
+            <label>備註</label>
+            <input id="el-notes" class="input" type="text" />
+          </div>
+          <div id="el-salary-wrap" class="field-mini" style="display:none;">
+            <label>估算薪資（NT$，管理員可覆寫）</label>
+            <input id="el-salary" class="input mono" type="number" min="0" step="50" />
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button class="btn btn-outline btn-sm" data-close-modal="modal-edit-log" type="button">取消</button>
+          <button class="btn btn-primary btn-sm" type="submit">儲存修改</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 4. Add Expense Modal -->
+  <div id="modal-expense" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modal-expense-title">新增現場其他支出</h3>
+        <button class="btn btn-xs btn-outline" data-close-modal="modal-expense" type="button">✕</button>
+      </div>
+      <form id="form-expense">
+        <input id="ex-id" type="hidden" />
+        <div class="modal-body">
+          <div class="form-2col">
+            <div class="field-mini">
+              <label>支出日期</label>
+              <input id="ex-date" class="input mono" type="date" required />
+            </div>
+            <div class="field-mini">
+              <label>費用類別</label>
+              <select id="ex-cat" class="select">
+                <option value="五金耗材">五金耗材</option>
+                <option value="材料採購">材料採購</option>
+                <option value="機具燃油">機具燃油</option>
+                <option value="臨時吊車">臨時吊車 / 機具租賃</option>
+                <option value="現場伙食">現場伙食 / 飲料</option>
+                <option value="停車過路">停車 / 交通費</option>
+                <option value="其他支出">其他支出</option>
+              </select>
+            </div>
+          </div>
+          <div class="field-mini">
+            <label>支出項目說明 *</label>
+            <input id="ex-item" class="input" type="text" required placeholder="如：EMT 管接頭、螺絲包、現場便當" />
+          </div>
+          <div class="form-2col">
+            <div class="field-mini">
+              <label>金額（NT$）*</label>
+              <input id="ex-amount" class="input mono" type="number" min="0" step="any" required placeholder="0" />
+            </div>
+            <div class="field-mini">
+              <label>經手付款人</label>
+              <input id="ex-payer" class="input" type="text" placeholder="如：柳俊彬" />
+            </div>
+          </div>
+          <div class="form-2col">
+            <div class="field-mini">
+              <label>發票 / 收據號碼（選填）</label>
+              <input id="ex-receipt" class="input mono" type="text" placeholder="如：AB-12345678" />
+            </div>
+            <div class="field-mini">
+              <label>備註（選填）</label>
+              <input id="ex-notes" class="input" type="text" placeholder="歸屬案場或說明" />
+            </div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button class="btn btn-outline btn-sm" data-close-modal="modal-expense" type="button">取消</button>
+          <button class="btn btn-primary btn-sm" type="submit">儲存支出</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 5. Add/Edit Partner Modal -->
+  <div id="modal-partner" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="partner-modal-title">新增協力廠商 / 常用網址</h3>
+        <button class="btn btn-xs btn-outline" data-close-modal="modal-partner" type="button">✕</button>
+      </div>
+      <form id="form-partner">
+        <input id="pt-id" type="hidden" />
+        <div class="modal-body">
+          <div class="field-mini">
+            <label>廠商 / 連結名稱 *</label>
+            <input id="pt-name" class="input" type="text" required placeholder="如：太平洋電纜、士林電機" />
+          </div>
+          <div class="field-mini">
+            <label>網址 URL *</label>
+            <input id="pt-url" class="input mono" type="url" required placeholder="https://..." />
+          </div>
+          <div class="form-2col">
+            <div class="field-mini">
+              <label>分類</label>
+              <select id="pt-category" class="select">
+                <option value="電線電纜">電線電纜</option>
+                <option value="配電開關">配電開關</option>
+                <option value="管材五金">管材五金</option>
+                <option value="配電盤廠">配電盤廠</option>
+                <option value="五金建材">五金建材</option>
+                <option value="雲端檔案">雲端檔案</option>
+                <option value="協力合作">協力合作</option>
+              </select>
+            </div>
+            <div class="field-mini">
+              <label>備註說明</label>
+              <input id="pt-note" class="input" type="text" placeholder="聯絡人或用途" />
+            </div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button class="btn btn-outline btn-sm" data-close-modal="modal-partner" type="button">取消</button>
+          <button class="btn btn-primary btn-sm" type="submit">儲存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-wrap" class="toast-wrap"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. Constants & Defaults (100% Compatible with Existing GAS Web App)
+      // =========================================================================
+      const STORAGE_KEY = 'jiyao_worklog_v2_state';
+      const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbxWPXIF5MrP5HDUM3Z3NFEV_g1npacQPlf9Yfg5sqMn1Fmu36Pj-7NxlTvf242qJAWg9w/exec';
+
+      const WORK_ITEM_PRESETS = [
+        '現場工程施作與安全覆核',
+        'EMT配管配線',
+        'PVC配管施作',
+        '照明插座安裝',
+        '配電盤安裝與結線',
+        '消防廣播改線',
+        '管溝打鑿與復原',
+        '會勘丈量放樣',
+        '試車檢測與驗收'
+      ];
+
+      const DEFAULT_SITE_MASTERS = [
+        '華夏科技大學',
+        '台科大校本部',
+        '台北科技大學',
+        '板橋中央商辦',
+        '總部備料區'
+      ];
+
+      const SUSPECT_WORK_KEYWORDS = ['打管溝', '配管', '配線', '拉線', '打鑿', '會勘', '安裝', '改線', '清潔', '試車'];
+
+      const TYPO_RULES = [
+        { from: /混泥土是/g, to: '混凝土室' },
+        { from: /造明安裝/g, to: '照明安裝' },
+        { from: /台哥大t105/gi, to: '台科大 T105' }
+      ];
+
+      const DEFAULT_EMPLOYEES = [
+        { empId: 'EMP001', empName: '柳俊彬', dept: '工務組', role: '現場領班', group: '固定班底', phone: '0912-345-678', salaryType: 'daily', salaryRate: 3500 },
+        { empId: 'EMP002', empName: '陳建成', dept: '工務組', role: '資深技師', group: '固定班底', phone: '0922-666-888', salaryType: 'daily', salaryRate: 3200 },
+        { empId: 'EMP003', empName: '黑狗',   dept: '鋼構組', role: '專業技工', group: '固定班底', phone: '0933-111-222', salaryType: 'daily', salaryRate: 3000 },
+        { empId: 'EMP004', empName: '林雅婷', dept: '品管組', role: '品管工程師', group: '固定班底', phone: '0955-432-109', salaryType: 'daily', salaryRate: 2800 },
+        { empId: 'EMP005', empName: '張家豪', dept: '機電組', role: '水電技師', group: '固定班底', phone: '0966-777-888', salaryType: 'daily', salaryRate: 2600 },
+        { empId: 'EMP006', empName: '王小芬', dept: '物管組', role: '物料調度員', group: '固定班底', phone: '0977-888-999', salaryType: 'daily', salaryRate: 2500 },
+        { empId: 'EMP8602', empName: '阿義',  dept: '機電組', role: '點工技師', group: '點工師傅', phone: '', salaryType: 'daily', salaryRate: 3000 },
+        { empId: 'EMP8603', empName: '阿旺',  dept: '機電組', role: '點工技師', group: '點工師傅', phone: '', salaryType: 'daily', salaryRate: 2800 }
+      ];
+
+      const DEFAULT_PARTNERS = [
+        { id: 'p_1', name: '太平洋電纜', url: 'https://www.pewc.com.tw/', category: '電線電纜', note: '電纜線材規格查詢', icon: 'cable' },
+        { id: 'p_2', name: '士林無熔絲開關', url: 'https://www.seec.com.tw/', category: '配電開關', note: 'NFB／漏電斷路器型錄', icon: 'breaker' },
+        { id: 'p_3', name: '南亞PVC管', url: 'https://www.npc.com.tw/', category: '管材五金', note: 'PVC電管與管件', icon: 'pipe' },
+        { id: 'p_4', name: '照華配電盤', url: 'https://www.google.com/search?q=照華配電盤', category: '配電盤廠', note: '配電箱體與盤體訂製', icon: 'panel' },
+        { id: 'p_5', name: 'Google 雲端硬碟', url: 'https://drive.google.com/', category: '雲端檔案', note: '工地施工圖、標單與工程相機 APK', icon: 'drive' }
+      ];
+
+      // =========================================================================
+      // 2. Date & Helper Utilities
+      // =========================================================================
+      function toLocalDateStr(d) {
+        const dt = d instanceof Date ? d : new Date();
+        const y = dt.getFullYear();
+        const m = String(dt.getMonth() + 1).padStart(2, '0');
+        const day = String(dt.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function nowTimeStr() {
+        const dt = new Date();
+        return `${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
+      }
+
+      function weekdayLabel(dateStr) {
+        const parts = dateStr.split('-').map(Number);
+        if (parts.length !== 3) return '';
+        const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+        return ['週日', '週一', '週二', '週三', '週四', '週五', '週六'][dt.getDay()];
+      }
+
+      function formatDisplayDate(dateStr) {
+        const p = dateStr.split('-');
+        if (p.length !== 3) return dateStr;
+        return `${Number(p[1])}月${Number(p[2])}日 (${weekdayLabel(dateStr)})`;
+      }
+
+      function fmtMoney(n) {
+        const val = Number(n) || 0;
+        return 'NT$ ' + Math.round(val).toLocaleString('zh-TW');
+      }
+
+      function escHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function uid(prefix) {
+        return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+      }
+
+      function computeSalary(emp, hours, status) {
+        if (status === '請假/公休') return 0;
+        const h = Number(hours) || 0;
+        if (!emp || !emp.salaryRate) return 0;
+        if (emp.salaryType === 'hourly') {
+          return Math.round(emp.salaryRate * h);
+        }
+        // 按日計薪：8 小時為 1 工，4 小時 0.5 工，加班依比例計算
+        return Math.round((emp.salaryRate / 8) * h);
+      }
+
+      function extractSiteMaster(location, siteMasters) {
+        const raw = String(location || '').trim();
+        if (!raw) return '未指定案場';
+        for (const master of siteMasters) {
+          if (raw.indexOf(master) !== -1) return master;
+        }
+        if (/華夏/.test(raw)) return '華夏科技大學';
+        if (/台科大|臺科大|台哥大t105/i.test(raw)) return '台科大校本部';
+        if (/台北科技|北科大/.test(raw)) return '台北科技大學';
+        if (/板橋/.test(raw)) return '板橋中央商辦';
+        return raw.split(/[（( \s]/)[0] || raw;
+      }
+
+      function sanitizePartner(p, idx) {
+        const url = String(p.url || '').trim();
+        let rawName = String(p.name || p.title || p.label || '').trim();
+        if (!rawName || rawName === 'undefined' || rawName === 'null') {
+          try {
+            rawName = new URL(url).hostname.replace(/^www\./, '');
+          } catch (_) {
+            rawName = `常用連結 ${idx + 1}`;
+          }
+        }
+        const cat = String(p.category || '協力合作').trim();
+        return {
+          id: String(p.id || `p_${idx + 1}`),
+          name: rawName,
+          url: url || 'https://',
+          category: (cat === 'undefined' || !cat) ? '協力合作' : cat,
+          note: String(p.note || '').replace(/^undefined$/, '').trim(),
+          icon: String(p.icon || 'external-link').trim()
+        };
+      }
+
+      function sanitizeExpense(e, idx) {
+        const item = String(e.item || e.title || e.name || e.description || '').replace(/^undefined$/, '').trim();
+        return {
+          id: String(e.id || `exp_${idx + 1}`),
+          date: normalizeDateStr(e.date) || toLocalDateStr(),
+          category: String(e.category || '其他支出').trim(),
+          item: item || '（未填寫項目）',
+          amount: Number(e.amount) || 0,
+          payer: String(e.payer || '').trim(),
+          receiptNo: String(e.receiptNo || '').trim(),
+          notes: String(e.notes || '').trim()
+        };
+      }
+
+      function buildDemoLogs(todayStr) {
+        const [y, m, d] = todayStr.split('-').map(Number);
+        const mkDate = (dayOffset) => {
+          const dt = new Date(y, m - 1, Math.max(1, d + dayOffset));
+          return toLocalDateStr(dt);
+        };
+        const d0 = todayStr;
+        const d1 = mkDate(-1);
+        const d2 = mkDate(-2);
+        return [
+          { id: 'demo_1', date: d0, empName: '柳俊彬', empId: 'EMP001', dept: '工務組', role: '現場領班', status: '已簽到', checkInTime: '08:00', checkOutTime: '17:00', hours: 8, estimatedSalary: 3500, location: '華夏科技大學 T105教室', content: '現場工程施作與安全覆核', notes: '批次點名建立' },
+          { id: 'demo_2', date: d0, empName: '陳建成', empId: 'EMP002', dept: '工務組', role: '資深技師', status: '已簽到', checkInTime: '08:00', checkOutTime: '17:00', hours: 8, estimatedSalary: 3200, location: '華夏科技大學 T105教室', content: '現場工程施作與安全覆核', notes: '批次點名建立' },
+          { id: 'demo_3', date: d0, empName: '阿義', empId: 'EMP8602', dept: '機電組', role: '點工技師', status: '已簽到', checkInTime: '08:00', checkOutTime: '17:00', hours: 8, estimatedSalary: 0, location: '華夏科技大學 T105教室', content: '現場工程施作與安全覆核', notes: '點工支援（待補日薪示範）' },
+          { id: 'demo_4', date: d1, empName: '柳俊彬', empId: 'EMP001', dept: '工務組', role: '現場領班', status: '已簽到', checkInTime: '08:00', checkOutTime: '17:00', hours: 8, estimatedSalary: 3500, location: '華夏科技大學 2、3樓消防廣播改線', content: '消防廣播改線與測試', notes: '' },
+          { id: 'demo_5', date: d1, empName: '陳建成', empId: 'EMP002', dept: '工務組', role: '資深技師', status: '已簽到', checkInTime: '08:00', checkOutTime: '17:00', hours: 8, estimatedSalary: 3200, location: '台科大校本部 T105 插座配線', content: '照明插座安裝與迴路檢測', notes: '' },
+          { id: 'demo_6', date: d2, empName: '柳俊彬', empId: 'EMP001', dept: '工務組', role: '現場領班', status: '已簽到', checkInTime: '08:00', checkOutTime: '17:00', hours: 8, estimatedSalary: 3500, location: '華夏科技大學 建築館土壤力學實驗室', content: 'EMT配管配線', notes: '' }
+        ];
+      }
+
+      // =========================================================================
+      // 3. Application State
+      // =========================================================================
+      const todayStr = toLocalDateStr();
+      const [initYear, initMonth] = todayStr.split('-').map(Number);
+
+      function loadInitialState() {
+        const fallback = {
+          gasUrl: DEFAULT_GAS_URL,
+          autoSync: false,
+          adminPin: '8888',
+          currentUserEmpId: 'EMP001',
+          siteMasters: [...DEFAULT_SITE_MASTERS],
+          employees: DEFAULT_EMPLOYEES.map(e => ({ ...e })),
+          logs: buildDemoLogs(todayStr),
+          partners: DEFAULT_PARTNERS.map(p => ({ ...p })),
+          expenses: [],
+          lastSyncTime: '',
+          cloudConnected: false,
+          pendingChanges: 0
+        };
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return fallback;
+          const parsed = JSON.parse(raw);
+          return {
+            ...fallback,
+            ...parsed,
+            siteMasters: Array.isArray(parsed.siteMasters) && parsed.siteMasters.length ? parsed.siteMasters : fallback.siteMasters,
+            employees: Array.isArray(parsed.employees) && parsed.employees.length ? parsed.employees : fallback.employees,
+            logs: Array.isArray(parsed.logs) ? parsed.logs : fallback.logs,
+            partners: Array.isArray(parsed.partners) ? parsed.partners.map(sanitizePartner) : fallback.partners,
+            expenses: Array.isArray(parsed.expenses)
+              ? parsed.expenses.filter(ex => ex && ex.id !== 'exp_demo_1').map(sanitizeExpense)
+              : fallback.expenses
+          };
+        } catch (_) {
+          return fallback;
+        }
+      }
+
+      const state = loadInitialState();
+
+      // Ephemeral UI state (session-scoped)
+      const ui = {
+        activeTab: 'journal',
+        journalView: 'calendar', // calendar | table | sites
+        adminSubTab: 'payroll',  // payroll | logs | expenses | audit | sites
+        adminUnlocked: false,
+        viewYear: initYear,
+        viewMonth: initMonth,    // 1..12
+        selectedDate: todayStr,
+        sidebarHours: 8,
+        sidebarGroup: 'ALL',
+        sidebarSearch: '',
+        sidebarSelectedIds: new Set(),
+        filterSite: 'ALL',
+        filterEmp: 'ALL',
+        tableWorkOnly: false,
+        partnerSearch: '',
+        partnerCategory: 'ALL',
+        adminLogSearch: '',
+        isSyncing: false
+      };
+
+      function persistState(markDirty) {
+        if (markDirty) state.pendingChanges = (state.pendingChanges || 0) + 1;
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (_) {}
+        if (markDirty && state.autoSync && state.cloudConnected && state.gasUrl) {
+          pushToCloud(true);
+        }
+      }
+
+      // =========================================================================
+      // 4. Toast & Modal Helpers
+      // =========================================================================
+      function showToast(msg, type = 'info') {
+        const wrap = document.getElementById('toast-wrap');
+        const el = document.createElement('div');
+        el.className = `toast ${type}`;
+        el.textContent = msg;
+        wrap.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => el.remove(), 260);
+        }, 3200);
+      }
+
+      function openModal(id) {
+        document.getElementById(id).classList.add('open');
+      }
+      function closeModal(id) {
+        document.getElementById(id).classList.remove('open');
+      }
+      document.querySelectorAll('[data-close-modal]').forEach(btn => {
+        btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close-modal')));
+      });
+      document.querySelectorAll('.modal-backdrop').forEach(bd => {
+        bd.addEventListener('click', (e) => {
+          if (e.target === bd) bd.classList.remove('open');
+        });
+      });
+
+      function openSidebarDrawer() {
+        document.getElementById('staff-sidebar').classList.add('open');
+        document.getElementById('drawer-backdrop').classList.add('open');
+      }
+      function closeSidebarDrawer() {
+        document.getElementById('staff-sidebar').classList.remove('open');
+        document.getElementById('drawer-backdrop').classList.remove('open');
+      }
+
+      // =========================================================================
+      // 5. Data Access & Employee Sync Helpers
+      // =========================================================================
+      function findEmployeeByNameOrId(empName, empId) {
+        if (empId) {
+          const byId = state.employees.find(e => e.empId === empId);
+          if (byId) return byId;
+        }
+        if (empName) {
+          const byName = state.employees.find(e => e.empName === empName.trim());
+          if (byName) return byName;
+        }
+        return null;
+      }
+
+      function getCurrentUser() {
+        return state.employees.find(e => e.empId === state.currentUserEmpId) || state.employees[0];
+      }
+
+      function getMonthPrefix() {
+        return `${ui.viewYear}-${String(ui.viewMonth).padStart(2, '0')}`;
+      }
+
+      function getMonthLogs(applyFilters = true) {
+        const prefix = getMonthPrefix();
+        return state.logs.filter(l => {
+          if (!String(l.date || '').startsWith(prefix)) return false;
+          if (!applyFilters) return true;
+          if (ui.filterSite !== 'ALL') {
+            if (extractSiteMaster(l.location, state.siteMasters) !== ui.filterSite) return false;
+          }
+          if (ui.filterEmp !== 'ALL' && l.empName !== ui.filterEmp) return false;
+          return true;
+        });
+      }
+
+      function getDayLogs(dateStr) {
+        return state.logs.filter(l => l.date === dateStr);
+      }
+
+      function getDayExpenses(dateStr) {
+        return state.expenses.filter(e => e.date === dateStr);
+      }
+
+      function syncDiscoveredStaffFromLogs() {
+        const knownNames = new Set(state.employees.map(e => e.empName));
+        state.logs.forEach(l => {
+          const name = String(l.empName || '').trim();
+          if (!name || knownNames.has(name)) return;
+          // 跳過疑似工項誤填，留給資料體檢標記
+          if (SUSPECT_WORK_KEYWORDS.some(k => name.includes(k))) return;
+          knownNames.add(name);
+          state.employees.push({
+            empId: l.empId || `EMP${Math.floor(1000 + Math.random() * 8999)}`,
+            empName: name,
+            dept: l.dept || '機電組',
+            role: l.role || '點工技師',
+            group: '點工師傅',
+            phone: '',
+            salaryType: 'daily',
+            salaryRate: Number(l.estimatedSalary) > 0 ? Math.round(Number(l.estimatedSalary) * (8 / (Number(l.hours) || 8))) : 0
+          });
+        });
+      }
+
+      function buildSummariesForMonth() {
+        const monthLogs = getMonthLogs(false);
+        const byEmp = new Map();
+        state.employees.forEach(emp => {
+          byEmp.set(emp.empName, {
+            empId: emp.empId,
+            empName: emp.empName,
+            dept: emp.dept,
+            role: emp.role,
+            phone: emp.phone || '',
+            salaryType: emp.salaryType || 'daily',
+            salaryRate: Number(emp.salaryRate) || 0,
+            daysSet: new Set(),
+            totalHours: 0,
+            totalSalary: 0
+          });
+        });
+        monthLogs.forEach(l => {
+          const name = String(l.empName || '').trim();
+          if (!name) return;
+          if (!byEmp.has(name)) {
+            byEmp.set(name, {
+              empId: l.empId || 'TEMP',
+              empName: name,
+              dept: l.dept || '未分組',
+              role: l.role || '臨時',
+              phone: '',
+              salaryType: 'daily',
+              salaryRate: 0,
+              daysSet: new Set(),
+              totalHours: 0,
+              totalSalary: 0
+            });
+          }
+          const rec = byEmp.get(name);
+          if (l.status !== '請假/公休') {
+            rec.daysSet.add(l.date);
+            rec.totalHours += Number(l.hours) || 0;
+            const sal = Number(l.estimatedSalary != null ? l.estimatedSalary : l.salary) || 0;
+            rec.totalSalary += sal;
+          }
+        });
+        return Array.from(byEmp.values()).map(r => ({
+          empId: r.empId,
+          empName: r.empName,
+          dept: r.dept,
+          role: r.role,
+          phone: r.phone,
+          salaryType: r.salaryType,
+          salaryRate: r.salaryRate,
+          daysWorked: r.daysSet.size,
+          totalHours: Math.round(r.totalHours * 10) / 10,
+          totalSalary: Math.round(r.totalSalary)
+        }));
+      }
+
+      // =========================================================================
+      // 6. Google Sheets Cloud Sync (GET ping/fetch, POST syncAll)
+      // =========================================================================
+      function normalizeDateStr(raw) {
+        if (!raw) return '';
+        const s = String(raw).trim();
+        const m = s.match(/^(\d{4})[-\/\.](\d{1,2})[-\/\.](\d{1,2})/);
+        if (m) {
+          return `${m[1]}-${String(Number(m[2])).padStart(2, '0')}-${String(Number(m[3])).padStart(2, '0')}`;
+        }
+        const d = new Date(s);
+        if (!isNaN(d.getTime())) return toLocalDateStr(d);
+        return s.slice(0, 10);
+      }
+
+      async function pullFromCloud(silent = false) {
+        if (!state.gasUrl) {
+          if (!silent) showToast('請先在後台設定 Google Apps Script 網址', 'err');
+          return false;
+        }
+        if (ui.isSyncing) return false;
+        ui.isSyncing = true;
+        ui.lastSyncError = '';
+        renderHeader();
+        renderCloudMonthBar();
+        try {
+          const sep = state.gasUrl.includes('?') ? '&' : '?';
+          const res = await fetch(`${state.gasUrl}${sep}action=fetch&_t=${Date.now()}`, {
+            method: 'GET',
+            redirect: 'follow',
+            cache: 'no-store'
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          if (!data || !data.success) throw new Error(data?.message || '雲端回傳格式錯誤');
+
+          if (Array.isArray(data.logs)) {
+            state.logs = data.logs.map((l, idx) => ({
+              id: String(l.id || `log_${idx + 1}`),
+              date: normalizeDateStr(l.date),
+              empName: String(l.empName || '').trim(),
+              empId: String(l.empId || '').trim(),
+              dept: String(l.dept || '').trim(),
+              role: String(l.role || '').trim(),
+              status: String(l.status || '已簽到').trim(),
+              checkInTime: String(l.checkInTime || '08:00').trim(),
+              checkOutTime: String(l.checkOutTime || '').trim(),
+              hours: Number(l.hours) || 8,
+              estimatedSalary: Number(l.estimatedSalary != null ? l.estimatedSalary : l.salary) || 0,
+              location: String(l.location || '').trim(),
+              content: String(l.content || '').trim(),
+              notes: String(l.notes || '').trim()
+            })).filter(l => l.date && l.empName);
+          }
+          if (Array.isArray(data.partners) && data.partners.length > 0) {
+            state.partners = data.partners.map(sanitizePartner);
+          }
+          if (Array.isArray(data.expenses)) {
+            state.expenses = data.expenses.map(sanitizeExpense);
+          }
+          if (Array.isArray(data.photos)) {
+            state.photos = data.photos.map(m => ({
+              id: String(m.id || ''),
+              date: normalizeDateStr(m.date),
+              site: String(m.site || '').trim(),
+              type: String(m.type || 'photo').toLowerCase() === 'pdf' ? 'pdf' : 'photo',
+              fileName: String(m.fileName || '').trim(),
+              fileUrl: String(m.fileUrl || '').trim(),
+              thumbUrl: String(m.thumbUrl || '').trim(),
+              uploader: String(m.uploader || '').trim(),
+              memo: String(m.memo || '').trim(),
+              uploadedAt: String(m.uploadedAt || '').trim()
+            })).filter(m => m.fileUrl);
+          } else if (!Array.isArray(state.photos)) {
+            state.photos = [];
+          }
+          syncDiscoveredStaffFromLogs();
+
+          // 若目前檢視的月份沒有雲端資料，自動切換至雲端最新有資料的月份與日期
+          if (state.logs.length > 0 && getMonthLogs(false).length === 0) {
+            const latestDate = state.logs
+              .map(l => l.date)
+              .filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d))
+              .sort()
+              .pop();
+            if (latestDate) {
+              const [ly, lm] = latestDate.split('-').map(Number);
+              ui.viewYear = ly;
+              ui.viewMonth = lm;
+              ui.selectedDate = latestDate;
+            }
+          }
+
+          state.cloudConnected = true;
+          state.lastSyncTime = data.timestamp || `${toLocalDateStr()} ${nowTimeStr()}`;
+          state.pendingChanges = 0;
+          persistState(false);
+
+          if (!silent) showToast(`已同步全部 ${state.logs.length} 筆雲端日誌（本月 ${getMonthLogs(false).length} 筆）`, 'ok');
+          renderAll();
+          return true;
+        } catch (err) {
+          ui.lastSyncError = err.message || '無法連線雲端';
+          if (!silent) {
+            showToast(`雲端拉取失敗（目前顯示本機資料）：${ui.lastSyncError}`, 'err');
+          }
+          return false;
+        } finally {
+          ui.isSyncing = false;
+          renderHeader();
+          renderCloudMonthBar();
+          renderAdminSyncMeta();
+        }
+      }
+
+      async function pingCloud() {
+        if (!state.gasUrl) return showToast('請先輸入 Apps Script 網址', 'err');
+        try {
+          const sep = state.gasUrl.includes('?') ? '&' : '?';
+          const res = await fetch(`${state.gasUrl}${sep}action=ping`);
+          const data = await res.json();
+          if (data && data.success) {
+            state.cloudConnected = true;
+            showToast(`連線成功：${data.message}`, 'ok');
+          } else {
+            throw new Error(data?.message || '回應異常');
+          }
+        } catch (err) {
+          showToast(`無法連線 Google 試算表：${err.message}`, 'err');
+        }
+        renderHeader();
+      }
+
+      async function pushToCloud(silent = false) {
+        if (!state.gasUrl) return showToast('尚未設定雲端同步網址', 'err');
+        if (state.logs.length === 0) {
+          return showToast('防呆保護：日誌為 0 筆，拒絕覆寫雲端試算表', 'err');
+        }
+        if (!state.cloudConnected && !silent) {
+          const ok = confirm('目前尚未從雲端拉取過最新資料，直接上傳可能會覆蓋舊站紀錄！建議先按「從雲端拉取」。確定仍要強制上傳嗎？');
+          if (!ok) return;
+        }
+        ui.isSyncing = true;
+        renderHeader();
+        try {
+          const summaries = buildSummariesForMonth();
+          const payload = {
+            action: 'syncAll',
+            logs: state.logs.map(l => ({ ...l, salary: l.estimatedSalary })),
+            employees: state.employees,
+            partners: state.partners,
+            expenses: state.expenses,
+            summaries
+          };
+          const res = await fetch(state.gasUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+          if (!data || !data.success) throw new Error(data?.message || '上傳失敗');
+          state.cloudConnected = true;
+          state.lastSyncTime = data.syncTime || `${toLocalDateStr()} ${nowTimeStr()}`;
+          state.pendingChanges = 0;
+          persistState(false);
+          if (!silent) showToast(`已同步至 Google 試算表（${state.logs.length} 筆日誌）`, 'ok');
+        } catch (err) {
+          showToast(`上傳雲端失敗（變更已安全存於本機）：${err.message}`, 'err');
+        } finally {
+          ui.isSyncing = false;
+          renderHeader();
+          renderAdminSyncMeta();
+        }
+      }
+
+      // =========================================================================
+      // 7. Quick-Add Staff Actions (Sidebar Core!)
+      // =========================================================================
+      function buildSidebarLocation() {
+        const master = document.getElementById('sb-site-master').value || '華夏科技大學';
+        const detail = document.getElementById('sb-site-detail').value.trim();
+        return detail ? `${master} ${detail}` : master;
+      }
+
+      function quickCheckInEmployee(emp, customOpts = {}) {
+        const dateStr = customOpts.date || ui.selectedDate;
+        const already = state.logs.some(l => l.date === dateStr && l.empName === emp.empName);
+        if (already) {
+          showToast(`${emp.empName} 在 ${formatDisplayDate(dateStr)} 已經登記出工`, 'info');
+          return false;
+        }
+        const hours = customOpts.hours != null ? customOpts.hours : ui.sidebarHours;
+        const location = customOpts.location || buildSidebarLocation();
+        const content = customOpts.content || document.getElementById('sb-work-item').value || WORK_ITEM_PRESETS[0];
+        const notes = customOpts.notes != null ? customOpts.notes : '側邊欄快速點名';
+        const estSalary = computeSalary(emp, hours, '已簽到');
+
+        state.logs.unshift({
+          id: uid('log'),
+          date: dateStr,
+          empName: emp.empName,
+          empId: emp.empId,
+          dept: emp.dept || '工務組',
+          role: emp.role || '現場技師',
+          status: '已簽到',
+          checkInTime: '08:00',
+          checkOutTime: hours >= 10 ? '19:00' : (hours <= 4 ? '12:00' : '17:00'),
+          hours,
+          estimatedSalary: estSalary,
+          location,
+          content,
+          notes
+        });
+        persistState(true);
+        return true;
+      }
+
+      function copyPreviousWorkingDayCrew() {
+        const prevDates = Array.from(new Set(
+          state.logs
+            .filter(l => l.date < ui.selectedDate && l.status !== '請假/公休')
+            .map(l => l.date)
+        )).sort();
+        if (prevDates.length === 0) {
+          return showToast('找不到此日期之前的出工紀錄可供沿用', 'err');
+        }
+        const prevDate = prevDates[prevDates.length - 1];
+        const prevLogs = state.logs.filter(l => l.date === prevDate && l.status !== '請假/公休');
+        let added = 0;
+        prevLogs.forEach(src => {
+          const emp = findEmployeeByNameOrId(src.empName, src.empId) || {
+            empId: src.empId || uid('EMP'),
+            empName: src.empName,
+            dept: src.dept,
+            role: src.role,
+            salaryType: 'daily',
+            salaryRate: Number(src.estimatedSalary) || 0
+          };
+          const ok = quickCheckInEmployee(emp, {
+            date: ui.selectedDate,
+            hours: src.hours || 8,
+            location: src.location,
+            content: src.content || WORK_ITEM_PRESETS[0],
+            notes: `沿用 ${prevDate} 班底`
+          });
+          if (ok) added++;
+        });
+        if (added > 0) {
+          showToast(`已沿用 ${formatDisplayDate(prevDate)} 的 ${added} 位出工人員`, 'ok');
+          renderAll();
+        } else {
+          showToast(`${formatDisplayDate(prevDate)} 的人員均已在今日名單中`, 'info');
+        }
+      }
+
+      function copyLineDailyReport() {
+        const dayLogs = getDayLogs(ui.selectedDate);
+        const dayExps = getDayExpenses(ui.selectedDate);
+        const lines = [];
+        lines.push(`【吉曜工程｜工務日報】${ui.selectedDate} (${weekdayLabel(ui.selectedDate)})`);
+        if (dayLogs.length === 0) {
+          lines.push('今日尚無出工紀錄（休工）');
+        } else {
+          lines.push(`總出工人數：${dayLogs.length} 人`);
+          const bySite = new Map();
+          dayLogs.forEach(l => {
+            const loc = l.location || '未指定地點';
+            if (!bySite.has(loc)) bySite.set(loc, []);
+            bySite.get(loc).push(l);
+          });
+          let idx = 1;
+          bySite.forEach((list, loc) => {
+            const names = list.map(l => `${l.empName}(${l.hours}h)`).join('、');
+            const works = Array.from(new Set(list.map(l => l.content).filter(Boolean))).join('；');
+            lines.push(`${idx}. 地點：${loc}`);
+            lines.push(`   人員：${names}`);
+            if (works) lines.push(`   內容：${works}`);
+            idx++;
+          });
+        }
+        if (dayExps.length > 0) {
+          const sum = dayExps.reduce((a, b) => a + (Number(b.amount) || 0), 0);
+          lines.push(`當日現場支出：${dayExps.length} 筆，共 ${fmtMoney(sum)}`);
+          dayExps.forEach(e => lines.push(` - ${e.category}｜${e.item}：${fmtMoney(e.amount)}`));
+        }
+        const text = lines.join('\n');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text)
+            .then(() => showToast('已複製今日 LINE 工務快報，可直接貼上群組', 'ok'))
+            .catch(() => prompt('請手動複製下方 LINE 工務快報：', text));
+        } else {
+          prompt('請手動複製下方 LINE 工務快報：', text);
+        }
+      }
+
+      // =========================================================================
+      // 8. CSV Export (UTF-8 BOM for Excel Traditional Chinese)
+      // =========================================================================
+      function downloadCsv(fileName, headers, rows) {
+        const esc = (v) => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
+        const csv = '\uFEFF' + [headers.map(esc).join(','), ...rows.map(r => r.map(esc).join(','))].join('\r\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      // =========================================================================
+      // 9. Data Health Audit (Catch NT$ 0 wages, mis-entered workers, site typos)
+      // =========================================================================
+      function runDataAudit() {
+        const issues = [];
+        const knownNames = new Set(state.employees.map(e => e.empName));
+        const zeroWageLogs = state.logs.filter(l => l.status !== '請假/公休' && (Number(l.estimatedSalary) || 0) <= 0);
+        if (zeroWageLogs.length > 0) {
+          const names = Array.from(new Set(zeroWageLogs.map(l => l.empName))).join('、');
+          issues.push({
+            type: 'zero-wage',
+            severity: 'amber',
+            title: `有 ${zeroWageLogs.length} 筆出工紀錄的估算薪資為 NT$ 0`,
+            detail: `涉及人員：${names}（請先於薪資結算確認其日薪標準，再按「一鍵補算 0 元日薪」）`
+          });
+        }
+        const suspectLogs = state.logs.filter(l => SUSPECT_WORK_KEYWORDS.some(k => String(l.empName || '').includes(k)) || !knownNames.has(l.empName));
+        if (suspectLogs.length > 0) {
+          const weirdNames = Array.from(new Set(suspectLogs.map(l => l.empName)));
+          weirdNames.forEach(wName => {
+            const count = suspectLogs.filter(l => l.empName === wName).length;
+            const isWorkWord = SUSPECT_WORK_KEYWORDS.some(k => wName.includes(k));
+            issues.push({
+              type: isWorkWord ? 'suspect-worker' : 'unregistered-worker',
+              severity: isWorkWord ? 'red' : 'amber',
+              targetName: wName,
+              title: isWorkWord ? `疑似將工項「${wName}」誤建為出工人員（${count} 筆）` : `人員「${wName}」尚未登錄於固定／點工名冊（${count} 筆）`,
+              detail: isWorkWord ? '建議檢視並刪除或改歸屬到實際出工師傅，避免灌水出工人次' : '點擊右側可一鍵加入點工名冊並設定預設日薪'
+            });
+          });
+        }
+        const typoLogs = state.logs.filter(l => TYPO_RULES.some(r => r.from.test(l.location || '') || r.from.test(l.content || '')));
+        if (typoLogs.length > 0) {
+          issues.push({
+            type: 'typos',
+            severity: 'blue',
+            title: `偵測到 ${typoLogs.length} 筆含常見工地地名錯字（如「混泥土是」「造明安裝」「台哥大t105」）`,
+            detail: '可點上方「一鍵修正地名錯字」統一校正為標準名稱'
+          });
+        }
+        return issues;
+      }
+
+      // =========================================================================
+      // 10. Render Functions
+      // =========================================================================
+      function renderHeader() {
+        const user = getCurrentUser();
+        document.getElementById('header-user-name').textContent = user ? user.empName : '切換身分';
+
+        const syncBtn = document.getElementById('btn-header-sync');
+        const syncLbl = document.getElementById('header-sync-label');
+        syncBtn.classList.remove('sync-ok', 'sync-dirty');
+        if (ui.isSyncing) {
+          syncLbl.textContent = '同步中...';
+        } else if (state.pendingChanges > 0) {
+          syncBtn.classList.add('sync-dirty');
+          syncLbl.textContent = `待同步 (${state.pendingChanges})`;
+        } else if (state.cloudConnected) {
+          syncBtn.classList.add('sync-ok');
+          syncLbl.textContent = '已同步雲端';
+        } else {
+          syncLbl.textContent = '拉取雲端';
+        }
+
+        const lockBtn = document.getElementById('btn-admin-lock');
+        const lockLbl = document.getElementById('header-lock-label');
+        lockBtn.classList.toggle('admin-unlocked', ui.adminUnlocked);
+        lockLbl.textContent = ui.adminUnlocked ? '管理員已解鎖' : '現場模式';
+      }
+
+      function renderSidebarSelectors() {
+        const sbSite = document.getElementById('sb-site-master');
+        const ciSite = document.getElementById('ci-site-master');
+        const curSb = sbSite.value;
+        const curCi = ciSite.value;
+        const optsHtml = state.siteMasters.map(s => `<option value="${escHtml(s)}">${escHtml(s)}</option>`).join('');
+        sbSite.innerHTML = optsHtml;
+        ciSite.innerHTML = optsHtml;
+        if (curSb && state.siteMasters.includes(curSb)) sbSite.value = curSb;
+        if (curCi && state.siteMasters.includes(curCi)) ciSite.value = curCi;
+
+        const sbWork = document.getElementById('sb-work-item');
+        if (!sbWork.options.length) {
+          sbWork.innerHTML = WORK_ITEM_PRESETS.map(w => `<option value="${escHtml(w)}">${escHtml(w)}</option>`).join('');
+        }
+
+        // Check-in employee dropdown
+        const ciEmp = document.getElementById('ci-emp');
+        const prevEmp = ciEmp.value || state.currentUserEmpId;
+        ciEmp.innerHTML = state.employees.map(e => `<option value="${escHtml(e.empId)}">${escHtml(e.empName)}（${escHtml(e.dept)} · ${escHtml(e.group || '固定班底')}）</option>`).join('');
+        if (prevEmp && state.employees.some(e => e.empId === prevEmp)) ciEmp.value = prevEmp;
+
+        // Filter dropdowns in Journal
+        const fSite = document.getElementById('filter-site');
+        const discoveredMasters = Array.from(new Set([
+          ...state.siteMasters,
+          ...getMonthLogs(false).map(l => extractSiteMaster(l.location, state.siteMasters))
+        ]));
+        fSite.innerHTML = `<option value="ALL">全部案場</option>` + discoveredMasters.map(s => `<option value="${escHtml(s)}">${escHtml(s)}</option>`).join('');
+        fSite.value = discoveredMasters.includes(ui.filterSite) ? ui.filterSite : 'ALL';
+        ui.filterSite = fSite.value;
+
+        const fEmp = document.getElementById('filter-emp');
+        const empNames = Array.from(new Set([
+          ...state.employees.map(e => e.empName),
+          ...getMonthLogs(false).map(l => l.empName)
+        ])).filter(Boolean);
+        fEmp.innerHTML = `<option value="ALL">全部人員</option>` + empNames.map(n => `<option value="${escHtml(n)}">${escHtml(n)}</option>`).join('');
+        fEmp.value = empNames.includes(ui.filterEmp) ? ui.filterEmp : 'ALL';
+        ui.filterEmp = fEmp.value;
+      }
+
+      function renderSidebarStaff() {
+        const dayLogs = getDayLogs(ui.selectedDate);
+        const dayByName = new Map(dayLogs.map(l => [l.empName, l]));
+        document.getElementById('sidebar-date-label').textContent = `${ui.selectedDate} (${weekdayLabel(ui.selectedDate)})`;
+        document.getElementById('sidebar-date-count').textContent = `${dayLogs.length} 人出工`;
+
+        const q = ui.sidebarSearch.trim().toLowerCase();
+        const filtered = state.employees.filter(emp => {
+          if (ui.sidebarGroup !== 'ALL' && (emp.group || '固定班底') !== ui.sidebarGroup) return false;
+          if (!q) return true;
+          return emp.empName.toLowerCase().includes(q) ||
+            String(emp.empId || '').toLowerCase().includes(q) ||
+            String(emp.dept || '').toLowerCase().includes(q) ||
+            String(emp.role || '').toLowerCase().includes(q);
+        });
+
+        const listEl = document.getElementById('sb-staff-list');
+        if (filtered.length === 0) {
+          listEl.innerHTML = `<div class="empty-box">無符合人員，可點下方「＋ 側邊欄快速新增人員」立即建檔。</div>`;
+        } else {
+          listEl.innerHTML = filtered.map(emp => {
+            const log = dayByName.get(emp.empName);
+            const checkedIn = Boolean(log);
+            const isSelected = ui.sidebarSelectedIds.has(emp.empId);
+            const rateText = ui.adminUnlocked
+              ? (emp.salaryRate > 0 ? ` · ${fmtMoney(emp.salaryRate)}/${emp.salaryType === 'hourly' ? '時' : '日'}` : ' · 尚未設日薪')
+              : '';
+            return `
+              <div class="staff-row ${checkedIn ? 'checked-in' : ''}">
+                ${!checkedIn ? `<input type="checkbox" class="sb-chk" data-empid="${escHtml(emp.empId)}" ${isSelected ? 'checked' : ''} aria-label="勾選 ${escHtml(emp.empName)}" />` : ''}
+                <div class="staff-avatar">${escHtml(emp.empName.slice(0, 1))}</div>
+                <div class="staff-info">
+                  <div class="staff-name-line">
+                    <span class="staff-name">${escHtml(emp.empName)}</span>
+                    <span class="staff-group-tag">${escHtml(emp.group || '固定班底')}</span>
+                  </div>
+                  <div class="staff-meta">${escHtml(emp.dept)} · ${escHtml(emp.role)}${escHtml(rateText)}</div>
+                </div>
+                ${checkedIn
+                  ? `<button type="button" class="staff-done-btn" data-remove-log="${escHtml(log.id)}" title="點擊取消當日出工">✓ ${log.hours}h ✕</button>`
+                  : `<button type="button" class="staff-add-btn" data-quick-add="${escHtml(emp.empId)}">＋ 加入</button>`
+                }
+              </div>
+            `;
+          }).join('');
+        }
+
+        // Batch button visibility
+        const batchBtn = document.getElementById('btn-batch-selected');
+        // Prune already checked-in from selection
+        ui.sidebarSelectedIds.forEach(id => {
+          const emp = state.employees.find(e => e.empId === id);
+          if (!emp || dayByName.has(emp.empName)) ui.sidebarSelectedIds.delete(id);
+        });
+        if (ui.sidebarSelectedIds.size > 0) {
+          batchBtn.style.display = 'inline-flex';
+          batchBtn.textContent = `批次加入 (${ui.sidebarSelectedIds.size})`;
+        } else {
+          batchBtn.style.display = 'none';
+        }
+      }
+
+      function renderJournal() {
+        const monthLogs = getMonthLogs(true);
+        const allMonthLogs = getMonthLogs(false);
+        const monthPrefix = getMonthPrefix();
+        const monthExps = state.expenses.filter(e => String(e.date || '').startsWith(monthPrefix));
+
+        const workDays = new Set(monthLogs.filter(l => l.status !== '請假/公休').map(l => l.date)).size;
+        const totalManDays = monthLogs.filter(l => l.status !== '請假/公休').length;
+        const totalHours = monthLogs.reduce((s, l) => s + (l.status === '請假/公休' ? 0 : (Number(l.hours) || 0)), 0);
+        const totalSalary = monthLogs.reduce((s, l) => s + (Number(l.estimatedSalary) || 0), 0);
+        const totalExpense = monthExps.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+        const todayCount = getDayLogs(todayStr).length;
+
+        document.getElementById('tab-badge-month').textContent = allMonthLogs.length;
+
+        document.getElementById('journal-kpis').innerHTML = `
+          <div class="kpi-box">
+            <div class="kpi-label">今日 (${todayStr.slice(5)}) 出工</div>
+            <div class="kpi-value emerald mono">${todayCount} 人</div>
+            <div class="kpi-note">點左側人員 1 秒加人</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">${ui.viewMonth}月 累計出工人次</div>
+            <div class="kpi-value blue mono">${totalManDays} 人次</div>
+            <div class="kpi-note">出工 ${workDays} 天 · 累計 ${Math.round(totalHours * 10) / 10} 小時</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">${ui.viewMonth}月 現場其他支出</div>
+            <div class="kpi-value amber mono">${fmtMoney(totalExpense)}</div>
+            <div class="kpi-note">共 ${monthExps.length} 筆零用金／材料支出</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">${ui.viewMonth}月 人工成本小計</div>
+            <div class="kpi-value mono">${ui.adminUnlocked ? fmtMoney(totalSalary) : '🔒 權限鎖定'}</div>
+            <div class="kpi-note">${ui.adminUnlocked ? '依出工日薪／工時自動彙算' : '解鎖管理員後顯示薪資'}</div>
+          </div>
+        `;
+
+        // View switcher
+        document.getElementById('view-calendar').style.display = ui.journalView === 'calendar' ? 'grid' : 'none';
+        document.getElementById('view-table').style.display = ui.journalView === 'table' ? 'block' : 'none';
+        document.getElementById('view-sites').style.display = ui.journalView === 'sites' ? 'block' : 'none';
+
+        if (ui.journalView === 'calendar') {
+          renderCalendar(monthLogs);
+          renderDayDetail();
+        } else if (ui.journalView === 'table') {
+          renderMonthTable(monthLogs);
+        } else {
+          renderSiteSummary(monthLogs, monthExps);
+        }
+      }
+
+      function renderCalendar(monthLogs) {
+        document.getElementById('cal-month-title').textContent = `${ui.viewYear}年 ${ui.viewMonth}月`;
+        const byDate = new Map();
+        monthLogs.forEach(l => {
+          if (!byDate.has(l.date)) byDate.set(l.date, []);
+          byDate.get(l.date).push(l);
+        });
+
+        const firstDay = new Date(ui.viewYear, ui.viewMonth - 1, 1);
+        const startWeekday = firstDay.getDay();
+        const daysInMonth = new Date(ui.viewYear, ui.viewMonth, 0).getDate();
+
+        const cells = [];
+        for (let i = 0; i < startWeekday; i++) {
+          cells.push(`<div class="cal-cell empty"></div>`);
+        }
+        for (let day = 1; day <= daysInMonth; day++) {
+          const ds = `${ui.viewYear}-${String(ui.viewMonth).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+          const list = byDate.get(ds) || [];
+          const isToday = ds === todayStr;
+          const isSelected = ds === ui.selectedDate;
+          const namesHtml = list.slice(0, 3).map(l => `<span class="cal-name-pill">${escHtml(l.empName)}</span>`).join('') +
+            (list.length > 3 ? `<span class="cal-name-pill">+${list.length - 3}</span>` : '');
+          cells.push(`
+            <button type="button" class="cal-cell ${list.length ? 'has-work' : ''} ${isToday ? 'today' : ''} ${isSelected ? 'selected' : ''}" data-cal-date="${ds}">
+              <div class="cal-day-top">
+                <span class="cal-day-num mono">${day}</span>
+                ${list.length ? `<span class="cal-cnt-badge mono">${list.length}人</span>` : ''}
+              </div>
+              <div class="cal-names">${namesHtml}</div>
+            </button>
+          `);
+        }
+        document.getElementById('cal-grid').innerHTML = cells.join('');
+      }
+
+      function renderDayDetail() {
+        const dayLogs = getDayLogs(ui.selectedDate).filter(l => {
+          if (ui.filterSite !== 'ALL' && extractSiteMaster(l.location, state.siteMasters) !== ui.filterSite) return false;
+          if (ui.filterEmp !== 'ALL' && l.empName !== ui.filterEmp) return false;
+          return true;
+        });
+        document.getElementById('day-detail-title').textContent = `${formatDisplayDate(ui.selectedDate)} · 出工 ${dayLogs.length} 人`;
+
+        const logsEl = document.getElementById('day-logs-list');
+        if (dayLogs.length === 0) {
+          logsEl.innerHTML = `<div class="empty-box">此日尚無出工紀錄。直接點擊左側「快速加入人員」或按「⚡ 沿用前次出工班底」即可 1 秒完成點名！</div>`;
+        } else {
+          logsEl.innerHTML = dayLogs.map(l => `
+            <div class="log-card">
+              <div class="log-top">
+                <div class="log-who">
+                  <strong style="font-size:15px;">${escHtml(l.empName)}</strong>
+                  <span class="badge badge-slate mono">${escHtml(l.empId || '臨時')}</span>
+                  <span class="badge badge-emerald">${escHtml(l.status || '已簽到')}</span>
+                  <span class="badge badge-blue mono">${escHtml(l.checkInTime || '08:00')}${l.checkOutTime ? '–' + escHtml(l.checkOutTime) : ''}</span>
+                  ${ui.adminUnlocked ? `<span class="badge badge-amber mono">${fmtMoney(l.estimatedSalary)}</span>` : ''}
+                </div>
+                <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
+                  <button type="button" class="btn btn-xs ${l.hours === 4 ? 'btn-navy' : 'btn-outline'}" data-quick-hr="${escHtml(l.id)}" data-val="4">4h</button>
+                  <button type="button" class="btn btn-xs ${l.hours === 8 ? 'btn-navy' : 'btn-outline'}" data-quick-hr="${escHtml(l.id)}" data-val="8">8h</button>
+                  <button type="button" class="btn btn-xs ${l.hours === 10 ? 'btn-navy' : 'btn-outline'}" data-quick-hr="${escHtml(l.id)}" data-val="10">10h</button>
+                  ${window.AndroidBridge ? `<button type="button" class="btn btn-xs btn-navy" data-shoot-site="${escHtml(l.location || '')}" data-shoot-worker="${escHtml(l.empName || '')}">📷 拍照</button>` : ''}
+                  <button type="button" class="btn btn-xs btn-outline" data-edit-log="${escHtml(l.id)}">編輯</button>
+                  <button type="button" class="btn btn-xs btn-danger-outline" data-del-log="${escHtml(l.id)}">刪除</button>
+                </div>
+              </div>
+              <div class="log-detail-grid">
+                <div class="log-kv"><strong>地點：</strong>${escHtml(l.location || '—')}</div>
+                <div class="log-kv"><strong>內容：</strong>${escHtml(l.content || '—')}</div>
+                ${l.notes ? `<div class="log-kv"><strong>備註：</strong>${escHtml(l.notes)}</div>` : ''}
+              </div>
+            </div>
+          `).join('');
+        }
+
+        // Day expenses
+        const dayExps = getDayExpenses(ui.selectedDate);
+        const sum = dayExps.reduce((a, e) => a + (Number(e.amount) || 0), 0);
+        document.getElementById('day-expense-total').textContent = `${fmtMoney(sum)} (${dayExps.length} 筆)`;
+        const expEl = document.getElementById('day-expenses-list');
+        if (dayExps.length === 0) {
+          expEl.innerHTML = `<div class="empty-box" style="padding:12px;">當日無其他現場支出</div>`;
+        } else {
+          expEl.innerHTML = dayExps.map(e => `
+            <div class="audit-item">
+              <div>
+                <span class="badge badge-amber">${escHtml(e.category)}</span>
+                <strong style="margin-left:6px;">${escHtml(e.item)}</strong>
+                <span style="margin-left:8px;font-size:12px;color:var(--ink-muted);">經手：${escHtml(e.payer || '—')}${e.notes ? ' · ' + escHtml(e.notes) : ''}</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <strong class="mono">${fmtMoney(e.amount)}</strong>
+                <button type="button" class="btn btn-xs btn-outline" data-edit-exp="${escHtml(e.id)}">編輯</button>
+                <button type="button" class="btn btn-xs btn-danger-outline" data-del-exp="${escHtml(e.id)}">刪除</button>
+              </div>
+            </div>
+          `).join('');
+        }
+
+        // Day Photos & PDF Reports (from GAS photos sheet)
+        const allMedia = Array.isArray(state.photos) ? state.photos : [];
+        const dayMedia = allMedia.filter(m => {
+          if (m.date !== ui.selectedDate) return false;
+          if (ui.filterSite !== 'ALL' && extractSiteMaster(m.site, state.siteMasters) !== ui.filterSite) return false;
+          return true;
+        });
+        const mediaCountEl = document.getElementById('day-media-count');
+        const mediaListEl = document.getElementById('day-media-list');
+        if (mediaCountEl && mediaListEl) {
+          const pdfCnt = dayMedia.filter(m => m.type === 'pdf').length;
+          const imgCnt = dayMedia.filter(m => m.type === 'photo').length;
+          mediaCountEl.textContent = dayMedia.length > 0 ? `${pdfCnt} 份 PDF · ${imgCnt} 張照片` : '0 筆';
+          if (dayMedia.length === 0) {
+            mediaListEl.innerHTML = `<div class="empty-box" style="padding:12px;">此日尚無已上傳的現場照片或 PDF 報告（於吉曜工程 App 按「傳日報」即可同步顯示）</div>`;
+          } else {
+            const pdfCards = dayMedia.filter(m => m.type === 'pdf').map(m => `
+              <div class="audit-item" style="background:#fffbeb;border-color:#fde68a;">
+                <div style="min-width:0;flex:1;">
+                  <span class="badge badge-amber">📄 PDF 報告</span>
+                  <strong style="margin-left:6px;word-break:break-all;">${escHtml(m.fileName || '查驗報告.pdf')}</strong>
+                  <div style="font-size:11.5px;color:var(--ink-muted);margin-top:3px;">
+                    工地：${escHtml(m.site || '—')} · 上傳：${escHtml(m.uploader || '吉曜工程')}${m.memo ? ' · ' + escHtml(m.memo) : ''}
+                  </div>
+                </div>
+                <a class="btn btn-xs btn-navy" href="${escHtml(m.fileUrl)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;white-space:nowrap;">開啟 PDF</a>
+              </div>
+            `).join('');
+            const photoCards = dayMedia.filter(m => m.type === 'photo');
+            const photoGrid = photoCards.length > 0 ? `
+              <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:6px;">
+                ${photoCards.map(m => `
+                  <a href="${escHtml(m.fileUrl)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:inherit;border:1px solid var(--border);border-radius:10px;overflow:hidden;background:#fff;display:flex;flex-direction:column;">
+                    <img src="${escHtml(m.thumbUrl || m.fileUrl)}" alt="${escHtml(m.fileName)}" loading="lazy" style="width:100%;height:96px;object-fit:cover;background:#0f172a;" />
+                    <div style="padding:6px;font-size:11px;line-height:1.35;">
+                      <div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(m.site || '現場照片')}</div>
+                      <div style="color:var(--ink-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(m.memo || m.fileName)}</div>
+                    </div>
+                  </a>
+                `).join('')}
+              </div>
+            ` : '';
+            mediaListEl.innerHTML = pdfCards + photoGrid;
+          }
+        }
+      }
+
+      function renderMonthTable(monthLogs) {
+        document.getElementById('table-month-title').textContent = `${ui.viewYear}年 ${ui.viewMonth}月 全月每日出工表格`;
+        const byDate = new Map();
+        monthLogs.forEach(l => {
+          if (!byDate.has(l.date)) byDate.set(l.date, []);
+          byDate.get(l.date).push(l);
+        });
+        const daysInMonth = new Date(ui.viewYear, ui.viewMonth, 0).getDate();
+        const rows = [];
+        for (let day = 1; day <= daysInMonth; day++) {
+          const ds = `${ui.viewYear}-${String(ui.viewMonth).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+          const list = byDate.get(ds) || [];
+          if (ui.tableWorkOnly && list.length === 0) continue;
+          const detailHtml = list.length === 0
+            ? `<span style="color:var(--ink-muted);">休工（0人）</span>`
+            : list.map(l => `
+                <div style="padding:4px 0;border-bottom:1px dashed var(--border);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                  <div>
+                    <strong>${escHtml(l.empName)}</strong>
+                    <span class="mono" style="color:var(--ink-muted);font-size:12px;">(${l.hours}h)</span>
+                    <span style="color:var(--blue);font-weight:600;margin-left:4px;">${escHtml(l.location)}</span>
+                    <span style="color:var(--ink-secondary);margin-left:4px;">${escHtml(l.content)}</span>
+                  </div>
+                  ${ui.adminUnlocked ? `<span class="mono" style="color:var(--amber);font-weight:700;">${fmtMoney(l.estimatedSalary)}</span>` : ''}
+                </div>
+              `).join('');
+          rows.push(`
+            <tr>
+              <td class="mono"><strong>${ui.viewMonth}/${day}</strong> <span style="color:var(--ink-muted);">${weekdayLabel(ds)}</span></td>
+              <td><span class="badge ${list.length ? 'badge-emerald' : 'badge-slate'} mono">${list.length} 人</span></td>
+              <td>${detailHtml}</td>
+              <td><button type="button" class="btn btn-xs btn-soft-amber" data-jump-date="${ds}">＋ 加人</button></td>
+            </tr>
+          `);
+        }
+        document.getElementById('month-table-body').innerHTML = rows.length
+          ? rows.join('')
+          : `<tr><td colspan="4" style="text-align:center;color:var(--ink-muted);padding:20px;">無符合條件的出工資料</td></tr>`;
+      }
+
+      function renderSiteSummary(monthLogs, monthExps) {
+        const map = new Map();
+        monthLogs.forEach(l => {
+          if (l.status === '請假/公休') return;
+          const master = extractSiteMaster(l.location, state.siteMasters);
+          if (!map.has(master)) map.set(master, { master, manDays: 0, hours: 0, laborCost: 0, expCost: 0, workers: new Set(), subAreas: new Set() });
+          const rec = map.get(master);
+          rec.manDays += 1;
+          rec.hours += Number(l.hours) || 0;
+          rec.laborCost += Number(l.estimatedSalary) || 0;
+          rec.workers.add(l.empName);
+          if (l.location && l.location !== master) rec.subAreas.add(l.location);
+        });
+        monthExps.forEach(e => {
+          const master = extractSiteMaster(e.notes || e.item, state.siteMasters);
+          if (map.has(master)) {
+            map.get(master).expCost += Number(e.amount) || 0;
+          }
+        });
+        const list = Array.from(map.values()).sort((a, b) => b.manDays - a.manDays);
+        const grid = document.getElementById('site-summary-grid');
+        if (list.length === 0) {
+          grid.innerHTML = `<div class="empty-box" style="grid-column:1/-1;">本月尚無案場出工紀錄</div>`;
+          return;
+        }
+        grid.innerHTML = list.map(s => `
+          <div class="site-stat-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <h4>${escHtml(s.master)}</h4>
+              <span class="badge badge-emerald mono">${s.manDays} 人次</span>
+            </div>
+            <div style="font-size:12.5px;color:var(--ink-secondary);">
+              總工時：<strong class="mono">${Math.round(s.hours * 10) / 10} h</strong> · 參與人員：${s.workers.size} 位
+            </div>
+            ${ui.adminUnlocked ? `
+              <div style="font-size:12.5px;color:var(--amber);font-weight:700;" class="mono">
+                人工估算：${fmtMoney(s.laborCost)}${s.expCost > 0 ? ' ＋ 支出 ' + fmtMoney(s.expCost) : ''}
+              </div>
+            ` : `<div style="font-size:11.5px;color:var(--ink-muted);">🔒 解鎖管理員可檢視案場人工成本</div>`}
+            <div style="font-size:11.5px;color:var(--ink-muted);">
+              班底：${escHtml(Array.from(s.workers).join('、'))}
+            </div>
+            ${(() => {
+              const allMedia = Array.isArray(state.photos) ? state.photos : [];
+              const siteMedia = allMedia.filter(m => extractSiteMaster(m.site, state.siteMasters) === s.master);
+              if (siteMedia.length === 0) return '';
+              const pdfs = siteMedia.filter(m => m.type === 'pdf');
+              const imgs = siteMedia.filter(m => m.type === 'photo');
+              const latestPdf = pdfs[pdfs.length - 1];
+              return `
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:4px;font-size:11.5px;">
+                  <span class="badge badge-blue">📄 ${pdfs.length} 份 PDF · 📷 ${imgs.length} 張照</span>
+                  ${latestPdf ? `<a href="${escHtml(latestPdf.fileUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--navy);font-weight:700;text-decoration:underline;">開啟最新 PDF</a>` : ''}
+                </div>
+              `;
+            })()}
+            ${window.AndroidBridge ? `
+              <div style="margin-top:6px;">
+                <button type="button" class="btn btn-xs btn-navy" style="width:100%;" data-shoot-site="${escHtml(s.master)}" data-shoot-worker="">📷 切換至「${escHtml(s.master)}」直接拍照</button>
+              </div>
+            ` : ''}
+          </div>
+        `).join('');
+      }
+
+      function renderPartners() {
+        const cats = ['ALL', ...Array.from(new Set(state.partners.map(p => p.category)))];
+        document.getElementById('partner-cat-chips').innerHTML = cats.map(c => `
+          <button type="button" class="chip ${ui.partnerCategory === c ? 'active' : ''}" data-pcat="${escHtml(c)}">${c === 'ALL' ? '全部分類' : escHtml(c)}</button>
+        `).join('');
+
+        const q = ui.partnerSearch.trim().toLowerCase();
+        const filtered = state.partners.filter(p => {
+          if (ui.partnerCategory !== 'ALL' && p.category !== ui.partnerCategory) return false;
+          if (!q) return true;
+          return p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q) || p.note.toLowerCase().includes(q);
+        });
+
+        const grid = document.getElementById('partner-grid');
+        if (filtered.length === 0) {
+          grid.innerHTML = `<div class="empty-box" style="grid-column:1/-1;">尚無符合條件的協力廠商或網址</div>`;
+          return;
+        }
+        grid.innerHTML = filtered.map(p => `
+          <div class="partner-card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+              <div>
+                <span class="badge badge-blue">${escHtml(p.category)}</span>
+                <h3 style="margin:6px 0 2px;font-size:15px;font-weight:800;">${escHtml(p.name)}</h3>
+              </div>
+              <div style="display:flex;gap:4px;">
+                <button type="button" class="btn btn-xs btn-outline" data-edit-partner="${escHtml(p.id)}">編輯</button>
+                <button type="button" class="btn btn-xs btn-danger-outline" data-del-partner="${escHtml(p.id)}">刪</button>
+              </div>
+            </div>
+            <div style="font-size:12.5px;color:var(--ink-secondary);min-height:18px;">${escHtml(p.note || '外部廠商／工務捷徑')}</div>
+            <a href="${escHtml(p.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-soft-amber btn-sm" style="width:100%;">
+              開啟網址 ↗
+            </a>
+          </div>
+        `).join('');
+      }
+
+      function renderAdminSyncMeta() {
+        const el = document.getElementById('sync-meta-status');
+        if (!el) return;
+        const statusStr = state.cloudConnected ? `已連線雲端 · 上次同步：${state.lastSyncTime}` : '尚未同步雲端（本機模式）';
+        el.textContent = `${statusStr} · 本機暫存待上傳變更：${state.pendingChanges || 0} 筆`;
+      }
+
+      function renderAdmin() {
+        document.getElementById('admin-locked-view').style.display = ui.adminUnlocked ? 'none' : 'block';
+        document.getElementById('admin-unlocked-view').style.display = ui.adminUnlocked ? 'flex' : 'none';
+        if (!ui.adminUnlocked) return;
+
+        document.getElementById('gas-url-input').value = state.gasUrl || '';
+        document.getElementById('chk-auto-sync').checked = Boolean(state.autoSync);
+        renderAdminSyncMeta();
+
+        // Update audit badge
+        const issues = runDataAudit();
+        const badge = document.getElementById('audit-badge');
+        badge.style.display = issues.length > 0 ? 'inline-flex' : 'none';
+        badge.textContent = issues.length;
+
+        ['payroll', 'logs', 'expenses', 'audit', 'sites'].forEach(key => {
+          document.getElementById(`admtab-${key}`).style.display = ui.adminSubTab === key ? 'block' : 'none';
+        });
+
+        if (ui.adminSubTab === 'payroll') {
+          const summaries = buildSummariesForMonth();
+          const grand = summaries.reduce((a, b) => a + b.totalSalary, 0);
+          document.getElementById('payroll-title').textContent = `${ui.viewYear}年 ${ui.viewMonth}月 人員薪資結算（共 ${summaries.length} 位）`;
+          document.getElementById('payroll-grand-total').textContent = `本月應發總計 ${fmtMoney(grand)}`;
+          document.getElementById('payroll-tbody').innerHTML = summaries.map(s => {
+            const emp = state.employees.find(e => e.empName === s.empName);
+            return `
+              <tr>
+                <td class="mono">${escHtml(s.empId)}</td>
+                <td><strong>${escHtml(s.empName)}</strong>${emp ? ` <span class="staff-group-tag">${escHtml(emp.group || '固定班底')}</span>` : ''}</td>
+                <td>${escHtml(s.dept)} · ${escHtml(s.role)}</td>
+                <td>
+                  ${emp ? `
+                    <input type="number" class="input input-sm mono" style="width:98px;" min="0" step="100" value="${emp.salaryRate}" data-rate-emp="${escHtml(emp.empId)}" />
+                  ` : `<span class="badge badge-red">未建檔</span>`}
+                </td>
+                <td class="mono">${s.daysWorked} 天</td>
+                <td class="mono">${s.totalHours} h</td>
+                <td class="mono" style="font-weight:800;color:var(--emerald);">${fmtMoney(s.totalSalary)}</td>
+                <td>
+                  ${emp ? `<button type="button" class="btn btn-xs btn-danger-outline" data-del-emp="${escHtml(emp.empId)}">移除</button>` : '—'}
+                </td>
+              </tr>
+            `;
+          }).join('');
+        }
+
+        if (ui.adminSubTab === 'logs') {
+          const q = ui.adminLogSearch.trim().toLowerCase();
+          const sorted = [...state.logs].sort((a, b) => b.date.localeCompare(a.date)).filter(l => {
+            if (!q) return true;
+            return `${l.date} ${l.empName} ${l.location} ${l.content} ${l.notes}`.toLowerCase().includes(q);
+          });
+          document.getElementById('adm-log-count').textContent = `顯示 ${sorted.length} / 共 ${state.logs.length} 筆`;
+          document.getElementById('adm-logs-tbody').innerHTML = sorted.slice(0, 250).map(l => `
+            <tr>
+              <td class="mono" style="white-space:nowrap;">${escHtml(l.date)}</td>
+              <td><strong>${escHtml(l.empName)}</strong><div style="font-size:11px;color:var(--ink-muted);">${escHtml(l.dept)}</div></td>
+              <td><span class="badge badge-emerald">${escHtml(l.status)}</span><div class="mono" style="font-size:11px;color:var(--ink-muted);">${escHtml(l.checkInTime)}${l.checkOutTime ? '–' + escHtml(l.checkOutTime) : ''}</div></td>
+              <td class="mono">${l.hours}h</td>
+              <td class="mono" style="font-weight:700;color:${(Number(l.estimatedSalary) || 0) > 0 ? 'var(--ink)' : 'var(--red)'};">${fmtMoney(l.estimatedSalary)}</td>
+              <td>${escHtml(l.location)}</td>
+              <td>${escHtml(l.content)}${l.notes ? `<div style="font-size:11.5px;color:var(--ink-muted);">備註：${escHtml(l.notes)}</div>` : ''}</td>
+              <td style="white-space:nowrap;">
+                <button type="button" class="btn btn-xs btn-outline" data-edit-log="${escHtml(l.id)}">編輯</button>
+                <button type="button" class="btn btn-xs btn-danger-outline" data-del-log="${escHtml(l.id)}">刪</button>
+              </td>
+            </tr>
+          `).join('');
+        }
+
+        if (ui.adminSubTab === 'expenses') {
+          const sorted = [...state.expenses].sort((a, b) => b.date.localeCompare(a.date));
+          document.getElementById('adm-expenses-tbody').innerHTML = sorted.length === 0
+            ? `<tr><td colspan="8" style="text-align:center;color:var(--ink-muted);padding:18px;">尚無支出紀錄</td></tr>`
+            : sorted.map(e => `
+                <tr>
+                  <td class="mono">${escHtml(e.date)}</td>
+                  <td><span class="badge badge-amber">${escHtml(e.category)}</span></td>
+                  <td><strong>${escHtml(e.item)}</strong></td>
+                  <td class="mono" style="font-weight:700;">${fmtMoney(e.amount)}</td>
+                  <td>${escHtml(e.payer || '—')}</td>
+                  <td class="mono">${escHtml(e.receiptNo || '—')}</td>
+                  <td>${escHtml(e.notes || '—')}</td>
+                  <td><button type="button" class="btn btn-xs btn-danger-outline" data-del-exp="${escHtml(e.id)}">刪</button></td>
+                </tr>
+              `).join('');
+        }
+
+        if (ui.adminSubTab === 'audit') {
+          const auditEl = document.getElementById('audit-list');
+          if (issues.length === 0) {
+            auditEl.innerHTML = `<div class="empty-box" style="color:var(--emerald);border-color:var(--emerald-border);background:var(--emerald-soft);">✓ 資料健康狀況極佳！沒有偵測到 0 元日薪、誤植人員或常見地名錯字。</div>`;
+          } else {
+            auditEl.innerHTML = issues.map(it => `
+              <div class="audit-item">
+                <div>
+                  <span class="badge badge-${it.severity}">${it.severity === 'red' ? '異常警告' : '待整理'}</span>
+                  <strong style="margin-left:6px;">${escHtml(it.title)}</strong>
+                  <div style="font-size:12px;color:var(--ink-secondary);margin-top:3px;">${escHtml(it.detail)}</div>
+                </div>
+                <div>
+                  ${it.type === 'unregistered-worker' ? `<button type="button" class="btn btn-xs btn-primary" data-audit-register="${escHtml(it.targetName)}">加入點工名冊</button>` : ''}
+                  ${it.type === 'suspect-worker' ? `<button type="button" class="btn btn-xs btn-outline" data-audit-search="${escHtml(it.targetName)}">檢視明細</button>` : ''}
+                </div>
+              </div>
+            `).join('');
+          }
+        }
+
+        if (ui.adminSubTab === 'sites') {
+          document.getElementById('site-masters-list').innerHTML = state.siteMasters.map(s => `
+            <span class="chip active" style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;font-size:13px;">
+              ${escHtml(s)}
+              <button type="button" data-del-site="${escHtml(s)}" style="border:none;background:none;color:#b45309;font-weight:800;padding:0;">✕</button>
+            </span>
+          `).join('');
+        }
+      }
+
+      function renderCloudMonthBar() {
+        const statusEl = document.getElementById('cloud-banner-status');
+        const chipsEl = document.getElementById('month-jump-chips');
+        if (!statusEl || !chipsEl) return;
+
+        if (ui.isSyncing) {
+          statusEl.style.color = 'var(--amber)';
+          statusEl.textContent = '⏳ 正在從 Google 試算表拉取全部月份資料...';
+        } else if (state.cloudConnected) {
+          statusEl.style.color = 'var(--emerald)';
+          statusEl.textContent = `✅ 已同步雲端共 ${state.logs.length} 筆日誌`;
+        } else if (ui.lastSyncError) {
+          statusEl.style.color = 'var(--red)';
+          statusEl.textContent = `⚠️ 尚未連線雲端（${ui.lastSyncError}，目前顯示本機資料 ${state.logs.length} 筆）`;
+        } else {
+          statusEl.style.color = 'var(--ink-secondary)';
+          statusEl.textContent = `本機資料共 ${state.logs.length} 筆（點擊右側拉取雲端全月資料）`;
+        }
+
+        // 統計所有有紀錄的月份，提供一鍵切換
+        const counts = new Map();
+        state.logs.forEach(l => {
+          const ym = String(l.date || '').slice(0, 7);
+          if (/^\d{4}-\d{2}$/.test(ym)) {
+            counts.set(ym, (counts.get(ym) || 0) + 1);
+          }
+        });
+        const sortedMonths = Array.from(counts.entries()).sort((a, b) => b[0].localeCompare(a[0]));
+        const activeYm = getMonthPrefix();
+        chipsEl.innerHTML = sortedMonths.map(([ym, cnt]) => {
+          const [y, m] = ym.split('-');
+          const active = ym === activeYm;
+          return `<button type="button" class="chip ${active ? 'active' : ''}" data-jump-ym="${ym}">${y}/${Number(m)}月 (${cnt})</button>`;
+        }).join('');
+      }
+
+      function renderAll() {
+        renderHeader();
+        renderCloudMonthBar();
+        renderSidebarSelectors();
+        renderSidebarStaff();
+        renderJournal();
+        renderPartners();
+        renderAdmin();
+      }
+
+      // =========================================================================
+      // 11. Event Listeners
+      // =========================================================================
+      document.getElementById('btn-banner-pull').addEventListener('click', () => pullFromCloud(false));
+      document.getElementById('month-jump-chips').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-jump-ym]');
+        if (!btn) return;
+        const ym = btn.getAttribute('data-jump-ym');
+        const [y, m] = ym.split('-').map(Number);
+        ui.viewYear = y;
+        ui.viewMonth = m;
+        // 自動選中該月最後一個有出工的日期
+        const datesInMonth = state.logs
+          .map(l => l.date)
+          .filter(d => d.startsWith(ym))
+          .sort();
+        ui.selectedDate = datesInMonth.length ? datesInMonth[datesInMonth.length - 1] : `${ym}-01`;
+        renderAll();
+      });
+
+      // Sidebar mobile drawer
+      document.getElementById('btn-open-sidebar').addEventListener('click', openSidebarDrawer);
+      document.getElementById('mobile-fab-add').addEventListener('click', openSidebarDrawer);
+      document.getElementById('btn-day-open-sidebar').addEventListener('click', openSidebarDrawer);
+      document.getElementById('btn-close-sidebar').addEventListener('click', closeSidebarDrawer);
+      document.getElementById('drawer-backdrop').addEventListener('click', closeSidebarDrawer);
+
+      // Header sync & lock & identity
+      document.getElementById('btn-header-sync').addEventListener('click', () => {
+        if (state.pendingChanges > 0 && ui.adminUnlocked) {
+          pushToCloud(false);
+        } else {
+          pullFromCloud(false);
+        }
+      });
+
+      document.getElementById('btn-admin-lock').addEventListener('click', () => {
+        if (ui.adminUnlocked) {
+          ui.adminUnlocked = false;
+          showToast('已切回「現場模式」（薪資與後台已上鎖）', 'info');
+          renderAll();
+        } else {
+          document.getElementById('pin-input').value = '';
+          document.getElementById('pin-error').style.display = 'none';
+          openModal('modal-pin');
+          setTimeout(() => document.getElementById('pin-input').focus(), 80);
+        }
+      });
+      document.getElementById('btn-unlock-from-admin').addEventListener('click', () => {
+        document.getElementById('pin-input').value = '';
+        document.getElementById('pin-error').style.display = 'none';
+        openModal('modal-pin');
+        setTimeout(() => document.getElementById('pin-input').focus(), 80);
+      });
+      document.getElementById('btn-lock-admin').addEventListener('click', () => {
+        ui.adminUnlocked = false;
+        showToast('後台權限已上鎖', 'info');
+        renderAll();
+      });
+
+      document.getElementById('form-pin').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const entered = document.getElementById('pin-input').value.trim();
+        if (entered === (state.adminPin || '8888')) {
+          ui.adminUnlocked = true;
+          closeModal('modal-pin');
+          showToast('管理員權限已解鎖（薪資結算與雲端同步已開放）', 'ok');
+          renderAll();
+        } else {
+          const err = document.getElementById('pin-error');
+          err.textContent = '密碼不正確，請重新輸入（預設密碼：8888）';
+          err.style.display = 'block';
+        }
+      });
+
+      document.getElementById('btn-identity').addEventListener('click', () => {
+        document.getElementById('identity-list').innerHTML = state.employees.map(emp => `
+          <button type="button" class="staff-row ${emp.empId === state.currentUserEmpId ? 'checked-in' : ''}" data-set-identity="${escHtml(emp.empId)}" style="width:100%;text-align:left;">
+            <div class="staff-avatar">${escHtml(emp.empName.slice(0, 1))}</div>
+            <div class="staff-info">
+              <div class="staff-name">${escHtml(emp.empName)}</div>
+              <div class="staff-meta">${escHtml(emp.dept)} · ${escHtml(emp.role)} · ${escHtml(emp.group || '固定班底')}</div>
+            </div>
+            ${emp.empId === state.currentUserEmpId ? '<span class="badge badge-emerald">目前身分</span>' : ''}
+          </button>
+        `).join('');
+        openModal('modal-identity');
+      });
+      document.getElementById('identity-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-set-identity]');
+        if (!btn) return;
+        state.currentUserEmpId = btn.getAttribute('data-set-identity');
+        persistState(false);
+        closeModal('modal-identity');
+        renderAll();
+        showToast(`已切換身分為 ${getCurrentUser().empName}`, 'ok');
+      });
+
+      // Main Tabs
+      document.querySelectorAll('.nav-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          ui.activeTab = tab.getAttribute('data-tab');
+          document.querySelectorAll('.nav-tab').forEach(t => t.classList.toggle('active', t === tab));
+          document.querySelectorAll('.tab-panel').forEach(p => {
+            p.style.display = p.id === `tab-${ui.activeTab}` ? 'block' : 'none';
+          });
+          if (ui.activeTab === 'checkin') {
+            document.getElementById('ci-date').value = ui.selectedDate;
+          }
+          renderAll();
+        });
+      });
+
+      // Sidebar controls
+      document.getElementById('sb-hours-group').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-hours]');
+        if (!btn) return;
+        ui.sidebarHours = Number(btn.getAttribute('data-hours'));
+        document.querySelectorAll('#sb-hours-group .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+      });
+      document.getElementById('sb-search').addEventListener('input', (e) => {
+        ui.sidebarSearch = e.target.value;
+        renderSidebarStaff();
+      });
+      document.getElementById('sb-group-chips').addEventListener('click', (e) => {
+        const chip = e.target.closest('[data-group]');
+        if (!chip) return;
+        ui.sidebarGroup = chip.getAttribute('data-group');
+        document.querySelectorAll('#sb-group-chips .chip').forEach(c => c.classList.toggle('active', c === chip));
+        renderSidebarStaff();
+      });
+      document.getElementById('btn-copy-prev-crew').addEventListener('click', copyPreviousWorkingDayCrew);
+      document.getElementById('btn-batch-selected').addEventListener('click', () => {
+        let count = 0;
+        Array.from(ui.sidebarSelectedIds).forEach(id => {
+          const emp = state.employees.find(e => e.empId === id);
+          if (emp && quickCheckInEmployee(emp)) count++;
+        });
+        ui.sidebarSelectedIds.clear();
+        if (count > 0) {
+          showToast(`已批次加入 ${count} 位人員出工`, 'ok');
+          renderAll();
+        }
+      });
+
+      document.getElementById('sb-staff-list').addEventListener('click', (e) => {
+        const addBtn = e.target.closest('[data-quick-add]');
+        if (addBtn) {
+          const emp = state.employees.find(x => x.empId === addBtn.getAttribute('data-quick-add'));
+          if (emp && quickCheckInEmployee(emp)) {
+            showToast(`已將「${emp.empName}」加入 ${formatDisplayDate(ui.selectedDate)} 出工`, 'ok');
+            renderAll();
+          }
+          return;
+        }
+        const remBtn = e.target.closest('[data-remove-log]');
+        if (remBtn) {
+          const logId = remBtn.getAttribute('data-remove-log');
+          const target = state.logs.find(l => l.id === logId);
+          if (!target) return;
+          if (!confirm(`確定取消「${target.empName}」在 ${target.date} 的出工登記？`)) return;
+          state.logs = state.logs.filter(l => l.id !== logId);
+          persistState(true);
+          showToast(`已移除 ${target.empName} 的出工紀錄`, 'info');
+          renderAll();
+        }
+      });
+      document.getElementById('sb-staff-list').addEventListener('change', (e) => {
+        if (!e.target.classList.contains('sb-chk')) return;
+        const empId = e.target.getAttribute('data-empid');
+        if (e.target.checked) ui.sidebarSelectedIds.add(empId);
+        else ui.sidebarSelectedIds.delete(empId);
+        renderSidebarStaff();
+      });
+
+      // Sidebar Quick New Staff Form
+      const newStaffForm = document.getElementById('form-quick-new-staff');
+      document.getElementById('btn-toggle-new-staff').addEventListener('click', () => {
+        const open = newStaffForm.style.display === 'none';
+        newStaffForm.style.display = open ? 'grid' : 'none';
+        if (open) document.getElementById('ns-name').focus();
+      });
+      document.getElementById('btn-cancel-new-staff').addEventListener('click', () => {
+        newStaffForm.style.display = 'none';
+      });
+      document.getElementById('ns-name').addEventListener('input', (e) => {
+        const val = e.target.value.trim();
+        const warn = document.getElementById('new-staff-warn');
+        if (SUSPECT_WORK_KEYWORDS.some(k => val.includes(k))) {
+          warn.textContent = `提醒：「${val}」看起來像施工項目而非人名，請確認是否填錯欄位！`;
+          warn.style.display = 'block';
+        } else {
+          warn.style.display = 'none';
+        }
+      });
+      newStaffForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('ns-name').value.trim();
+        if (!name) return;
+        if (state.employees.some(emp => emp.empName === name)) {
+          return showToast(`人員「${name}」已存在名冊中，直接點上方「＋ 加入」即可`, 'err');
+        }
+        const newEmp = {
+          empId: `EMP${Math.floor(1000 + Math.random() * 8999)}`,
+          empName: name,
+          group: document.getElementById('ns-group').value,
+          dept: document.getElementById('ns-dept').value,
+          role: document.getElementById('ns-role').value.trim() || '現場技師',
+          phone: document.getElementById('ns-phone').value.trim(),
+          salaryType: 'daily',
+          salaryRate: Number(document.getElementById('ns-rate').value) || 0
+        };
+        state.employees.push(newEmp);
+        const autoCheckin = document.getElementById('ns-auto-checkin').checked;
+        if (autoCheckin) {
+          quickCheckInEmployee(newEmp);
+        } else {
+          persistState(true);
+        }
+        newStaffForm.reset();
+        document.getElementById('ns-rate').value = '3000';
+        document.getElementById('ns-role').value = '現場技師';
+        document.getElementById('ns-auto-checkin').checked = true;
+        document.getElementById('new-staff-warn').style.display = 'none';
+        newStaffForm.style.display = 'none';
+        showToast(autoCheckin ? `已新增「${name}」並立即加入出工` : `已新增人員「${name}」至名冊`, 'ok');
+        renderAll();
+      });
+
+      // Journal View Switch & Filters
+      document.getElementById('btn-view-calendar').addEventListener('click', () => {
+        ui.journalView = 'calendar';
+        updateViewButtons();
+        renderJournal();
+      });
+      document.getElementById('btn-view-table').addEventListener('click', () => {
+        ui.journalView = 'table';
+        updateViewButtons();
+        renderJournal();
+      });
+      document.getElementById('btn-view-sites').addEventListener('click', () => {
+        ui.journalView = 'sites';
+        updateViewButtons();
+        renderJournal();
+      });
+      function updateViewButtons() {
+        document.getElementById('btn-view-calendar').classList.toggle('active', ui.journalView === 'calendar');
+        document.getElementById('btn-view-table').classList.toggle('active', ui.journalView === 'table');
+        document.getElementById('btn-view-sites').classList.toggle('active', ui.journalView === 'sites');
+      }
+
+      document.getElementById('filter-site').addEventListener('change', (e) => {
+        ui.filterSite = e.target.value;
+        renderJournal();
+      });
+      document.getElementById('filter-emp').addEventListener('change', (e) => {
+        ui.filterEmp = e.target.value;
+        renderJournal();
+      });
+      document.getElementById('btn-copy-line-report').addEventListener('click', copyLineDailyReport);
+
+      document.getElementById('btn-cal-prev').addEventListener('click', () => {
+        ui.viewMonth--;
+        if (ui.viewMonth < 1) { ui.viewMonth = 12; ui.viewYear--; }
+        renderAll();
+      });
+      document.getElementById('btn-cal-next').addEventListener('click', () => {
+        ui.viewMonth++;
+        if (ui.viewMonth > 12) { ui.viewMonth = 1; ui.viewYear++; }
+        renderAll();
+      });
+      document.getElementById('btn-cal-today').addEventListener('click', () => {
+        const [y, m] = todayStr.split('-').map(Number);
+        ui.viewYear = y;
+        ui.viewMonth = m;
+        ui.selectedDate = todayStr;
+        renderAll();
+      });
+
+      document.getElementById('cal-grid').addEventListener('click', (e) => {
+        const cell = e.target.closest('[data-cal-date]');
+        if (!cell) return;
+        ui.selectedDate = cell.getAttribute('data-cal-date');
+        renderSidebarStaff();
+        renderCalendar(getMonthLogs(true));
+        renderDayDetail();
+      });
+
+      document.getElementById('btn-tbl-all').addEventListener('click', () => {
+        ui.tableWorkOnly = false;
+        document.getElementById('btn-tbl-all').classList.add('active');
+        document.getElementById('btn-tbl-workonly').classList.remove('active');
+        renderMonthTable(getMonthLogs(true));
+      });
+      document.getElementById('btn-tbl-workonly').addEventListener('click', () => {
+        ui.tableWorkOnly = true;
+        document.getElementById('btn-tbl-workonly').classList.add('active');
+        document.getElementById('btn-tbl-all').classList.remove('active');
+        renderMonthTable(getMonthLogs(true));
+      });
+      document.getElementById('month-table-body').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-jump-date]');
+        if (!btn) return;
+        ui.selectedDate = btn.getAttribute('data-jump-date');
+        ui.journalView = 'calendar';
+        updateViewButtons();
+        renderAll();
+        if (currentViewMode === 'mobile' || window.innerWidth <= 1040) openSidebarDrawer();
+      });
+
+      // Delegated log edit / delete / quick-hours & expense delete
+      document.addEventListener('click', (e) => {
+        const hrBtn = e.target.closest('[data-quick-hr]');
+        if (hrBtn) {
+          const log = state.logs.find(l => l.id === hrBtn.getAttribute('data-quick-hr'));
+          if (!log) return;
+          const nextH = Number(hrBtn.getAttribute('data-val'));
+          const emp = findEmployeeByNameOrId(log.empName, log.empId);
+          log.hours = nextH;
+          if (emp) log.estimatedSalary = computeSalary(emp, nextH, log.status);
+          persistState(true);
+          renderAll();
+          showToast(`${log.empName} 工時已改為 ${nextH}h`, 'ok');
+          return;
+        }
+        const editBtn = e.target.closest('[data-edit-log]');
+        if (editBtn) {
+          const log = state.logs.find(l => l.id === editBtn.getAttribute('data-edit-log'));
+          if (!log) return;
+          document.getElementById('el-id').value = log.id;
+          document.getElementById('el-name').value = log.empName;
+          document.getElementById('el-date').value = log.date;
+          document.getElementById('el-status').value = log.status || '已簽到';
+          document.getElementById('el-hours').value = log.hours;
+          document.getElementById('el-in').value = log.checkInTime || '08:00';
+          document.getElementById('el-out').value = log.checkOutTime || '';
+          document.getElementById('el-location').value = log.location || '';
+          document.getElementById('el-content').value = log.content || '';
+          document.getElementById('el-notes').value = log.notes || '';
+          const salWrap = document.getElementById('el-salary-wrap');
+          salWrap.style.display = ui.adminUnlocked ? 'block' : 'none';
+          document.getElementById('el-salary').value = Number(log.estimatedSalary) || 0;
+          openModal('modal-edit-log');
+          return;
+        }
+        const delLogBtn = e.target.closest('[data-del-log]');
+        if (delLogBtn) {
+          const log = state.logs.find(l => l.id === delLogBtn.getAttribute('data-del-log'));
+          if (!log) return;
+          if (!ui.adminUnlocked && log.date !== todayStr) {
+            showToast('刪除歷史日期紀錄需先解鎖管理員權限', 'err');
+            openModal('modal-pin');
+            return;
+          }
+          if (!confirm(`確認刪除「${log.empName}」於 ${log.date} 的出工紀錄？`)) return;
+          state.logs = state.logs.filter(l => l.id !== log.id);
+          persistState(true);
+          renderAll();
+          showToast('已刪除該筆出工紀錄', 'info');
+          return;
+        }
+        const editExpBtn = e.target.closest('[data-edit-exp]');
+        if (editExpBtn) {
+          const ex = state.expenses.find(item => item.id === editExpBtn.getAttribute('data-edit-exp'));
+          if (ex) openExpenseModal(ex.date, ex);
+          return;
+        }
+        const delExpBtn = e.target.closest('[data-del-exp]');
+        if (delExpBtn) {
+          const id = delExpBtn.getAttribute('data-del-exp');
+          if (!confirm('確認刪除此筆現場支出？')) return;
+          state.expenses = state.expenses.filter(ex => ex.id !== id);
+          persistState(true);
+          renderAll();
+          showToast('已刪除支出紀錄', 'info');
+        }
+      });
+
+      document.getElementById('form-edit-log').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('el-id').value;
+        const log = state.logs.find(l => l.id === id);
+        if (!log) return;
+        log.empName = document.getElementById('el-name').value.trim();
+        log.date = document.getElementById('el-date').value;
+        log.status = document.getElementById('el-status').value;
+        log.hours = Number(document.getElementById('el-hours').value) || 0;
+        log.checkInTime = document.getElementById('el-in').value;
+        log.checkOutTime = document.getElementById('el-out').value;
+        log.location = document.getElementById('el-location').value.trim();
+        log.content = document.getElementById('el-content').value.trim();
+        log.notes = document.getElementById('el-notes').value.trim();
+        if (ui.adminUnlocked) {
+          log.estimatedSalary = Number(document.getElementById('el-salary').value) || 0;
+        } else {
+          const emp = findEmployeeByNameOrId(log.empName, log.empId);
+          if (emp) log.estimatedSalary = computeSalary(emp, log.hours, log.status);
+        }
+        persistState(true);
+        closeModal('modal-edit-log');
+        renderAll();
+        showToast('出工日誌已更新', 'ok');
+      });
+
+      // Expense Modal (支援新增與編輯，存檔後自動切至該日期顯示)
+      function openExpenseModal(dateStr, editObj = null) {
+        document.getElementById('modal-expense-title').textContent = editObj ? '編輯現場其他支出' : '新增現場其他支出';
+        document.getElementById('ex-id').value = editObj ? editObj.id : '';
+        document.getElementById('ex-date').value = normalizeDateStr(editObj ? editObj.date : (dateStr || ui.selectedDate)) || ui.selectedDate;
+        document.getElementById('ex-cat').value = editObj ? (editObj.category || '五金耗材') : '五金耗材';
+        document.getElementById('ex-item').value = editObj ? (editObj.item || '') : '';
+        document.getElementById('ex-amount').value = editObj ? String(editObj.amount || 0) : '';
+        document.getElementById('ex-payer').value = editObj ? (editObj.payer || '') : (getCurrentUser()?.empName || '');
+        document.getElementById('ex-receipt').value = editObj ? (editObj.receiptNo || '') : '';
+        document.getElementById('ex-notes').value = editObj ? (editObj.notes || '') : buildSidebarLocation();
+        openModal('modal-expense');
+      }
+      document.getElementById('btn-day-add-expense').addEventListener('click', () => openExpenseModal(ui.selectedDate, null));
+      document.getElementById('btn-adm-add-expense').addEventListener('click', () => openExpenseModal(ui.selectedDate, null));
+      document.getElementById('form-expense').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const editId = document.getElementById('ex-id').value.trim();
+        const savedDate = normalizeDateStr(document.getElementById('ex-date').value) || ui.selectedDate;
+        const entry = {
+          id: editId || uid('exp'),
+          date: savedDate,
+          category: document.getElementById('ex-cat').value,
+          item: document.getElementById('ex-item').value.trim(),
+          amount: Number(document.getElementById('ex-amount').value) || 0,
+          payer: document.getElementById('ex-payer').value.trim(),
+          receiptNo: document.getElementById('ex-receipt').value.trim(),
+          notes: document.getElementById('ex-notes').value.trim()
+        };
+        const idx = editId ? state.expenses.findIndex(x => x.id === editId) : -1;
+        if (idx >= 0) {
+          state.expenses[idx] = entry;
+        } else {
+          state.expenses.unshift(entry);
+        }
+        // 自動跳轉到該支出日期，確保新增後立即在畫面看到
+        if (/^\d{4}-\d{2}-\d{2}$/.test(savedDate)) {
+          const [sy, sm] = savedDate.split('-').map(Number);
+          ui.viewYear = sy;
+          ui.viewMonth = sm;
+          ui.selectedDate = savedDate;
+        }
+        persistState(true);
+        closeModal('modal-expense');
+        renderAll();
+        showToast(idx >= 0 ? '已更新現場支出紀錄' : '已新增現場支出紀錄', 'ok');
+      });
+
+      // Check-in Tab Form
+      document.getElementById('ci-work-chips').innerHTML = WORK_ITEM_PRESETS.map(w => `
+        <button type="button" class="chip ci-work-tag" data-w="${escHtml(w)}">＋ ${escHtml(w)}</button>
+      `).join('');
+      document.getElementById('ci-work-chips').addEventListener('click', (e) => {
+        const tag = e.target.closest('.ci-work-tag');
+        if (!tag) return;
+        const w = tag.getAttribute('data-w');
+        const box = document.getElementById('ci-content');
+        const cur = box.value.trim();
+        box.value = cur ? (cur.includes(w) ? cur : `${cur}、${w}`) : w;
+      });
+      document.querySelectorAll('.ci-hr-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('ci-hours').value = btn.getAttribute('data-h');
+          document.querySelectorAll('.ci-hr-chip').forEach(b => b.classList.toggle('active', b === btn));
+        });
+      });
+      document.getElementById('btn-ci-now').addEventListener('click', () => {
+        document.getElementById('ci-in').value = nowTimeStr();
+      });
+      document.getElementById('form-checkin').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const empId = document.getElementById('ci-emp').value;
+        const emp = state.employees.find(x => x.empId === empId) || getCurrentUser();
+        const dateStr = document.getElementById('ci-date').value;
+        const status = document.getElementById('ci-status').value;
+        const hours = Number(document.getElementById('ci-hours').value) || 0;
+        const master = document.getElementById('ci-site-master').value;
+        const detail = document.getElementById('ci-site-detail').value.trim();
+        const location = detail ? `${master} ${detail}` : master;
+        const content = document.getElementById('ci-content').value.trim();
+        const notes = document.getElementById('ci-notes').value.trim();
+
+        state.logs.unshift({
+          id: uid('log'),
+          date: dateStr,
+          empName: emp.empName,
+          empId: emp.empId,
+          dept: emp.dept,
+          role: emp.role,
+          status,
+          checkInTime: document.getElementById('ci-in').value || '08:00',
+          checkOutTime: document.getElementById('ci-out').value || '',
+          hours,
+          estimatedSalary: computeSalary(emp, hours, status),
+          location,
+          content,
+          notes
+        });
+        ui.selectedDate = dateStr;
+        const [y, m] = dateStr.split('-').map(Number);
+        ui.viewYear = y;
+        ui.viewMonth = m;
+        persistState(true);
+        document.getElementById('ci-notes').value = '';
+        showToast(`已提交「${emp.empName}」${formatDisplayDate(dateStr)} 簽到日誌`, 'ok');
+        renderAll();
+      });
+
+      // Partners Tab
+      document.getElementById('partner-search').addEventListener('input', (e) => {
+        ui.partnerSearch = e.target.value;
+        renderPartners();
+      });
+      document.getElementById('partner-cat-chips').addEventListener('click', (e) => {
+        const c = e.target.closest('[data-pcat]');
+        if (!c) return;
+        ui.partnerCategory = c.getAttribute('data-pcat');
+        renderPartners();
+      });
+      document.getElementById('btn-add-partner').addEventListener('click', () => {
+        document.getElementById('partner-modal-title').textContent = '新增協力廠商 / 常用網址';
+        document.getElementById('pt-id').value = '';
+        document.getElementById('pt-name').value = '';
+        document.getElementById('pt-url').value = 'https://';
+        document.getElementById('pt-category').value = '協力合作';
+        document.getElementById('pt-note').value = '';
+        openModal('modal-partner');
+      });
+      document.getElementById('partner-grid').addEventListener('click', (e) => {
+        const editBtn = e.target.closest('[data-edit-partner]');
+        if (editBtn) {
+          const p = state.partners.find(x => x.id === editBtn.getAttribute('data-edit-partner'));
+          if (!p) return;
+          document.getElementById('partner-modal-title').textContent = '編輯協力廠商 / 網址';
+          document.getElementById('pt-id').value = p.id;
+          document.getElementById('pt-name').value = p.name;
+          document.getElementById('pt-url').value = p.url;
+          document.getElementById('pt-category').value = p.category;
+          document.getElementById('pt-note').value = p.note;
+          openModal('modal-partner');
+          return;
+        }
+        const delBtn = e.target.closest('[data-del-partner]');
+        if (delBtn) {
+          const id = delBtn.getAttribute('data-del-partner');
+          if (!confirm('確定刪除此廠商連結？')) return;
+          state.partners = state.partners.filter(p => p.id !== id);
+          persistState(true);
+          renderPartners();
+          showToast('已移除廠商連結', 'info');
+        }
+      });
+      document.getElementById('form-partner').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('pt-id').value;
+        const item = {
+          id: id || uid('p'),
+          name: document.getElementById('pt-name').value.trim(),
+          url: document.getElementById('pt-url').value.trim(),
+          category: document.getElementById('pt-category').value,
+          note: document.getElementById('pt-note').value.trim(),
+          icon: 'external-link'
+        };
+        if (id) {
+          const idx = state.partners.findIndex(p => p.id === id);
+          if (idx !== -1) state.partners[idx] = item;
+        } else {
+          state.partners.push(item);
+        }
+        persistState(true);
+        closeModal('modal-partner');
+        renderPartners();
+        showToast('廠商網址已儲存', 'ok');
+      });
+
+      // Admin Tab Controls
+      document.getElementById('btn-save-gas-url').addEventListener('click', () => {
+        state.gasUrl = document.getElementById('gas-url-input').value.trim();
+        persistState(false);
+        showToast('已儲存 Google Apps Script 同步網址', 'ok');
+      });
+      document.getElementById('btn-gas-ping').addEventListener('click', pingCloud);
+      document.getElementById('btn-gas-pull').addEventListener('click', () => pullFromCloud(false));
+      document.getElementById('btn-gas-push').addEventListener('click', () => pushToCloud(false));
+      document.getElementById('chk-auto-sync').addEventListener('change', (e) => {
+        state.autoSync = e.target.checked;
+        persistState(false);
+        showToast(state.autoSync ? '已啟用異動自動上傳雲端' : '已關閉自動上傳（改為手動上傳）', 'info');
+      });
+      document.getElementById('btn-change-pin').addEventListener('click', () => {
+        const nextPin = prompt('請輸入新的管理員密碼（至少 4 碼）：');
+        if (!nextPin || nextPin.trim().length < 4) return showToast('密碼未變更（需至少 4 碼）', 'info');
+        state.adminPin = nextPin.trim();
+        persistState(false);
+        showToast('管理員密碼已更新', 'ok');
+      });
+
+      document.getElementById('admin-subtabs').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-admtab]');
+        if (!btn) return;
+        ui.adminSubTab = btn.getAttribute('data-admtab');
+        document.querySelectorAll('#admin-subtabs button').forEach(b => b.classList.toggle('active', b === btn));
+        renderAdmin();
+      });
+
+      document.getElementById('payroll-tbody').addEventListener('change', (e) => {
+        const empId = e.target.getAttribute('data-rate-emp');
+        if (!empId) return;
+        const emp = state.employees.find(x => x.empId === empId);
+        if (!emp) return;
+        emp.salaryRate = Number(e.target.value) || 0;
+        persistState(true);
+        showToast(`已更新「${emp.empName}」標準薪資為 ${fmtMoney(emp.salaryRate)}`, 'ok');
+        renderAll();
+      });
+      document.getElementById('payroll-tbody').addEventListener('click', (e) => {
+        const delBtn = e.target.closest('[data-del-emp]');
+        if (!delBtn) return;
+        const empId = delBtn.getAttribute('data-del-emp');
+        const emp = state.employees.find(x => x.empId === empId);
+        if (!emp) return;
+        if (!confirm(`確定將「${emp.empName}」從人員名冊移除？（既有歷史日誌不會刪除）`)) return;
+        state.employees = state.employees.filter(x => x.empId !== empId);
+        persistState(true);
+        renderAll();
+        showToast(`已移除 ${emp.empName}`, 'info');
+      });
+
+      document.getElementById('adm-log-search').addEventListener('input', (e) => {
+        ui.adminLogSearch = e.target.value;
+        renderAdmin();
+      });
+
+      // Audit Quick Fixes
+      document.getElementById('btn-audit-fix-zero-salary').addEventListener('click', () => {
+        let fixed = 0;
+        state.logs.forEach(l => {
+          if (l.status !== '請假/公休' && (Number(l.estimatedSalary) || 0) <= 0) {
+            const emp = findEmployeeByNameOrId(l.empName, l.empId);
+            if (emp && emp.salaryRate > 0) {
+              l.estimatedSalary = computeSalary(emp, l.hours, l.status);
+              fixed++;
+            }
+          }
+        });
+        if (fixed > 0) {
+          persistState(true);
+          renderAll();
+          showToast(`已自動補算 ${fixed} 筆 0 元日薪紀錄`, 'ok');
+        } else {
+          showToast('請先在「薪資結算」為該人員填入日薪標準，再執行一鍵補算', 'info');
+        }
+      });
+
+      document.getElementById('btn-audit-fix-typos').addEventListener('click', () => {
+        let fixed = 0;
+        state.logs.forEach(l => {
+          let loc = l.location || '';
+          let content = l.content || '';
+          TYPO_RULES.forEach(r => {
+            loc = loc.replace(r.from, r.to);
+            content = content.replace(r.from, r.to);
+          });
+          if (loc !== l.location || content !== l.content) {
+            l.location = loc;
+            l.content = content;
+            fixed++;
+          }
+        });
+        if (fixed > 0) {
+          persistState(true);
+          renderAll();
+          showToast(`已批次修正 ${fixed} 筆地名／工項錯字`, 'ok');
+        } else {
+          showToast('未發現需修正的常見錯字', 'info');
+        }
+      });
+
+      document.getElementById('audit-list').addEventListener('click', (e) => {
+        const reg = e.target.closest('[data-audit-register]');
+        if (reg) {
+          const name = reg.getAttribute('data-audit-register');
+          const rate = Number(prompt(`請輸入「${name}」的預設日薪（元）：`, '3000')) || 3000;
+          state.employees.push({
+            empId: `EMP${Math.floor(1000 + Math.random() * 8999)}`,
+            empName: name,
+            dept: '機電組',
+            role: '點工技師',
+            group: '點工師傅',
+            phone: '',
+            salaryType: 'daily',
+            salaryRate: rate
+          });
+          persistState(true);
+          renderAll();
+          showToast(`已將「${name}」加入點工名冊（日薪 ${fmtMoney(rate)}）`, 'ok');
+          return;
+        }
+        const srch = e.target.closest('[data-audit-search]');
+        if (srch) {
+          ui.adminLogSearch = srch.getAttribute('data-audit-search');
+          document.getElementById('adm-log-search').value = ui.adminLogSearch;
+          ui.adminSubTab = 'logs';
+          document.querySelectorAll('#admin-subtabs button').forEach(b => b.classList.toggle('active', b.getAttribute('data-admtab') === 'logs'));
+          renderAdmin();
+        }
+      });
+
+      // Site Master management
+      document.getElementById('btn-add-site-master').addEventListener('click', () => {
+        const input = document.getElementById('new-site-master-input');
+        const val = input.value.trim();
+        if (!val) return;
+        if (state.siteMasters.includes(val)) return showToast('該案場主檔已存在', 'info');
+        state.siteMasters.unshift(val);
+        input.value = '';
+        persistState(false);
+        renderAll();
+        showToast(`已新增案場主檔「${val}」`, 'ok');
+      });
+      document.getElementById('site-masters-list').addEventListener('click', (e) => {
+        const del = e.target.closest('[data-del-site]');
+        if (!del) return;
+        const name = del.getAttribute('data-del-site');
+        if (state.siteMasters.length <= 1) return showToast('至少保留一個案場主檔', 'err');
+        state.siteMasters = state.siteMasters.filter(s => s !== name);
+        persistState(false);
+        renderAll();
+      });
+
+      // CSV Exports
+      document.getElementById('btn-export-logs-csv').addEventListener('click', () => {
+        const headers = ['日期', '同仁姓名', '工號', '部門', '狀態', '簽到', '簽退', '工時', '估算薪資', '工作地點', '工作內容', '備註'];
+        const rows = state.logs.map(l => [l.date, l.empName, l.empId, l.dept, l.status, l.checkInTime, l.checkOutTime, l.hours, l.estimatedSalary, l.location, l.content, l.notes]);
+        downloadCsv(`吉曜工程_工作日誌明細_${toLocalDateStr()}.csv`, headers, rows);
+        showToast('已下載 UTF-8 Excel 相容日誌 CSV', 'ok');
+      });
+      document.getElementById('btn-export-payroll-csv').addEventListener('click', () => {
+        const summaries = buildSummariesForMonth();
+        const headers = ['月份', '工號', '姓名', '部門', '職稱', '計薪方式', '薪資標準', '出工天數', '累計工時', '應發薪資'];
+        const ym = getMonthPrefix();
+        const rows = summaries.map(s => [ym, s.empId, s.empName, s.dept, s.role, s.salaryType === 'hourly' ? '按時' : '按日', s.salaryRate, s.daysWorked, s.totalHours, s.totalSalary]);
+        downloadCsv(`吉曜工程_${ym}_薪資結算.csv`, headers, rows);
+        showToast('已下載本月薪資結算 CSV', 'ok');
+      });
+
+      // =========================================================================
+      // 11.5 Desktop / Mobile View Mode Switcher (On-Page Toggle)
+      // =========================================================================
+      const VIEW_MODE_KEY = 'jiyao_worklog_v2_viewmode';
+      let currentViewMode = localStorage.getItem(VIEW_MODE_KEY) || ((window.AndroidBridge || window.innerWidth <= 900) ? 'mobile' : 'desktop');
+
+      function applyViewMode(mode, save = false) {
+        currentViewMode = mode === 'mobile' ? 'mobile' : 'desktop';
+        document.body.classList.toggle('mode-mobile', currentViewMode === 'mobile');
+        const lbl = document.getElementById('mode-toggle-label');
+        if (lbl) {
+          lbl.textContent = currentViewMode === 'mobile' ? '🖥️ 電腦版' : '📱 手機版';
+        }
+        if (currentViewMode === 'desktop') {
+          closeSidebarDrawer();
+        }
+        if (save) {
+          try { localStorage.setItem(VIEW_MODE_KEY, currentViewMode); } catch (_) {}
+        }
+      }
+
+      document.getElementById('btn-mode-toggle').addEventListener('click', () => {
+        const nextMode = currentViewMode === 'mobile' ? 'desktop' : 'mobile';
+        applyViewMode(nextMode, true);
+        showToast(nextMode === 'mobile' ? '已切換為「📱 手機行動版」（點左上或右下按鈕開啟快速加人抽屜）' : '已切換為「🖥️ 電腦寬版」（左側常駐快速加人側邊欄）', 'info');
+      });
+
+      // =========================================================================
+      // 11.6 Android APK Native Camera Bridge (吉曜工程 All-in-One)
+      // =========================================================================
+      if (window.AndroidBridge) {
+        document.addEventListener('click', (ev) => {
+          const btn = ev.target && ev.target.closest ? ev.target.closest('[data-shoot-site]') : null;
+          if (!btn) return;
+          const site = (btn.getAttribute('data-shoot-site') || '').trim();
+          const worker = (btn.getAttribute('data-shoot-worker') || '').trim();
+          try {
+            window.AndroidBridge.openCameraForSite(site, worker);
+          } catch (_) {}
+        });
+
+        const origRenderAll = renderAll;
+        let lastSyncedSitesJson = '';
+        renderAll = function () {
+          origRenderAll();
+          try {
+            const sites = Array.from(new Set(
+              (state.siteMasters || [])
+                .concat((state.logs || []).map(l => extractSiteMaster(l.location, state.siteMasters)))
+                .map(s => String(s || '').trim())
+                .filter(s => s && s !== '未指定' && !s.startsWith('請假'))
+            ));
+            const json = JSON.stringify(sites);
+            if (sites.length > 0 && json !== lastSyncedSitesJson && window.AndroidBridge.syncSitesToCamera) {
+              lastSyncedSitesJson = json;
+              window.AndroidBridge.syncSitesToCamera(json);
+            }
+          } catch (_) {}
+        };
+      }
+
+      // =========================================================================
+      // 12. Boot Sequence
+      // =========================================================================
+      applyViewMode(currentViewMode, false);
+      document.getElementById('ci-date').value = ui.selectedDate;
+      renderAll();
+      // 啟動時靜默嘗試從 Google 試算表拉取最新資料（唯讀，不會覆寫舊站）
+      pullFromCloud(true);
+    })();
+  </script>
+</body>
+</html>
