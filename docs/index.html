@@ -1360,17 +1360,7 @@
               </div>
             </div>
             <div class="card-body">
-              <div id="day-logs-list" class="log-list"></div>
-
-              <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
-                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-                  <strong style="font-size:13.5px;">當日現場其他支出</strong>
-                  <span id="day-expense-total" class="badge badge-amber mono">NT$ 0</span>
-                </div>
-                <div id="day-expenses-list" class="log-list"></div>
-              </div>
-
-              <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
+              <div style="margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--border);">
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
                   <strong style="font-size:13.5px;">📷 當日現場照片與 PDF 查驗報告</strong>
                   <div style="display:flex;align-items:center;gap:6px;">
@@ -1382,6 +1372,16 @@
                   </div>
                 </div>
                 <div id="day-media-list" class="log-list"></div>
+              </div>
+
+              <div id="day-logs-list" class="log-list"></div>
+
+              <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                  <strong style="font-size:13.5px;">當日現場其他支出</strong>
+                  <span id="day-expense-total" class="badge badge-amber mono">NT$ 0</span>
+                </div>
+                <div id="day-expenses-list" class="log-list"></div>
               </div>
             </div>
           </div>
@@ -2904,18 +2904,27 @@
         for (let i = 0; i < startWeekday; i++) {
           cells.push(`<div class="cal-cell empty"></div>`);
         }
+        const mediaByDate = new Map();
+        (Array.isArray(state.photos) ? state.photos : []).forEach(m => {
+          if (ui.filterSite !== 'ALL' && extractSiteMaster(m.site, state.siteMasters) !== ui.filterSite) return;
+          mediaByDate.set(m.date, (mediaByDate.get(m.date) || 0) + 1);
+        });
         for (let day = 1; day <= daysInMonth; day++) {
           const ds = `${ui.viewYear}-${String(ui.viewMonth).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
           const list = byDate.get(ds) || [];
+          const mediaCnt = mediaByDate.get(ds) || 0;
           const isToday = ds === todayStr;
           const isSelected = ds === ui.selectedDate;
           const namesHtml = list.slice(0, 3).map(l => `<span class="cal-name-pill">${escHtml(l.empName)}</span>`).join('') +
             (list.length > 3 ? `<span class="cal-name-pill">+${list.length - 3}</span>` : '');
           cells.push(`
-            <button type="button" class="cal-cell ${list.length ? 'has-work' : ''} ${isToday ? 'today' : ''} ${isSelected ? 'selected' : ''}" data-cal-date="${ds}">
+            <button type="button" class="cal-cell ${list.length || mediaCnt ? 'has-work' : ''} ${isToday ? 'today' : ''} ${isSelected ? 'selected' : ''}" data-cal-date="${ds}">
               <div class="cal-day-top">
                 <span class="cal-day-num mono">${day}</span>
-                ${list.length ? `<span class="cal-cnt-badge mono">${list.length}人</span>` : ''}
+                <span style="display:flex;gap:3px;align-items:center;">
+                  ${mediaCnt ? `<span class="cal-cnt-badge mono" style="background:#fef3c7;color:#92400e;">📄${mediaCnt}</span>` : ''}
+                  ${list.length ? `<span class="cal-cnt-badge mono">${list.length}人</span>` : ''}
+                </span>
               </div>
               <div class="cal-names">${namesHtml}</div>
             </button>
@@ -4226,6 +4235,12 @@
       renderAll();
       // 啟動時靜默嘗試從 Google 試算表拉取最新資料（唯讀，不會覆寫舊站）
       pullFromCloud(true);
+      // 切換回日報表分頁時自動靜默同步最新 PDF 與照片
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && !ui.isSyncing && state.gasUrl) {
+          pullFromCloud(true);
+        }
+      });
     })();
   </script>
 </body>
