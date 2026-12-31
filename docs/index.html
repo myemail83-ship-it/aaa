@@ -1371,9 +1371,15 @@
               </div>
 
               <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
-                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
                   <strong style="font-size:13.5px;">📷 當日現場照片與 PDF 查驗報告</strong>
-                  <span id="day-media-count" class="badge badge-blue mono">0 筆</span>
+                  <div style="display:flex;align-items:center;gap:6px;">
+                    <span id="day-media-count" class="badge badge-blue mono">0 筆</span>
+                    <label class="btn btn-outline btn-xs" style="cursor:pointer;">
+                      ＋ 上傳照片 / PDF
+                      <input id="input-web-upload-media" type="file" accept="application/pdf,image/*" style="display:none;" />
+                    </label>
+                  </div>
                 </div>
                 <div id="day-media-list" class="log-list"></div>
               </div>
@@ -3796,6 +3802,62 @@
         renderAll();
         showToast(idx >= 0 ? '已更新現場支出紀錄' : '已新增現場支出紀錄', 'ok');
       });
+
+      // 網頁端直接上傳現場照片或 PDF 報告至 Google Drive + 試算表「現場照片與PDF紀錄」
+      const webMediaInput = document.getElementById('input-web-upload-media');
+      if (webMediaInput) {
+        webMediaInput.addEventListener('change', async (ev) => {
+          const file = ev.target.files && ev.target.files[0];
+          ev.target.value = '';
+          if (!file) return;
+          if (!state.gasUrl) return showToast('尚未設定雲端同步網址', 'err');
+          if (file.size > 15 * 1024 * 1024) return showToast('檔案超過 15 MB，請壓縮後再上傳', 'err');
+
+          const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+          const siteGuess = ui.filterSite !== 'ALL'
+            ? ui.filterSite
+            : (buildSidebarLocation() || (getDayLogs(ui.selectedDate)[0]?.location) || '未分類工地');
+          const memo = window.prompt(`上傳「${file.name}」至 ${ui.selectedDate}（${siteGuess}）\n可輸入備註說明（選填）：`, '') ?? '';
+
+          showToast(`正在上傳 ${file.name} 至雲端日報表...`, 'info');
+          try {
+            const base64Data = await new Promise((resolve, reject) => {
+              const reader = new FileReader();
+              reader.onload = () => {
+                const s = String(reader.result || '');
+                resolve(s.includes(',') ? s.split(',')[1] : s);
+              };
+              reader.onerror = () => reject(new Error('讀取檔案失敗'));
+              reader.readAsDataURL(file);
+            });
+            const payload = {
+              action: 'uploadMedia',
+              type: isPdf ? 'pdf' : 'photo',
+              date: ui.selectedDate,
+              site: siteGuess,
+              uploader: getCurrentUser()?.empName || '吉曜工程',
+              memo: memo.trim(),
+              fileName: file.name,
+              mimeType: file.type || (isPdf ? 'application/pdf' : 'image/jpeg'),
+              base64Data
+            };
+            const res = await fetch(state.gasUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            if (!data || (!data.success && data.status !== 'ok')) {
+              throw new Error(data?.message || '請確認 Apps Script 已部署最新版 Code.js');
+            }
+            showToast(`已成功上傳「${file.name}」！正在更新顯示...`, 'ok');
+            await pullFromCloud(true);
+            renderAll();
+          } catch (err) {
+            showToast(`上傳失敗：${err.message}`, 'err');
+          }
+        });
+      }
 
       // Check-in Tab Form
       document.getElementById('ci-work-chips').innerHTML = WORK_ITEM_PRESETS.map(w => `
