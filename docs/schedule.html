@@ -999,8 +999,12 @@
           <input id="tpl-code" placeholder="例：115-JY-018" />
         </div>
         <div class="field">
-          <label>預計開工日 *</label>
+          <label>開工日期 *</label>
           <input id="tpl-start" type="date" required />
+        </div>
+        <div class="field">
+          <label>預定完工日期（選填，未填自動依範本計算）</label>
+          <input id="tpl-end" type="date" />
         </div>
         <div class="field form-full">
           <label>選擇套用範本 *</label>
@@ -2361,10 +2365,135 @@
         }
       });
 
-      // 連動 renderAll：切換案場或篩選時同步更新送審與出廠證明表
+      // =========================================================================
+      // Site Contract Start & Planned Completion Date (案場開工日期與預定完工日期)
+      // =========================================================================
+      const SITE_META_KEY = 'jiyao_site_meta_v1';
+      let siteMeta = {};
+      try {
+        const rawMeta = localStorage.getItem(SITE_META_KEY);
+        const parsedMeta = rawMeta ? JSON.parse(rawMeta) : {};
+        if (parsedMeta && typeof parsedMeta === 'object') siteMeta = parsedMeta;
+      } catch (_) {}
+
+      function saveSiteMeta() {
+        try { localStorage.setItem(SITE_META_KEY, JSON.stringify(siteMeta)); } catch (_) {}
+      }
+
+      function getSiteContractDates(site) {
+        const siteTasks = tasks.filter(t => t.site === site);
+        const fallbackStart = siteTasks.length ? siteTasks.reduce((m, x) => (x.start < m ? x.start : m), siteTasks[0].start) : todayStr;
+        const fallbackEnd = siteTasks.length ? siteTasks.reduce((m, x) => (x.end > m ? x.end : m), siteTasks[0].end) : addDaysStr(todayStr, 30);
+        const saved = siteMeta[site] || {};
+        return {
+          start: saved.start || fallbackStart,
+          end: saved.end || fallbackEnd
+        };
+      }
+
+      function renderSiteContractBar() {
+        const bar = document.getElementById('site-contract-bar');
+        const siteFilter = document.getElementById('filter-site').value;
+        if (!siteFilter || siteFilter === 'ALL') {
+          bar.style.display = 'none';
+          return;
+        }
+        bar.style.display = 'flex';
+        const dates = getSiteContractDates(siteFilter);
+        const siteTasks = tasks.filter(t => t.site === siteFilter);
+        const avgPct = siteTasks.length ? Math.round(siteTasks.reduce((s, x) => s + x.pct, 0) / siteTasks.length) : 0;
+
+        document.getElementById('contract-site-label').textContent = `🏗️ ${siteFilter}`;
+        document.getElementById('site-contract-start').value = dates.start;
+        document.getElementById('site-contract-end').value = dates.end;
+
+        const totalCalDays = Math.max(1, diffDays(dates.start, dates.end) + 1);
+        const remDays = diffDays(todayStr, dates.end);
+        let statusHtml = '';
+        if (avgPct >= 100) {
+          statusHtml = `<span class="badge b-emerald mono">✅ 全案已完工</span>`;
+        } else if (remDays < 0) {
+          statusHtml = `<span class="badge b-red mono">⚠️ 已逾預定完工日 ${Math.abs(remDays)} 天</span>`;
+        } else if (remDays === 0) {
+          statusHtml = `<span class="badge b-amber mono">🏁 今日為預定完工日</span>`;
+        } else {
+          statusHtml = `<span class="badge b-blue mono">⏳ 距預定完工剩餘 ${remDays} 天</span>`;
+        }
+        document.getElementById('contract-countdown-badges').innerHTML = `
+          <span class="badge b-slate mono">總工期 ${totalCalDays} 日曆天</span>
+          ${statusHtml}
+        `;
+
+        // 更新 A4 列印表頭加入開工與預定完工日
+        document.getElementById('print-subtitle').textContent =
+          `案場：${siteFilter} ｜ 開工日期：${dates.start} ｜ 預定完工日期：${dates.end}（總工期 ${totalCalDays} 日曆天）`;
+
+        // 在甘特圖上加上「🟢開工」與「🏁預定完工」垂直標記線
+        const { days } = getTimelineDays();
+        if (days.length > 0) {
+          const rangeStart = days[0].dateStr;
+          const rangeEnd = days[days.length - 1].dateStr;
+          const totalCols = days.length;
+          const cells = document.querySelectorAll('#gantt-body .site-span-cell, #gantt-body .gantt-timeline-cell');
+          cells.forEach((cell, cellIdx) => {
+            if (dates.start >= rangeStart && dates.start <= rangeEnd) {
+              const sIdx = diffDays(rangeStart, dates.start);
+              const leftPct = (sIdx / totalCols) * 100;
+              const line = document.createElement('div');
+              line.style.cssText = `position:absolute;top:0;bottom:0;left:${leftPct}%;width:2px;background:#059669;z-index:4;pointer-events:none;`;
+              if (cellIdx === 0) {
+                line.innerHTML = `<span style="position:absolute;top:1px;left:3px;background:#059669;color:#fff;font-size:10px;font-weight:800;padding:0 4px;border-radius:3px;white-space:nowrap;">🟢開工</span>`;
+              }
+              cell.appendChild(line);
+            }
+            if (dates.end >= rangeStart && dates.end <= rangeEnd) {
+              const eIdx = diffDays(rangeStart, dates.end);
+              const leftPct = ((eIdx + 1) / totalCols) * 100;
+              const line = document.createElement('div');
+              line.style.cssText = `position:absolute;top:0;bottom:0;left:calc(${leftPct}% - 2px);width:0;border-left:2px dashed #dc2626;z-index:4;pointer-events:none;`;
+              if (cellIdx === 0) {
+                line.innerHTML = `<span style="position:absolute;top:1px;right:4px;background:#dc2626;color:#fff;font-size:10px;font-weight:800;padding:0 4px;border-radius:3px;white-space:nowrap;">🏁預定完工</span>`;
+              }
+              cell.appendChild(line);
+            }
+          });
+        }
+      }
+
+      document.getElementById('site-contract-start').addEventListener('change', (e) => {
+        const site = document.getElementById('filter-site').value;
+        if (!site || site === 'ALL') return;
+        const cur = getSiteContractDates(site);
+        siteMeta[site] = { start: e.target.value || cur.start, end: cur.end };
+        saveSiteMeta();
+        renderAll();
+        showToast(`已更新「${site}」開工日期：${siteMeta[site].start}`);
+      });
+      document.getElementById('site-contract-end').addEventListener('change', (e) => {
+        const site = document.getElementById('filter-site').value;
+        if (!site || site === 'ALL') return;
+        const cur = getSiteContractDates(site);
+        siteMeta[site] = { start: cur.start, end: e.target.value || cur.end };
+        saveSiteMeta();
+        renderAll();
+        showToast(`已更新「${site}」預定完工日期：${siteMeta[site].end}`);
+      });
+      document.getElementById('tpl-form').addEventListener('submit', () => {
+        const site = document.getElementById('tpl-site').value.trim();
+        const st = document.getElementById('tpl-start').value;
+        const en = document.getElementById('tpl-end').value;
+        if (site && (st || en)) {
+          const cur = getSiteContractDates(site);
+          siteMeta[site] = { start: st || cur.start, end: en || cur.end };
+          saveSiteMeta();
+        }
+      });
+
+      // 連動 renderAll：切換案場或篩選時同步更新工期列與送審表
       const _baseRenderAll = renderAll;
       renderAll = function () {
         _baseRenderAll();
+        renderSiteContractBar();
         renderSubmittals();
       };
 
