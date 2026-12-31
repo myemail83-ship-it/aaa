@@ -444,9 +444,8 @@
         <button class="tool-chip active" data-tool="wall" type="button">🧱 隔間牆</button>
         <button class="tool-chip" data-tool="line" type="button">➖ 細線／管線</button>
         <button class="tool-chip" data-tool="rect" type="button">⬜ 房間框</button>
-        <button class="tool-chip" data-tool="sym:DOOR" type="button">🚪 單開門</button>
-        <button class="tool-chip" data-tool="sym:WIN" type="button">🪟 窗戶</button>
         <button class="tool-chip" data-tool="dim" type="button">📏 尺寸標註</button>
+        <button class="tool-chip" data-tool="resize" type="button">✏️ 點線改長度</button>
         <button class="tool-chip" data-tool="text" type="button">📝 文字</button>
         <button class="tool-chip" data-tool="pan" type="button">✋ 拖曳平移</button>
         <button class="tool-chip" data-tool="erase" type="button">🗑️ 點選刪除</button>
@@ -454,15 +453,36 @@
         <span class="ribbon-tag" style="margin-left:4px;">⚙️ 輔助</span>
         <button class="tool-chip toggle-on" id="btn-toggle-ortho" type="button" title="強制水平／垂直 90 度正交畫線">📐 正交：開</button>
         <button class="tool-chip toggle-on" id="btn-toggle-snap" type="button" title="自動吸附端點、中點與格線交點">🧲 鎖點：開</button>
-        <button class="tool-chip" id="btn-rotate-sym" type="button" title="旋轉門窗方向（快捷鍵 R）">🔄 旋轉 <span id="rot-deg" class="mono">0°</span></button>
-        <button class="tool-chip" id="btn-zoom-in" type="button">➕ 放大</button>
-        <button class="tool-chip" id="btn-zoom-out" type="button">➖ 縮小</button>
+        <button class="tool-chip toggle-on" id="btn-toggle-exact" type="button" title="畫完線段輸入尺寸後自動校正實際長度">⌨️ 輸入校正：開</button>
+        <button class="tool-chip" id="btn-rotate-sym" type="button" title="旋轉門窗與設備方向（快捷鍵 R）">🔄 旋轉 <span id="rot-deg" class="mono">0°</span></button>
+        <button class="tool-chip" id="btn-zoom-in" type="button">➕</button>
+        <button class="tool-chip" id="btn-zoom-out" type="button">➖</button>
         <button class="tool-chip" id="btn-zoom-reset" type="button">100%</button>
         <button class="tool-chip" id="btn-undo" type="button">↩️ 復原</button>
         <button class="tool-chip" id="btn-clear" type="button">🧹 清空</button>
       </div>
 
-      <!-- Row 2: Taiwan MEP Symbols -->
+      <!-- Row 2: Doors, Structure & Furniture/Lab Equipment (14 selected blocks) -->
+      <div class="ribbon-row">
+        <span class="ribbon-tag">🚪 門窗結構</span>
+        <button class="tool-chip" data-tool="sym:DOOR" type="button">🚪 單開門</button>
+        <button class="tool-chip" data-tool="sym:DDOOR" type="button">🚪 雙開門</button>
+        <button class="tool-chip" data-tool="sym:WIN" type="button">🪟 窗戶</button>
+        <button class="tool-chip" data-tool="sym:GLASS" type="button">🪟 落地玻璃</button>
+        <button class="tool-chip" data-tool="sym:COL" type="button">⬛ 結構柱</button>
+        <button class="tool-chip" data-tool="sym:STAIR" type="button">🪜 樓梯/電梯</button>
+        <span class="ribbon-tag" style="margin-left:4px;">🪑 桌櫃設備</span>
+        <button class="tool-chip" data-tool="sym:DESK" type="button">🖥️ 辦公桌</button>
+        <button class="tool-chip" data-tool="sym:MEET" type="button">🪑 會議桌</button>
+        <button class="tool-chip" data-tool="sym:LAB" type="button">🔬 實驗桌</button>
+        <button class="tool-chip" data-tool="sym:FUME" type="button">🧪 排煙/酸鹼槽</button>
+        <button class="tool-chip" data-tool="sym:CAB" type="button">🗄️ 系統/機櫃</button>
+        <button class="tool-chip" data-tool="sym:BATH" type="button">🚽 衛浴設備</button>
+        <button class="tool-chip" data-tool="sym:SINK" type="button">🚰 流理台</button>
+        <button class="tool-chip" data-tool="sym:AC" type="button">❄️ 冷氣出風</button>
+      </div>
+
+      <!-- Row 3: Taiwan MEP Symbols -->
       <div class="ribbon-row">
         <span class="ribbon-tag">⚡ 機電圖例</span>
         <button class="tool-chip" data-tool="sym:PB" type="button">⚡ 配電盤(PB)</button>
@@ -481,7 +501,7 @@
       <div class="sheet-frame" id="sheet-frame">
         <canvas id="cad-canvas" width="1600" height="1060"></canvas>
         <button class="fs-hint-badge" id="btn-canvas-fs" type="button">⛶ 點選圖紙放大全螢幕</button>
-        <div class="status-pill mono" id="status-pill">正交 90° 開 ｜ 鎖點 開 ｜ 縮放 100%</div>
+        <div class="status-pill mono" id="status-pill">正交 90° 開 ｜ 鎖點 開 ｜ 輸入校正 開 ｜ 縮放 100%</div>
       </div>
     </div>
   </div>
@@ -505,8 +525,20 @@
       const ctx = canvas.getContext('2d');
 
       const SYMBOLS = {
-        DOOR:   { name: '單開門', color: '#92400e', tag: 'D' },
-        WIN:    { name: '窗戶', color: '#0284c7', tag: 'W' },
+        DOOR:   { name: '單開門(90)', color: '#92400e', tag: 'D1' },
+        DDOOR:  { name: '雙開門(180)', color: '#92400e', tag: 'D2' },
+        WIN:    { name: '窗戶(120)', color: '#0284c7', tag: 'W' },
+        GLASS:  { name: '落地玻璃牆', color: '#0ea5e9', tag: 'GL' },
+        COL:    { name: '結構柱', color: '#334155', tag: 'C' },
+        STAIR:  { name: '樓梯/電梯', color: '#475569', tag: 'ST' },
+        DESK:   { name: '辦公桌', color: '#b45309', tag: '桌' },
+        MEET:   { name: '會議桌', color: '#78350f', tag: '會' },
+        LAB:    { name: '實驗工作檯', color: '#0f766e', tag: 'LAB' },
+        FUME:   { name: '排煙/酸鹼槽', color: '#be123c', tag: '排煙' },
+        CAB:    { name: '系統/機櫃', color: '#4338ca', tag: '櫃' },
+        BATH:   { name: '衛浴設備', color: '#0369a1', tag: 'WC' },
+        SINK:   { name: '流理台', color: '#0284c7', tag: '水槽' },
+        AC:     { name: '冷氣出風口', color: '#0891b2', tag: 'AC' },
         PB:     { name: '配電盤(PB)', color: '#dc2626', tag: 'PB' },
         OUT110: { name: '110V插座', color: '#2563eb', tag: '110' },
         OUT220: { name: '220V專用', color: '#ea580c', tag: '220' },
@@ -521,9 +553,10 @@
       let items = [];
       let bgImage = null;
       let activeTool = 'wall';
-      let orthoEnabled = true; // 預設強制正交 90°
-      let snapEnabled = true;  // 預設開啟鎖點（端點／中點／格線）
-      let symRotation = 0;     // 0, 90, 180, 270 度
+      let orthoEnabled = true;    // 預設強制正交 90°
+      let snapEnabled = true;     // 預設開啟鎖點（端點／中點／格線）
+      let exactLenEnabled = true; // 預設線段輸入尺寸後自動校正長度
+      let symRotation = 0;        // 0, 90, 180, 270 度
       let isFullscreen = false;
 
       // 視圖縮放與平移（圖紙座標 <-> 畫面座標）
@@ -831,13 +864,13 @@
 
       function drawSymbol(x, y, symKey, rotDeg) {
         const meta = SYMBOLS[symKey] || SYMBOLS.OUT110;
+        const px = (cm) => Math.max(14, Math.round(cm / getCmPerPx()));
         ctx.save();
         ctx.translate(x, y);
         ctx.rotate(((rotDeg || 0) * Math.PI) / 180);
 
         if (symKey === 'DOOR') {
-          // 標準建築單開門（寬 90cm ≈ 72px 依比例縮放）
-          const r = Math.max(36, Math.round(90 / getCmPerPx()));
+          const r = px(90);
           ctx.fillStyle = '#ffffff';
           ctx.fillRect(0, -7, r, 14);
           ctx.strokeStyle = '#92400e';
@@ -847,14 +880,178 @@
           ctx.setLineDash([5, 4]);
           ctx.beginPath(); ctx.arc(0, 0, r, -Math.PI / 2, 0); ctx.stroke();
           ctx.setLineDash([]);
+        } else if (symKey === 'DDOOR') {
+          const r = px(90);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(-r, -7, r * 2, 14);
+          ctx.strokeStyle = '#92400e';
+          ctx.lineWidth = 3.2;
+          ctx.beginPath(); ctx.moveTo(-r, 0); ctx.lineTo(-r, -r); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(r, 0); ctx.lineTo(r, -r); ctx.stroke();
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([5, 4]);
+          ctx.beginPath(); ctx.arc(-r, 0, r, -Math.PI / 2, 0); ctx.stroke();
+          ctx.beginPath(); ctx.arc(r, 0, r, Math.PI, Math.PI * 1.5); ctx.stroke();
+          ctx.setLineDash([]);
         } else if (symKey === 'WIN') {
-          const w = Math.max(48, Math.round(120 / getCmPerPx()));
+          const w = px(120);
           ctx.fillStyle = '#e0f2fe';
           ctx.fillRect(-w / 2, -6, w, 12);
           ctx.strokeStyle = '#0284c7';
           ctx.lineWidth = 2.5;
           ctx.strokeRect(-w / 2, -6, w, 12);
           ctx.beginPath(); ctx.moveTo(-w / 2, 0); ctx.lineTo(w / 2, 0); ctx.stroke();
+        } else if (symKey === 'GLASS') {
+          const w = px(200);
+          ctx.fillStyle = '#bae6fd';
+          ctx.fillRect(-w / 2, -5, w, 10);
+          ctx.strokeStyle = '#0369a1';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(-w / 2, -5, w, 10);
+          ctx.beginPath();
+          ctx.moveTo(-w / 2, -1); ctx.lineTo(w / 2, -1);
+          ctx.moveTo(-w / 2, 1); ctx.lineTo(w / 2, 1);
+          ctx.stroke();
+        } else if (symKey === 'COL') {
+          const s = px(60);
+          ctx.fillStyle = '#334155';
+          ctx.fillRect(-s / 2, -s / 2, s, s);
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 2.5;
+          ctx.strokeRect(-s / 2, -s / 2, s, s);
+          ctx.strokeStyle = '#94a3b8';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(-s / 2, -s / 2); ctx.lineTo(s / 2, s / 2);
+          ctx.moveTo(s / 2, -s / 2); ctx.lineTo(-s / 2, s / 2);
+          ctx.stroke();
+        } else if (symKey === 'STAIR') {
+          const w = px(180), h = px(110);
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(-w / 2, -h / 2, w, h);
+          ctx.strokeStyle = '#334155';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(-w / 2, -h / 2, w, h);
+          const steps = 6;
+          for (let i = 1; i < steps; i++) {
+            const sx = -w / 2 + (w / steps) * i;
+            ctx.beginPath(); ctx.moveTo(sx, -h / 2); ctx.lineTo(sx, h / 2); ctx.stroke();
+          }
+          ctx.strokeStyle = '#0f172a';
+          ctx.beginPath(); ctx.moveTo(-w / 2 + 8, 0); ctx.lineTo(w / 2 - 8, 0); ctx.stroke();
+          ctx.fillStyle = '#0f172a';
+          ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('UP / 梯', 0, -h / 2 + 12);
+        } else if (symKey === 'DESK') {
+          const w = px(140), h = px(70);
+          ctx.fillStyle = '#fef3c7';
+          ctx.strokeStyle = '#92400e';
+          ctx.lineWidth = 2.2;
+          ctx.fillRect(-w / 2, -h / 2, w, h);
+          ctx.strokeRect(-w / 2, -h / 2, w, h);
+          // 座椅
+          ctx.fillStyle = '#e2e8f0';
+          ctx.beginPath(); ctx.arc(0, h / 2 + 14, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#78350f';
+          ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('辦公桌', 0, 0);
+        } else if (symKey === 'MEET') {
+          const w = px(240), h = px(120);
+          ctx.fillStyle = '#ffedd5';
+          ctx.strokeStyle = '#9a3412';
+          ctx.lineWidth = 2.5;
+          ctx.fillRect(-w / 2, -h / 2, w, h);
+          ctx.strokeRect(-w / 2, -h / 2, w, h);
+          ctx.fillStyle = '#e2e8f0';
+          [-w / 3, 0, w / 3].forEach(cx => {
+            ctx.beginPath(); ctx.arc(cx, -h / 2 - 11, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.arc(cx, h / 2 + 11, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          });
+          ctx.fillStyle = '#7c2d12';
+          ctx.font = 'bold 14px "Noto Sans TC", sans-serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('會議桌', 0, 0);
+        } else if (symKey === 'LAB') {
+          const w = px(180), h = px(75);
+          ctx.fillStyle = '#ccfbf1';
+          ctx.strokeStyle = '#0f766e';
+          ctx.lineWidth = 2.2;
+          ctx.fillRect(-w / 2, -h / 2, w, h);
+          ctx.strokeRect(-w / 2, -h / 2, w, h);
+          ctx.fillStyle = '#115e59';
+          ctx.font = 'bold 13px "Noto Sans TC", sans-serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('實驗桌 / 工作檯', 0, 0);
+        } else if (symKey === 'FUME') {
+          const w = px(150), h = px(80);
+          ctx.fillStyle = '#ffe4e6';
+          ctx.strokeStyle = '#be123c';
+          ctx.lineWidth = 2.5;
+          ctx.fillRect(-w / 2, -h / 2, w, h);
+          ctx.strokeRect(-w / 2, -h / 2, w, h);
+          ctx.beginPath(); ctx.moveTo(-w / 2, h / 2 - 10); ctx.lineTo(w / 2, h / 2 - 10); ctx.stroke();
+          ctx.fillStyle = '#9f1239';
+          ctx.font = 'bold 12.5px "Noto Sans TC", sans-serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('排煙櫃 / 酸鹼槽', 0, -4);
+        } else if (symKey === 'CAB') {
+          const w = px(120), h = px(60);
+          ctx.fillStyle = '#e0e7ff';
+          ctx.strokeStyle = '#3730a3';
+          ctx.lineWidth = 2.2;
+          ctx.fillRect(-w / 2, -h / 2, w, h);
+          ctx.strokeRect(-w / 2, -h / 2, w, h);
+          ctx.beginPath();
+          ctx.moveTo(-w / 2, -h / 2); ctx.lineTo(w / 2, h / 2);
+          ctx.stroke();
+          ctx.fillStyle = '#312e81';
+          ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('系統/機櫃', 0, 0);
+        } else if (symKey === 'BATH') {
+          const w = px(120), h = px(70);
+          ctx.fillStyle = '#f0f9ff';
+          ctx.strokeStyle = '#0369a1';
+          ctx.lineWidth = 2;
+          // 馬桶
+          ctx.fillRect(-w / 2, -h / 2, 34, 16);
+          ctx.strokeRect(-w / 2, -h / 2, 34, 16);
+          ctx.beginPath(); ctx.ellipse(-w / 2 + 17, -h / 2 + 34, 15, 20, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          // 洗手台
+          ctx.fillRect(6, -h / 2, 46, 36);
+          ctx.strokeRect(6, -h / 2, 46, 36);
+          ctx.beginPath(); ctx.arc(29, -h / 2 + 18, 12, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = '#0369a1';
+          ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('WC', 29, -h / 2 + 18);
+        } else if (symKey === 'SINK') {
+          const w = px(180), h = px(60);
+          ctx.fillStyle = '#e0f2fe';
+          ctx.strokeStyle = '#0284c7';
+          ctx.lineWidth = 2.2;
+          ctx.fillRect(-w / 2, -h / 2, w, h);
+          ctx.strokeRect(-w / 2, -h / 2, w, h);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(-w / 2 + 10, -h / 2 + 8, 36, h - 16);
+          ctx.strokeRect(-w / 2 + 10, -h / 2 + 8, 36, h - 16);
+          ctx.fillStyle = '#0369a1';
+          ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('流理台 / 水槽', 18, 0);
+        } else if (symKey === 'AC') {
+          const w = px(120), h = px(40);
+          ctx.fillStyle = '#cffafe';
+          ctx.strokeStyle = '#0e7490';
+          ctx.lineWidth = 2.2;
+          ctx.fillRect(-w / 2, -h / 2, w, h);
+          ctx.strokeRect(-w / 2, -h / 2, w, h);
+          ctx.fillStyle = '#155e75';
+          ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('❄️ AC 出風口', 0, 0);
         } else {
           ctx.fillStyle = '#ffffff';
           ctx.strokeStyle = meta.color;
@@ -1126,6 +1323,10 @@
           hitTestAndDelete(raw);
           return;
         }
+        if (activeTool === 'resize') {
+          hitTestAndResize(raw);
+          return;
+        }
 
         const snapped = snapPoint(raw, null);
         hoverSnap = snapped;
@@ -1149,6 +1350,66 @@
         dragStart = snapped;
         dragCurrent = snapped;
         redraw();
+      }
+
+      // 解析輸入的尺寸（支援純數字公分、280cm、2.8m、2800mm）
+      function parseCmInput(str) {
+        if (!str) return null;
+        const s = String(str).trim().toLowerCase();
+        const m = s.match(/^(\d+(?:\.\d+)?)\s*(mm|cm|m|公尺|公分)?$/);
+        if (!m) return null;
+        const val = parseFloat(m[1]);
+        if (!(val > 0)) return null;
+        const unit = m[2] || 'cm';
+        if (unit === 'm' || unit === '公尺') return val * 100;
+        if (unit === 'mm') return val / 10;
+        return val;
+      }
+
+      // 依輸入的實際公分數，沿著線段方向自動校正終點座標 (x2, y2)
+      function resizeSegmentToCm(x1, y1, x2, y2, cm) {
+        const curPx = distPx(x1, y1, x2, y2);
+        if (curPx < 1) return { x2, y2 };
+        const targetPx = cm / getCmPerPx();
+        const ux = (x2 - x1) / curPx;
+        const uy = (y2 - y1) / curPx;
+        return {
+          x2: x1 + ux * targetPx,
+          y2: y1 + uy * targetPx
+        };
+      }
+
+      // 點選既有隔間牆／細線／尺寸線，輸入新尺寸立即自動校正長度
+      function hitTestAndResize(pt) {
+        const tol = 24 / Math.max(0.6, viewZoom);
+        for (let i = items.length - 1; i >= 0; i--) {
+          const it = items[i];
+          if (it.type === 'wall' || it.type === 'line' || it.type === 'dim') {
+            const l2 = Math.pow(it.x2 - it.x1, 2) + Math.pow(it.y2 - it.y1, 2) || 1;
+            const t = Math.max(0, Math.min(1, ((pt.x - it.x1) * (it.x2 - it.x1) + (pt.y - it.y1) * (it.y2 - it.y1)) / l2));
+            const px = it.x1 + t * (it.x2 - it.x1), py = it.y1 + t * (it.y2 - it.y1);
+            if (distPx(pt.x, pt.y, px, py) < tol) {
+              const curCm = Math.round(distPx(it.x1, it.y1, it.x2, it.y2) * getCmPerPx());
+              const inp = window.prompt(`輸入此線段實際長度（公分 cm，也可輸入如 3.2m）：`, String(curCm));
+              if (inp === null) return true;
+              const newCm = parseCmInput(inp);
+              if (newCm) {
+                const resized = resizeSegmentToCm(it.x1, it.y1, it.x2, it.y2, newCm);
+                it.x2 = resized.x2;
+                it.y2 = resized.y2;
+                it.label = `${Math.round(newCm)} cm`;
+                persist();
+                redraw();
+                showToast(`已自動校正線段長度為 ${Math.round(newCm)} cm`);
+              } else {
+                showToast('請輸入有效數字（例：280 或 2.8m）');
+              }
+              return true;
+            }
+          }
+        }
+        showToast('請點選要校正長度的隔間牆或線段');
+        return false;
       }
 
       function onPointerMove(ev) {
@@ -1181,7 +1442,7 @@
           dragCurrent = snapPoint(raw, useOrthoAnchor);
           hoverSnap = dragCurrent;
           redraw();
-        } else if (isFullscreen && activeTool !== 'pan' && activeTool !== 'erase') {
+        } else if (isFullscreen && activeTool !== 'pan' && activeTool !== 'erase' && activeTool !== 'resize') {
           hoverSnap = snapPoint(raw, null);
           redraw();
         }
@@ -1196,18 +1457,45 @@
 
         const len = distPx(dragStart.x, dragStart.y, dragCurrent.x, dragCurrent.y);
         if (len >= 8) {
-          if (activeTool === 'wall') {
-            items.push({ type: 'wall', x1: dragStart.x, y1: dragStart.y, x2: dragCurrent.x, y2: dragCurrent.y });
-          } else if (activeTool === 'line') {
-            items.push({ type: 'line', x1: dragStart.x, y1: dragStart.y, x2: dragCurrent.x, y2: dragCurrent.y });
+          if (activeTool === 'wall' || activeTool === 'line') {
+            let x2 = dragCurrent.x, y2 = dragCurrent.y;
+            let customLabel = '';
+            if (exactLenEnabled) {
+              const autoCm = Math.round(len * getCmPerPx());
+              const inp = window.prompt(
+                `輸入${activeTool === 'wall' ? '隔間牆' : '線段'}實際尺寸（公分 cm，或輸入如 3.2m）\n直接按確定沿用 ${autoCm} cm：`,
+                String(autoCm)
+              );
+              if (inp === null) {
+                dragStart = null; dragCurrent = null; redraw(); return;
+              }
+              const parsedCm = parseCmInput(inp);
+              if (parsedCm) {
+                const resized = resizeSegmentToCm(dragStart.x, dragStart.y, x2, y2, parsedCm);
+                x2 = resized.x2;
+                y2 = resized.y2;
+                customLabel = `${Math.round(parsedCm)} cm`;
+              }
+            }
+            items.push({ type: activeTool, x1: dragStart.x, y1: dragStart.y, x2, y2, label: customLabel });
           } else if (activeTool === 'rect') {
             const label = window.prompt('輸入隔間／房間名稱（選填，例：會議室、實驗室、廁所）：', '隔間') ?? '';
             items.push({ type: 'rect', x1: dragStart.x, y1: dragStart.y, x2: dragCurrent.x, y2: dragCurrent.y, label: label.trim() });
           } else if (activeTool === 'dim') {
-            const autoTxt = formatCm(len);
-            const custom = window.prompt('確認或修改尺寸標註文字：', autoTxt);
+            const autoCm = Math.round(len * getCmPerPx());
+            const autoTxt = `${autoCm} cm`;
+            const custom = window.prompt('輸入尺寸（輸入數字自動校正線段長度，例：280 或 2.8m）：', String(autoCm));
             if (custom !== null) {
-              items.push({ type: 'dim', x1: dragStart.x, y1: dragStart.y, x2: dragCurrent.x, y2: dragCurrent.y, label: custom.trim() || autoTxt });
+              let x2 = dragCurrent.x, y2 = dragCurrent.y;
+              let labelTxt = custom.trim() || autoTxt;
+              const parsedCm = parseCmInput(custom);
+              if (parsedCm) {
+                const resized = resizeSegmentToCm(dragStart.x, dragStart.y, x2, y2, parsedCm);
+                x2 = resized.x2;
+                y2 = resized.y2;
+                labelTxt = `${Math.round(parsedCm)} cm`;
+              }
+              items.push({ type: 'dim', x1: dragStart.x, y1: dragStart.y, x2, y2, label: labelTxt });
             }
           }
           persist();
@@ -1239,7 +1527,7 @@
           document.querySelectorAll('[data-tool]').forEach(b => b.classList.remove('active'));
           btn.classList.add('active');
           activeTool = btn.getAttribute('data-tool');
-          canvas.style.cursor = activeTool === 'pan' ? 'grab' : (activeTool === 'erase' ? 'not-allowed' : 'crosshair');
+          canvas.style.cursor = activeTool === 'pan' ? 'grab' : (activeTool === 'erase' ? 'not-allowed' : (activeTool === 'resize' ? 'pointer' : 'crosshair'));
           updateStatusPill();
         });
       });
@@ -1259,6 +1547,14 @@
         hoverSnap = null;
         redraw();
         showToast(snapEnabled ? '已開啟鎖點（端點／中點／格線）' : '已關閉鎖點');
+      });
+
+      document.getElementById('btn-toggle-exact').addEventListener('click', (e) => {
+        exactLenEnabled = !exactLenEnabled;
+        e.currentTarget.textContent = exactLenEnabled ? '⌨️ 輸入校正：開' : '⌨️ 輸入校正：關';
+        e.currentTarget.className = `tool-chip ${exactLenEnabled ? 'toggle-on' : 'toggle-off'}`;
+        updateStatusPill();
+        showToast(exactLenEnabled ? '畫完線段將跳出輸入框自動校正精準長度' : '已關閉自動彈窗（仍可用「✏️ 點線改長度」調整）');
       });
 
       document.getElementById('btn-rotate-sym').addEventListener('click', () => {
