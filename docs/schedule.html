@@ -1,262 +1,860 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-Hant-TW">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>吉曜工程｜工程進度表</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>吉曜工程｜營造現場工程進度表</title>
   <style>
     :root {
+      --navy: #0f172a;
+      --navy-2: #1e293b;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
       --bg: #f1f5f9;
       --card: #ffffff;
+      --border: #e2e8f0;
       --ink: #0f172a;
       --muted: #64748b;
-      --border: #e2e8f0;
-      --navy: #0f172a;
-      --blue: #2563eb;
-      --amber: #f59e0b;
-      --green: #10b981;
-      --red: #ef4444;
-      --purple: #8b5cf6;
       --radius: 12px;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
       background: var(--bg);
       color: var(--ink);
       font-size: 14px;
-      padding-bottom: 40px;
+      line-height: 1.45;
     }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+
+    /* Top Header */
     .topbar {
-      position: sticky; top: 0; z-index: 30;
-      background: linear-gradient(135deg, #0f172a, #1e3a8a);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
       color: #fff;
-      padding: 12px 14px;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
-      box-shadow: 0 2px 10px rgba(15,23,42,.2);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.2);
     }
-    .brand { display: flex; align-items: center; gap: 8px; }
-    .brand-bar { width: 4px; height: 22px; background: var(--amber); border-radius: 2px; }
-    .brand h1 { margin: 0; font-size: 16px; font-weight: 800; }
-    .brand small { display: block; font-size: 11px; color: #cbd5e1; }
-    .top-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 16px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+    .brand p {
+      margin: 1px 0 0;
+      font-size: 11.5px;
+      color: #cbd5e1;
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
     .btn {
-      border: none; border-radius: 8px; padding: 7px 11px; font-size: 12.5px; font-weight: 700;
-      cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
-      transition: opacity .15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-decoration: none;
+      white-space: nowrap;
+      font-family: inherit;
     }
-    .btn:active { opacity: .8; }
-    .btn-amber { background: var(--amber); color: #111827; }
+    .btn-sm { padding: 5px 9px; font-size: 12px; }
+    .btn-xs { padding: 3px 7px; font-size: 11.5px; }
+    .btn-primary { background: #f59e0b; color: #0f172a; }
+    .btn-primary:hover { background: #fbbf24; }
     .btn-blue { background: var(--blue); color: #fff; }
-    .btn-navy { background: var(--navy); color: #fff; }
-    .btn-outline { background: #fff; color: var(--ink); border: 1px solid var(--border); }
-    .btn-ghost { background: rgba(255,255,255,.14); color: #fff; border: 1px solid rgba(255,255,255,.25); }
-    .btn-danger { background: #fee2e2; color: #b91c1c; }
-    .btn-xs { padding: 4px 8px; font-size: 11.5px; }
+    .btn-blue:hover { background: #1d4ed8; }
+    .btn-emerald { background: var(--emerald); color: #fff; }
+    .btn-emerald:hover { background: #047857; }
+    .btn-ghost { background: rgba(255, 255, 255, 0.12); color: #fff; border-color: rgba(255, 255, 255, 0.22); }
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.22); }
+    .btn-outline { background: #fff; color: var(--ink); border-color: var(--border); }
+    .btn-outline:hover { background: #f8fafc; border-color: #cbd5e1; }
+    .btn-danger { background: #fff; color: var(--red); border-color: #fecaca; }
+    .btn-danger:hover { background: var(--red-soft); }
 
-    .wrap { max-width: 1240px; margin: 0 auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 8px; }
-    .kpi {
-      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 10px 12px;
+    /* Container */
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
-    .kpi .label { font-size: 11.5px; color: var(--muted); }
-    .kpi .val { font-size: 20px; font-weight: 800; margin-top: 2px; }
-    .kpi.warn .val { color: var(--red); }
-    .kpi.ok .val { color: var(--green); }
-    .kpi.blue .val { color: var(--blue); }
 
+    /* KPI Row */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .kpi-label { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+    .kpi-val { font-size: 22px; font-weight: 800; line-height: 1.15; }
+    .kpi-sub { font-size: 11px; color: var(--muted); }
+
+    /* Alert Banner */
+    .alert-box {
+      background: var(--red-soft);
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      border-radius: var(--radius);
+      padding: 10px 13px;
+      font-size: 12.5px;
+      display: none;
+    }
+    .alert-box.show { display: block; }
+    .alert-box ul { margin: 4px 0 0; padding-left: 18px; }
+
+    /* Card */
     .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
       overflow: hidden;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
     }
     .card-head {
-      padding: 11px 14px; border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
       background: #f8fafc;
     }
-    .card-head h2 { margin: 0; font-size: 14.5px; font-weight: 800; }
+    .card-head h2 {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 800;
+    }
     .card-body { padding: 12px 14px; }
 
-    .month-nav { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .month-title { font-weight: 800; font-size: 15px; min-width: 110px; text-align: center; }
+    /* Filters & Controls */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .select-sm, .input-sm {
+      padding: 6px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 12.5px;
+      color: var(--ink);
+      font-family: inherit;
+    }
+    .seg-group {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: #fff;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .seg-btn.active {
+      background: var(--navy);
+      color: #fff;
+    }
 
-    .legend { display: flex; gap: 8px; flex-wrap: wrap; font-size: 11.5px; align-items: center; }
-    .legend-item { display: inline-flex; align-items: center; gap: 4px; }
-    .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+    /* Trade Legend */
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border);
+      background: #fff;
+    }
+    .legend-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .legend-chip.active {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+    .legend-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
 
-    .gantt-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    /* Gantt Chart */
+    .gantt-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      position: relative;
+    }
     .gantt-table {
-      width: 100%; border-collapse: collapse; min-width: 820px; font-size: 12px;
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 960px;
     }
     .gantt-table th, .gantt-table td {
-      border: 1px solid #e2e8f0; text-align: center; padding: 4px 2px;
+      border-bottom: 1px solid var(--border);
+      padding: 0;
+      vertical-align: middle;
     }
-    .gantt-table th { background: #f8fafc; color: var(--muted); font-weight: 700; }
-    .gantt-table th.col-site, .gantt-table td.col-site {
-      position: sticky; left: 0; z-index: 5; background: #fff;
-      text-align: left; padding: 6px 8px; min-width: 168px; max-width: 210px;
-      box-shadow: 2px 0 4px rgba(15,23,42,.05);
+    .gantt-sticky {
+      position: sticky;
+      left: 0;
+      z-index: 5;
+      background: #fff;
+      border-right: 1px solid var(--border);
+      width: 270px;
+      min-width: 250px;
+      max-width: 290px;
     }
-    .gantt-table th.col-site { background: #f1f5f9; z-index: 6; }
-    .gantt-table th.today-col, .gantt-table td.today-col { background: #fef9c3 !important; }
-    .gantt-table th.weekend { background: #f1f5f9; color: #94a3b8; }
-    .bar-cell { height: 22px; border-radius: 4px; font-size: 10px; color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; }
-    .overlap-badge { display: inline-block; background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; border-radius: 6px; padding: 1px 6px; font-size: 11px; font-weight: 700; }
-    .overdue-badge { display: inline-block; background: #dc2626; color: #fff; border-radius: 6px; padding: 1px 6px; font-size: 10.5px; font-weight: 700; }
-    .status-pill { display: inline-block; border-radius: 99px; padding: 2px 7px; font-size: 10.5px; font-weight: 700; }
+    thead .gantt-sticky {
+      z-index: 10;
+      background: #f8fafc;
+      padding: 8px 10px;
+      text-align: left;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .gantt-month-th {
+      background: #f1f5f9;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--navy);
+      text-align: center;
+      padding: 5px 0;
+      border-left: 1px solid #cbd5e1;
+    }
+    .gantt-day-th {
+      text-align: center;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--muted);
+      padding: 4px 1px;
+      min-width: 24px;
+      border-left: 1px solid #f1f5f9;
+      background: #f8fafc;
+    }
+    .gantt-day-th.wknd { background: #fff7ed; color: #c2410c; }
+    .gantt-day-th.today { background: #fee2e2; color: #b91c1c; font-weight: 900; }
 
-    .site-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; }
-    .site-card {
-      border: 1px solid var(--border); border-radius: 10px; padding: 11px 12px;
-      background: #fff; display: flex; flex-direction: column; gap: 7px;
+    /* Site Group Header Row */
+    .gantt-site-row td {
+      background: #f1f5f9;
+      border-top: 2px solid #cbd5e1;
     }
-    .site-card.overdue { border-color: #fca5a5; background: #fffbfb; }
-    .progress-track { height: 8px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
-    .progress-fill { height: 100%; border-radius: 99px; transition: width .2s; }
+    .gantt-site-row .gantt-sticky {
+      background: #f1f5f9;
+      padding: 8px 10px;
+      cursor: pointer;
+    }
+    .site-row-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-weight: 800;
+      font-size: 13px;
+      color: var(--navy);
+    }
+    .site-row-meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .site-span-cell {
+      position: relative;
+      height: 36px;
+    }
+    .site-summary-bar {
+      position: absolute;
+      top: 10px;
+      height: 16px;
+      border-radius: 4px;
+      background: rgba(15, 23, 42, 0.14);
+      border: 1px solid rgba(15, 23, 42, 0.35);
+      overflow: hidden;
+    }
+    .site-summary-fill {
+      height: 100%;
+      background: #0f172a;
+      opacity: 0.72;
+    }
 
+    /* Task Row */
+    .gantt-task-row:hover td { background: #f8fafc; }
+    .gantt-task-row .gantt-sticky {
+      padding: 7px 10px 7px 18px;
+    }
+    .task-label-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      font-size: 12.5px;
+    }
+    .trade-pill {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 5px;
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .task-label-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 240px;
+    }
+    .gantt-timeline-cell {
+      position: relative;
+      height: 44px;
+      padding: 0;
+    }
+    .gantt-grid-bg {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      pointer-events: none;
+    }
+    .gantt-grid-col {
+      flex: 1;
+      border-left: 1px solid #f1f5f9;
+      height: 100%;
+    }
+    .gantt-grid-col.wknd { background: rgba(255, 247, 237, 0.55); }
+    .gantt-grid-col.today { background: rgba(254, 226, 226, 0.45); border-left: 2px solid #ef4444; }
+    .gantt-bar {
+      position: absolute;
+      top: 9px;
+      height: 26px;
+      border-radius: 6px;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      padding: 0 7px;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      cursor: pointer;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16);
+      z-index: 2;
+    }
+    .gantt-bar-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.24);
+      pointer-events: none;
+    }
+    .gantt-bar-text {
+      position: relative;
+      z-index: 1;
+      text-shadow: 0 1px 1px rgba(0, 0, 0, 0.28);
+    }
+    .gantt-bar.overdue {
+      outline: 2px solid #dc2626;
+      outline-offset: 1px;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .b-slate { background: #e2e8f0; color: #334155; }
+    .b-blue { background: #dbeafe; color: #1d4ed8; }
+    .b-amber { background: #fef3c7; color: #b45309; }
+    .b-emerald { background: #d1fae5; color: #047857; }
+    .b-red { background: #fee2e2; color: #b91c1c; }
+    .b-purple { background: #ede9fe; color: #6d28d9; }
+
+    /* Site Cards View */
+    .site-group-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 12px;
+      overflow: hidden;
+      background: #fff;
+    }
+    .site-group-head {
+      background: #f8fafc;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .task-list-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 10px;
+      padding: 12px;
+    }
+    .task-card {
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--blue);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .task-card.overdue { border-color: #fca5a5; background: #fffafa; }
+    .progress-track {
+      height: 7px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+    }
+    .progress-fill { height: 100%; border-radius: 999px; }
+
+    /* Modals */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(15,23,42,.55); z-index: 60;
-      display: none; align-items: center; justify-content: center; padding: 14px;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.56);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 100;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
-      background: #fff; border-radius: 14px; width: 100%; max-width: 480px;
-      max-height: 90vh; overflow-y: auto; padding: 16px;
-      box-shadow: 0 20px 50px rgba(0,0,0,.25);
+      background: #fff;
+      border-radius: 14px;
+      max-width: 600px;
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.3);
     }
-    .modal h3 { margin: 0 0 10px 0; font-size: 16px; }
-    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .modal h3 { margin: 0 0 12px; font-size: 16px; font-weight: 800; }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
     .form-full { grid-column: 1 / -1; }
-    .field label { display: block; font-size: 11.5px; font-weight: 700; color: var(--muted); margin-bottom: 3px; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 12px; font-weight: 700; color: #334155; }
     .field input, .field select, .field textarea {
-      width: 100%; padding: 8px 9px; border: 1px solid #cbd5e1; border-radius: 8px;
-      font-size: 13.5px; font-family: inherit;
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 13px;
+      font-family: inherit;
     }
+    .preset-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 4px;
+    }
+    .preset-chip {
+      font-size: 11.5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      cursor: pointer;
+      color: #334155;
+    }
+    .preset-chip:hover { background: #e0f2fe; border-color: #38bdf8; color: #0369a1; }
+
+    .tpl-card {
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 13px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .tpl-card:hover { border-color: var(--blue); background: var(--blue-soft); }
+    .tpl-card.selected { border-color: var(--blue); background: var(--blue-soft); box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.18); }
+
+    /* Toast */
     .toast {
-      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
-      background: #0f172a; color: #fff; padding: 9px 16px; border-radius: 99px;
-      font-size: 12.5px; font-weight: 700; z-index: 90; display: none;
-      box-shadow: 0 8px 24px rgba(0,0,0,.25);
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--navy);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 200;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.35);
     }
-    .toast.show { display: block; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Print Header / Footer (hidden on screen) */
+    .print-header, .print-footer { display: none; }
+
+    @media (max-width: 680px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .gantt-sticky { width: 175px; min-width: 170px; }
+      .task-label-sub { max-width: 150px; }
+    }
+
+    @media print {
+      @page { size: A4 landscape; margin: 10mm; }
+      body { background: #fff; font-size: 11px; }
+      .topbar, .no-print, .modal-backdrop, .toast, #site-cards-section { display: none !important; }
+      .container { max-width: 100%; padding: 0; gap: 6px; }
+      .card { border: 1px solid #94a3b8; box-shadow: none; }
+      .print-header {
+        display: flex !important;
+        justify-content: space-between;
+        align-items: flex-end;
+        border-bottom: 2px solid #0f172a;
+        padding-bottom: 6px;
+        margin-bottom: 6px;
+      }
+      .print-footer {
+        display: grid !important;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+        margin-top: 14px;
+        padding-top: 8px;
+        border-top: 1px solid #94a3b8;
+        font-size: 11px;
+      }
+      .gantt-wrap { overflow: visible !important; }
+      .gantt-table { min-width: 100% !important; width: 100% !important; }
+      .gantt-sticky { position: static !important; width: 210px !important; min-width: 190px !important; }
+      .gantt-bar, .gantt-day-th, .trade-pill, .site-summary-fill {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
-      <div class="brand-bar"></div>
+      <div class="brand-badge">吉</div>
       <div>
-        <h1>吉曜工程｜工程進度表</h1>
-        <small>STEP 1 案場開工 ＋ STEP 4 多案場月進度排程</small>
+        <h1>吉曜工程｜營造現場工程進度表</h1>
+        <p id="cloud-status-text">台灣 14 大營造裝修／機電工種 · 預定與實際現況控管</p>
       </div>
     </div>
     <div class="top-actions">
-      <button class="btn btn-ghost" id="btn-sync-cloud" type="button">☁️ 帶入日報表案場</button>
-      <button class="btn btn-ghost" id="btn-copy-line" type="button">📋 複製 LINE 進度</button>
-      <button class="btn btn-amber" id="btn-new-task" type="button">＋ 新增案場 / 工班排程</button>
+      <a class="btn btn-ghost btn-sm web-only-nav" href="./">📋 工作日報表</a>
+      <a class="btn btn-ghost btn-sm web-only-nav" href="./cad.html">📐 CAD 標註</a>
+      <a class="btn btn-ghost btn-sm web-only-nav" href="./materials.html">📦 備料單</a>
+      <button class="btn btn-primary btn-sm" id="btn-new-task" type="button">＋ 新增工項</button>
+      <button class="btn btn-blue btn-sm" id="btn-open-template" type="button">⚡ 套用工程範本</button>
+      <button class="btn btn-ghost btn-sm" id="btn-sync-cloud" type="button">☁️ 同步日報案場</button>
+      <button class="btn btn-ghost btn-sm" id="btn-print-pdf" type="button">🖨️ A4 進度表</button>
+      <button class="btn btn-ghost btn-sm" id="btn-copy-line" type="button">💬 LINE 摘要</button>
     </div>
   </header>
 
-  <main class="wrap">
-    <section class="kpi-grid">
-      <div class="kpi blue"><div class="label">進行中工項</div><div class="val" id="kpi-active">0</div></div>
-      <div class="kpi warn"><div class="label">⚠️ 逾期未完工</div><div class="val" id="kpi-overdue">0</div></div>
-      <div class="kpi"><div class="label">⚡ 本月撞期天數</div><div class="val" id="kpi-overlap">0</div></div>
-      <div class="kpi ok"><div class="label">已完工結案</div><div class="val" id="kpi-done">0</div></div>
+  <main class="container">
+    <!-- Formal Print Header -->
+    <div class="print-header">
+      <div>
+        <div style="font-size:18px;font-weight:900;color:#0f172a;">吉曜工程｜營造現場工程施工進度表</div>
+        <div id="print-subtitle" style="font-size:11.5px;color:#475569;margin-top:2px;">案場範圍：全部案場</div>
+      </div>
+      <div style="text-align:right;font-size:11px;color:#475569;">
+        <div id="print-period" class="mono" style="font-weight:700;color:#0f172a;"></div>
+        <div id="print-date"></div>
+      </div>
+    </div>
+
+    <!-- KPI Row -->
+    <section class="kpi-grid no-print">
+      <div class="kpi-card">
+        <span class="kpi-label">進行中案場數</span>
+        <span class="kpi-val mono" id="kpi-sites" style="color:var(--navy);">0</span>
+        <span class="kpi-sub" id="kpi-total-tasks">共 0 項工程排程</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">施工／查驗中工項</span>
+        <span class="kpi-val mono" id="kpi-active" style="color:var(--blue);">0</span>
+        <span class="kpi-sub" id="kpi-avg-pct">平均完成進度 0%</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">落後／逾期警示</span>
+        <span class="kpi-val mono" id="kpi-overdue" style="color:var(--red);">0</span>
+        <span class="kpi-sub" id="kpi-conflict-sub">工班撞期 0 筆</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">已完工工項</span>
+        <span class="kpi-val mono" id="kpi-done" style="color:var(--emerald);">0</span>
+        <span class="kpi-sub" id="kpi-cloud-sub">日報雲端待連線</span>
+      </div>
     </section>
 
+    <!-- Conflict / Overdue Alert Banner -->
+    <section class="alert-box no-print" id="alert-box"></section>
+
+    <!-- Gantt Chart Card -->
     <section class="card">
-      <div class="card-head">
-        <div class="month-nav">
-          <button class="btn btn-outline btn-xs" id="btn-prev-m" type="button">◀ 上月</button>
-          <span class="month-title" id="month-label">2026年 12月</span>
-          <button class="btn btn-outline btn-xs" id="btn-next-m" type="button">下月 ▶</button>
-          <button class="btn btn-outline btn-xs" id="btn-today" type="button">本月</button>
+      <div class="card-head no-print">
+        <div class="filter-bar">
+          <button class="btn btn-outline btn-sm" id="btn-prev-m" type="button">◀ 上月</button>
+          <strong class="mono" id="month-label" style="font-size:15px;min-width:110px;text-align:center;"></strong>
+          <button class="btn btn-outline btn-sm" id="btn-next-m" type="button">下月 ▶</button>
+          <button class="btn btn-outline btn-sm" id="btn-today" type="button">回到本月</button>
+          <div class="seg-group">
+            <button class="seg-btn active" id="btn-span-1" type="button">單月</button>
+            <button class="seg-btn" id="btn-span-2" type="button">雙月跨月</button>
+          </div>
         </div>
-        <div class="legend" id="crew-legend"></div>
+        <div class="filter-bar">
+          <select id="filter-site" class="select-sm">
+            <option value="ALL">全部案場</option>
+          </select>
+          <select id="filter-status" class="select-sm">
+            <option value="ALL">全部狀態</option>
+            <option value="未開工">未開工</option>
+            <option value="備料／等前置">備料／等前置</option>
+            <option value="施工中">施工中</option>
+            <option value="查驗中">查驗中</option>
+            <option value="雨天／停工">雨天／停工</option>
+            <option value="已完工">已完工</option>
+          </select>
+          <button class="btn btn-outline btn-sm" id="btn-export-json" type="button" title="備份進度表 JSON">💾 備份</button>
+          <label class="btn btn-outline btn-sm" style="cursor:pointer;" title="還原進度表 JSON">
+            📂 還原
+            <input id="input-import-json" type="file" accept="application/json,.json" style="display:none;" />
+          </label>
+        </div>
       </div>
-      <div class="card-body" style="padding:8px;">
-        <div id="overlap-banner" style="margin-bottom:8px;"></div>
-        <div class="gantt-scroll">
-          <table class="gantt-table" id="gantt-table"></table>
-        </div>
+
+      <!-- 14 Trades Color Filter Bar -->
+      <div class="legend no-print" id="trade-legend"></div>
+
+      <!-- Gantt Table -->
+      <div class="gantt-wrap">
+        <table class="gantt-table">
+          <thead id="gantt-head"></thead>
+          <tbody id="gantt-body"></tbody>
+        </table>
       </div>
     </section>
 
-    <section class="card">
+    <!-- Formal Print Footer -->
+    <div class="print-footer">
+      <div>承攬廠商：<strong>吉曜工程</strong><br /><br />簽章：______________________</div>
+      <div>工地主任／現場負責人：<br /><br />簽章：______________________</div>
+      <div>業主／監造單位確認：<br /><br />簽章：______________________</div>
+    </div>
+
+    <!-- Detailed Site Cards Section -->
+    <section class="card no-print" id="site-cards-section">
       <div class="card-head">
-        <h2>案場開工與進度卡片（點「📷 去拍照」直接切換原生相機）</h2>
-        <select id="filter-status" style="padding:5px 8px;border-radius:8px;border:1px solid var(--border);font-size:12.5px;">
-          <option value="ALL">全部狀態</option>
-          <option value="施工中">施工中</option>
-          <option value="規劃中">規劃中</option>
-          <option value="驗收中">驗收中</option>
-          <option value="已完工">已完工</option>
-        </select>
+        <h2>案場工種明細與現況回報（點進度條可快速更新 %，App 內可一鍵現場拍照）</h2>
+        <div class="filter-bar">
+          <button class="btn btn-outline btn-sm" id="btn-expand-all" type="button">全部展開</button>
+          <button class="btn btn-outline btn-sm" id="btn-collapse-all" type="button">全部收合</button>
+        </div>
       </div>
-      <div class="card-body">
-        <div class="site-grid" id="site-cards"></div>
-      </div>
+      <div class="card-body" id="site-cards"></div>
     </section>
   </main>
 
+  <!-- Modal 1: Add / Edit Task -->
   <div class="modal-backdrop" id="task-modal">
     <div class="modal">
-      <h3 id="modal-title">新增案場 / 工班排程</h3>
+      <h3 id="modal-title">新增營造工項排程</h3>
       <form id="task-form" class="form-grid">
         <input type="hidden" id="f-id" />
         <div class="field form-full">
-          <label>案場 / 工地名稱 *</label>
-          <input id="f-site" required placeholder="例如：林口機電廠房 B1F" />
+          <label>案場／工地名稱 *</label>
+          <input id="f-site" list="dl-sites" required placeholder="可直接下拉選擇日報表案場，或輸入新案場名稱" />
+          <datalist id="dl-sites"></datalist>
         </div>
         <div class="field">
           <label>工程編號（選填）</label>
-          <input id="f-code" placeholder="如：115-JY-012" />
+          <input id="f-code" placeholder="例：115-JY-012" />
         </div>
         <div class="field">
-          <label>工班 / 工項分類</label>
-          <select id="f-crew">
-            <option value="配管拉線">配管／拉線</option>
-            <option value="配電盤插座">配電盤／開關插座</option>
-            <option value="照明弱電">照明／弱電</option>
-            <option value="給排水消防">給排水／消防</option>
-            <option value="缺失驗收">缺失改善／驗收</option>
-          </select>
+          <label>台灣工程工種 *</label>
+          <select id="f-trade"></select>
+        </div>
+        <div class="field form-full">
+          <label>施作項目／細項說明（點下方常用標籤快速帶入）</label>
+          <input id="f-scope" placeholder="例：EMT 配管拉線、分電盤安裝" />
+          <div class="preset-chips" id="f-scope-chips"></div>
         </div>
         <div class="field">
-          <label>進場日期 *</label>
+          <label>預定進場日 *</label>
           <input id="f-start" type="date" required />
         </div>
         <div class="field">
-          <label>預計完工日 *</label>
+          <label>預定完工日 *</label>
           <input id="f-end" type="date" required />
         </div>
         <div class="field">
-          <label>目前狀態</label>
+          <label>現場狀態</label>
           <select id="f-status">
-            <option value="規劃中">規劃中</option>
+            <option value="未開工">未開工</option>
+            <option value="備料／等前置">備料／等前置</option>
             <option value="施工中" selected>施工中</option>
-            <option value="驗收中">驗收中</option>
+            <option value="查驗中">查驗中</option>
+            <option value="雨天／停工">雨天／停工</option>
             <option value="已完工">已完工</option>
           </select>
         </div>
         <div class="field">
-          <label>完成進度（<span id="f-pct-lbl">0</span>%）</label>
+          <label>實際完成進度（<span id="f-pct-lbl" class="mono">0</span>%）</label>
           <input id="f-pct" type="range" min="0" max="100" step="5" value="0" />
         </div>
-        <div class="field form-full">
-          <label>負責人 / 班底（選填）</label>
-          <input id="f-leader" placeholder="例如：王主任、陳師傅" />
+        <div class="field">
+          <label>進場廠商／負責班底</label>
+          <input id="f-leader" list="dl-leaders" placeholder="例：吉曜工班、陳師傅、協力泥作行" />
+          <datalist id="dl-leaders"></datalist>
+        </div>
+        <div class="field">
+          <label>備料／交場條件</label>
+          <select id="f-material">
+            <option value="料已齊">🟢 料已齊／可進場</option>
+            <option value="備料中">🟡 備料中／叫料中</option>
+            <option value="缺料卡關">🔴 缺料／待業主確認</option>
+            <option value="等前置工種">🟠 等前置工種交場</option>
+          </select>
         </div>
         <div class="field form-full">
-          <label>施工範圍與備註</label>
-          <textarea id="f-note" rows="2" placeholder="輸入重要里程碑、業主配合事項或注意事項..."></textarea>
+          <label>現場現況與查驗備註</label>
+          <textarea id="f-note" rows="2" placeholder="例：需完成 48 小時試水查驗後再貼磚、配合學校假日施工..."></textarea>
+        </div>
+        <div class="form-full" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;">
+          <button class="btn btn-danger btn-sm" id="btn-modal-del" type="button" style="display:none;">🗑️ 刪除此工項</button>
+          <div style="display:flex;gap:8px;margin-left:auto;">
+            <button class="btn btn-outline" id="btn-cancel-modal" type="button">取消</button>
+            <button class="btn btn-blue" type="submit">儲存排程</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 2: One-Tap Taiwan Project Templates -->
+  <div class="modal-backdrop" id="tpl-modal">
+    <div class="modal">
+      <h3>⚡ 一鍵套用台灣工程標準排程範本</h3>
+      <form id="tpl-form" class="form-grid">
+        <div class="field form-full">
+          <label>新案場名稱 *</label>
+          <input id="tpl-site" list="dl-sites" required placeholder="例：臺科大華夏校區實驗室整修工程" />
+        </div>
+        <div class="field">
+          <label>工程編號（選填）</label>
+          <input id="tpl-code" placeholder="例：115-JY-018" />
+        </div>
+        <div class="field">
+          <label>預計開工日 *</label>
+          <input id="tpl-start" type="date" required />
+        </div>
+        <div class="field form-full">
+          <label>選擇套用範本 *</label>
+          <div style="display:flex;flex-direction:column;gap:8px;" id="tpl-list"></div>
         </div>
         <div class="form-full" style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
-          <button class="btn btn-outline" id="btn-cancel-modal" type="button">取消</button>
-          <button class="btn btn-blue" type="submit">儲存排程</button>
+          <button class="btn btn-outline" id="btn-cancel-tpl" type="button">取消</button>
+          <button class="btn btn-primary" type="submit">立即產生整套排程</button>
         </div>
       </form>
     </div>
@@ -269,13 +867,95 @@
       const STORAGE_KEY = 'jiyao_schedule_v1';
       const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbxWPXIF5MrP5HDUM3Z3NFEV_g1npacQPlf9Yfg5sqMn1Fmu36Pj-7NxlTvf242qJAWg9w/exec';
 
-      const CREW_META = {
-        '配管拉線': { label: '配管／拉線', color: '#2563eb' },
-        '配電盤插座': { label: '配電盤／插座', color: '#f59e0b' },
-        '照明弱電': { label: '照明／弱電', color: '#10b981' },
-        '給排水消防': { label: '給排水／消防', color: '#8b5cf6' },
-        '缺失驗收': { label: '缺失／驗收', color: '#ef4444' }
+      // 若在 Android App WebView 內執行，隱藏網頁分頁導覽鈕（App 已有原生底欄）
+      if (window.AndroidBridge) {
+        document.querySelectorAll('.web-only-nav').forEach(el => el.style.display = 'none');
+      }
+
+      // 台灣營造裝修／機電 14 大標準工種（依實際進場順序）
+      const TRADES = [
+        { key: '假設保護', order: 1, color: '#475569', presets: ['公共區域保護', '電梯地坪保護', '安全圍籬／鷹架', '墨線放樣測量', '臨時水電接設'] },
+        { key: '拆除清運', order: 2, color: '#dc2626', presets: ['天花板拆除', '隔間牆打除', '地壁磚打除', '舊管線拆除', '廢棄物清運進場'] },
+        { key: '水電工程', order: 3, color: '#2563eb', presets: ['給排水／汙水配管', 'EMT／PVC 配管拉線', '分電盤／動力盤安裝', '燈具與開關插座', '試壓與送電絕緣測試'] },
+        { key: '泥作工程', order: 4, color: '#b45309', presets: ['紅磚／砌磚隔間', '牆面打底粉光', '地壁磚鋪貼', '地坪整平／泥作修補', '填縫收邊'] },
+        { key: '防水工程', order: 5, color: '#0284c7', presets: ['浴廁彈性水泥防水', '屋頂／陽台防水', '外牆防水塗佈', '48小時蓄水試水查驗'] },
+        { key: '空調排風', order: 6, color: '#0891b2', presets: ['冷媒管／排水管預埋', 'PP／不鏽鋼風管安裝', '酸鹼／有機排風設備', '洗滌塔／活性碳箱', '主機吊掛試運轉'] },
+        { key: '弱電消防', order: 7, color: '#7c3aed', presets: ['網路／電話佈線', '門禁／監視器 CCTV', '消防撒水／偵煙移位', '弱電箱整線測試'] },
+        { key: '鐵工鋁窗', order: 8, color: '#334155', presets: ['鐵件／鋼構支架焊接', '鋁門窗／氣密窗立框', '玻璃安裝打矽利康', '防火門／鐵捲門安裝'] },
+        { key: '隔間工程', order: 9, color: '#d97706', presets: ['輕鋼架隔間骨架', '矽酸鈣／防火板封板', '隔音棉填塞', '濕式輕隔間灌漿'] },
+        { key: '天花板', order: 10, color: '#0d9488', presets: ['暗架矽酸鈣天花板', '明架輕鋼架天花板', '檢修孔安裝', '燈具／出風口開孔'] },
+        { key: '木作系統櫃', order: 11, color: '#92400e', presets: ['木工造型裝潢', '門框門片安裝', '系統櫃組裝定位', '實驗室櫃體／工作檯'] },
+        { key: '油漆粉刷', order: 12, color: '#db2777', presets: ['全室批土研磨', '底漆塗佈', '乳膠漆面漆粉刷', '木作噴漆／烤漆'] },
+        { key: '地坪工程', order: 13, color: '#4f46e5', presets: ['Epoxy 環氧樹脂地坪', 'PVC 導電／無縫地磚', '超耐磨／SPC 木地板', '踢腳板收邊'] },
+        { key: '清潔驗收', order: 14, color: '#059669', presets: ['工程粗清', '交屋細部清潔', '全系統送電試車', '缺失清單改善', '業主初驗／複驗點交'] },
+        { key: '其他自訂', order: 15, color: '#64748b', presets: ['無塵室庫板', '特殊氣體管路', '雜項配合工程'] }
+      ];
+      const TRADE_MAP = Object.fromEntries(TRADES.map(t => [t.key, t]));
+
+      // 舊版工種相容轉換
+      const LEGACY_TRADE_MAP = {
+        '配管拉線': '水電工程',
+        '配電盤插座': '水電工程',
+        '照明弱電': '弱電消防',
+        '給排水消防': '水電工程',
+        '缺失驗收': '清潔驗收'
       };
+
+      const TEMPLATES = [
+        {
+          id: 'full_renovation',
+          name: '🏠 營造裝修全工種標準範本（14 項 · 約 45 天）',
+          desc: '涵蓋假設保護 → 拆除 → 水電粗胚 → 泥作防水 → 空調弱電 → 鐵工隔間天花板 → 木作油漆地坪 → 水電燈具收尾 → 清潔驗收',
+          items: [
+            { trade: '假設保護', scope: '公共區域保護、墨線放樣、臨時水電', offset: 0, days: 2 },
+            { trade: '拆除清運', scope: '既有隔間／天花板／地坪拆除與廢棄物清運', offset: 2, days: 4 },
+            { trade: '水電工程', scope: '給排水／汙水配管與 EMT 電源管路粗胚', offset: 5, days: 6 },
+            { trade: '泥作工程', scope: '砌磚、牆面打底粉光與地坪整平', offset: 8, days: 7 },
+            { trade: '防水工程', scope: '浴廁／陽台防水塗佈＋48小時試水查驗', offset: 13, days: 4 },
+            { trade: '泥作工程', scope: '地壁磚鋪貼與填縫', offset: 17, days: 5 },
+            { trade: '空調排風', scope: '冷媒管／排水管與排風管吊掛安裝', offset: 16, days: 5 },
+            { trade: '弱電消防', scope: '網路／CCTV／門禁佈線與消防撒水移位', offset: 18, days: 4 },
+            { trade: '鐵工鋁窗', scope: '鋁門窗立框、鐵件支架與防火門安裝', offset: 18, days: 4 },
+            { trade: '隔間工程', scope: '輕鋼架隔間、隔音棉與防火板封板', offset: 21, days: 5 },
+            { trade: '天花板', scope: '天花板封板、檢修孔與出風口燈具開孔', offset: 25, days: 5 },
+            { trade: '木作系統櫃', scope: '木作裝潢、門片與系統櫃定位安裝', offset: 29, days: 6 },
+            { trade: '油漆粉刷', scope: '批土研磨、底漆與乳膠漆面漆粉刷', offset: 33, days: 5 },
+            { trade: '地坪工程', scope: '地坪鋪設與踢腳板收邊', offset: 37, days: 3 },
+            { trade: '水電工程', scope: '分電盤接線、燈具插座面板安裝與送電測試', offset: 39, days: 3 },
+            { trade: '清潔驗收', scope: '全室細清、缺失改善與業主驗收點交', offset: 42, days: 3 }
+          ]
+        },
+        {
+          id: 'factory_lab',
+          name: '🏭 廠房／學校實驗室機電工程範本（10 項 · 約 30 天）',
+          desc: '適合半導體實驗室、無塵室、學校與工廠：放樣 → 拆除 → 動力幹線 → 酸鹼／有機排風 → 弱電消防 → 隔間天花板 → Epoxy 地坪 → 送電試車',
+          items: [
+            { trade: '假設保護', scope: '現場保護、放樣測量與既有管線確認', offset: 0, days: 2 },
+            { trade: '拆除清運', scope: '舊管線／舊設備拆除與清運', offset: 2, days: 3 },
+            { trade: '水電工程', scope: '主動力幹線、三相 220V/380V 配管拉線與配電盤', offset: 4, days: 8 },
+            { trade: '空調排風', scope: 'PP／不鏽鋼排風管、洗滌塔與空調風管安裝', offset: 6, days: 8 },
+            { trade: '弱電消防', scope: '網路／監控／消防偵煙與緊急斷電迴路', offset: 10, days: 5 },
+            { trade: '鐵工鋁窗', scope: '設備基座鐵件、門窗與氣密門安裝', offset: 12, days: 4 },
+            { trade: '隔間工程', scope: '防火隔間／庫板隔間組立', offset: 14, days: 5 },
+            { trade: '天花板', scope: '明架／無塵室天花板與燈具開孔', offset: 18, days: 4 },
+            { trade: '地坪工程', scope: 'Epoxy 環氧樹脂地坪／PVC 導電地磚', offset: 21, days: 4 },
+            { trade: '木作系統櫃', scope: '實驗室工作檯、藥品櫃／設備定位接管', offset: 24, days: 3 },
+            { trade: '清潔驗收', scope: '送電絕緣測試、風量試車、細清與業主驗收', offset: 27, days: 3 }
+          ]
+        },
+        {
+          id: 'mep_quick',
+          name: '⚡ 純水電／機電局部修繕範本（5 項 · 約 10 天）',
+          desc: '適合一般水電檢修、照明更新、分電盤改善與線路抽換工程',
+          items: [
+            { trade: '假設保護', scope: '現場保護、斷電安全確認與放樣備料', offset: 0, days: 1 },
+            { trade: '拆除清運', scope: '舊燈具／舊管線拆除清運', offset: 1, days: 1 },
+            { trade: '水電工程', scope: '配管拉線、分電盤更新與迴路整理', offset: 2, days: 4 },
+            { trade: '水電工程', scope: '燈具、開關插座安裝與三相送電測試', offset: 6, days: 2 },
+            { trade: '清潔驗收', scope: '現場清潔、拍照查驗報告與業主點交', offset: 8, days: 2 }
+          ]
+        }
+      ];
 
       function fmtDate(d) {
         const y = d.getFullYear();
@@ -283,58 +963,24 @@
         const dd = String(d.getDate()).padStart(2, '0');
         return `${y}-${m}-${dd}`;
       }
-
-      const todayStr = fmtDate(new Date());
-      let viewYear = new Date().getFullYear();
-      let viewMonth = new Date().getMonth() + 1;
-
-      function defaultTasks() {
-        const ym = `${viewYear}-${String(viewMonth).padStart(2, '0')}`;
-        return [
-          {
-            id: 'T_DEMO_1',
-            site: '示範案場 A棟 1F',
-            code: '115-JY-001',
-            crew: '配管拉線',
-            start: `${ym}-02`,
-            end: `${ym}-12`,
-            status: '施工中',
-            pct: 65,
-            leader: '吉曜工班',
-            note: 'EMT 配管與主幹線拉線'
-          },
-          {
-            id: 'T_DEMO_2',
-            site: '示範案場 A棟 1F',
-            code: '115-JY-001',
-            crew: '配電盤插座',
-            start: `${ym}-10`,
-            end: `${ym}-20`,
-            status: '規劃中',
-            pct: 15,
-            leader: '吉曜工班',
-            note: '分電盤安裝與插座定位'
-          }
-        ];
+      function parseDate(str) {
+        const p = String(str || '').split('-').map(Number);
+        if (p.length !== 3 || !p[0]) return null;
+        return new Date(p[0], p[1] - 1, p[2]);
       }
-
-      let tasks = [];
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        tasks = raw ? JSON.parse(raw) : defaultTasks();
-        if (!Array.isArray(tasks)) tasks = defaultTasks();
-      } catch (_) {
-        tasks = defaultTasks();
+      function addDaysStr(dateStr, days) {
+        const d = parseDate(dateStr) || new Date();
+        d.setDate(d.getDate() + days);
+        return fmtDate(d);
       }
-
-      function saveTasks() {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks)); } catch (_) {}
+      function diffDays(aStr, bStr) {
+        const a = parseDate(aStr), b = parseDate(bStr);
+        if (!a || !b) return 0;
+        return Math.round((b - a) / 86400000);
       }
-
       function esc(s) {
         return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
       }
-
       function showToast(msg) {
         const el = document.getElementById('toast');
         el.textContent = msg;
@@ -343,133 +989,406 @@
         showToast._t = setTimeout(() => el.classList.remove('show'), 2800);
       }
 
-      function isOverdue(t) {
-        return t.status !== '已完工' && Number(t.pct) < 100 && t.end && t.end < todayStr;
+      const todayStr = fmtDate(new Date());
+      let viewYear = new Date().getFullYear();
+      let viewMonth = new Date().getMonth() + 1;
+      let spanMonths = 1; // 1 = 單月, 2 = 雙月跨月
+      let filterTrade = 'ALL';
+      let collapsedSites = new Set();
+      let selectedTplId = TEMPLATES[0].id;
+
+      // 雲端日報表參考資料（案場人天、PDF數、班底與廠商名單）
+      let cloudData = {
+        connected: false,
+        siteStats: {}, // site -> { manDays, pdfCount, lastDate }
+        sites: [],
+        leaders: []
+      };
+
+      function normalizeTask(t, idx) {
+        const rawTrade = t.trade || t.crew || '水電工程';
+        const trade = TRADE_MAP[rawTrade] ? rawTrade : (LEGACY_TRADE_MAP[rawTrade] || '水電工程');
+        const statusMap = { '規劃中': '未開工', '驗收中': '查驗中' };
+        const status = statusMap[t.status] || t.status || '施工中';
+        return {
+          id: t.id || ('T_' + Date.now() + '_' + idx),
+          site: String(t.site || '未命名案場').trim(),
+          code: String(t.code || '').trim(),
+          trade,
+          scope: String(t.scope || t.note || '').trim(),
+          start: t.start || todayStr,
+          end: t.end || addDaysStr(t.start || todayStr, 5),
+          status,
+          pct: Math.max(0, Math.min(100, Number(t.pct) || 0)),
+          leader: String(t.leader || '').trim(),
+          material: t.material || '料已齊',
+          note: String(t.note || '').trim()
+        };
+      }
+
+      function defaultTasks() {
+        const base = `${viewYear}-${String(viewMonth).padStart(2, '0')}-02`;
+        return [
+          normalizeTask({ id: 'T_DEMO_1', site: '示範案場｜辦公室整修工程', code: '115-JY-001', trade: '拆除清運', scope: '既有天花板與隔間打除清運', start: base, end: addDaysStr(base, 3), status: '已完工', pct: 100, leader: '協力拆除行', material: '料已齊', note: '已清運完成並拍照存檔' }, 1),
+          normalizeTask({ id: 'T_DEMO_2', site: '示範案場｜辦公室整修工程', code: '115-JY-001', trade: '水電工程', scope: '給排水配管與 EMT 電源拉線', start: addDaysStr(base, 3), end: addDaysStr(base, 9), status: '施工中', pct: 70, leader: '吉曜工班', material: '料已齊', note: '主幹線已完成，分電盤定位中' }, 2),
+          normalizeTask({ id: 'T_DEMO_3', site: '示範案場｜辦公室整修工程', code: '115-JY-001', trade: '泥作工程', scope: '牆面打底粉光與地坪整平', start: addDaysStr(base, 7), end: addDaysStr(base, 13), status: '施工中', pct: 40, leader: '協力泥作班', material: '料已齊', note: '配合水電封管後粉光' }, 3),
+          normalizeTask({ id: 'T_DEMO_4', site: '示範案場｜辦公室整修工程', code: '115-JY-001', trade: '隔間工程', scope: '輕鋼架隔間與防火板封板', start: addDaysStr(base, 13), end: addDaysStr(base, 18), status: '備料／等前置', pct: 0, leader: '協力隔間班', material: '等前置工種', note: '等泥作養護完成進場' }, 4),
+          normalizeTask({ id: 'T_DEMO_5', site: '示範案場｜辦公室整修工程', code: '115-JY-001', trade: '油漆粉刷', scope: '全室批土研磨與乳膠漆粉刷', start: addDaysStr(base, 19), end: addDaysStr(base, 24), status: '未開工', pct: 0, leader: '協力油漆行', material: '備料中', note: '業主選色確認中' }, 5)
+        ];
+      }
+
+      let tasks = [];
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : null;
+        tasks = Array.isArray(parsed) && parsed.length > 0 ? parsed.map(normalizeTask) : defaultTasks();
+      } catch (_) {
+        tasks = defaultTasks();
+      }
+
+      function saveTasks() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks)); } catch (_) {}
+      }
+
+      // 計算預定進度 % 與落後/逾期狀態
+      function getScheduleAnalysis(t) {
+        if (t.status === '已完工' || t.pct >= 100) {
+          return { state: 'done', label: '已完工', badgeClass: 'b-emerald', plannedPct: 100, overdueDays: 0 };
+        }
+        const total = Math.max(1, diffDays(t.start, t.end) + 1);
+        if (todayStr > t.end) {
+          const overdueDays = diffDays(t.end, todayStr);
+          return { state: 'overdue', label: `逾期 ${overdueDays} 天`, badgeClass: 'b-red', plannedPct: 100, overdueDays };
+        }
+        if (todayStr < t.start) {
+          return { state: 'upcoming', label: '尚未到工期', badgeClass: 'b-slate', plannedPct: 0, overdueDays: 0 };
+        }
+        const elapsed = diffDays(t.start, todayStr) + 1;
+        const plannedPct = Math.min(100, Math.round((elapsed / total) * 100));
+        const delta = t.pct - plannedPct;
+        if (delta <= -15) {
+          return { state: 'behind', label: `落後 ${Math.abs(delta)}%`, badgeClass: 'b-red', plannedPct, overdueDays: 0 };
+        }
+        if (delta >= 10) {
+          return { state: 'ahead', label: `超前 +${delta}%`, badgeClass: 'b-emerald', plannedPct, overdueDays: 0 };
+        }
+        return { state: 'ontrack', label: `正常 (預定${plannedPct}%)`, badgeClass: 'b-blue', plannedPct, overdueDays: 0 };
+      }
+
+      // 偵測同一負責人／工班在不同案場的日期重疊撞期
+      function detectConflicts(list) {
+        const conflicts = [];
+        const active = list.filter(t => t.leader && t.status !== '已完工' && t.pct < 100);
+        for (let i = 0; i < active.length; i++) {
+          for (let j = i + 1; j < active.length; j++) {
+            const a = active[i], b = active[j];
+            if (a.leader === b.leader && a.site !== b.site && a.start <= b.end && b.start <= a.end) {
+              conflicts.push(`「${a.leader}」在【${a.site} (${a.trade})】與【${b.site} (${b.trade})】工期重疊`);
+            }
+          }
+        }
+        return conflicts;
+      }
+
+      // 取得目前甘特圖時間軸的所有日期
+      function getTimelineDays() {
+        const days = [];
+        const months = [];
+        for (let offset = 0; offset < spanMonths; offset++) {
+          let m = viewMonth + offset;
+          let y = viewYear;
+          while (m > 12) { m -= 12; y++; }
+          const count = new Date(y, m, 0).getDate();
+          months.push({ y, m, count });
+          for (let d = 1; d <= count; d++) {
+            const dt = new Date(y, m - 1, d);
+            const wk = dt.getDay();
+            days.push({
+              dateStr: fmtDate(dt),
+              day: d,
+              wknd: wk === 0 || wk === 6,
+              isToday: fmtDate(dt) === todayStr
+            });
+          }
+        }
+        return { days, months };
+      }
+
+      function populateTradeSelect() {
+        const sel = document.getElementById('f-trade');
+        sel.innerHTML = TRADES.map(t => `<option value="${esc(t.key)}">${t.order}. ${esc(t.key)}</option>`).join('');
+      }
+
+      function renderScopePresets(tradeKey) {
+        const meta = TRADE_MAP[tradeKey] || TRADES[0];
+        const box = document.getElementById('f-scope-chips');
+        box.innerHTML = meta.presets.map(p => `<span class="preset-chip" data-preset="${esc(p)}">＋ ${esc(p)}</span>`).join('');
       }
 
       function renderLegend() {
-        document.getElementById('crew-legend').innerHTML = Object.values(CREW_META).map(m =>
-          `<span class="legend-item"><span class="dot" style="background:${m.color}"></span>${m.label}</span>`
-        ).join('');
+        const el = document.getElementById('trade-legend');
+        const allChip = `<span class="legend-chip ${filterTrade === 'ALL' ? 'active' : ''}" data-trade-filter="ALL">全部工種 (${tasks.length})</span>`;
+        const chips = TRADES.map(t => {
+          const cnt = tasks.filter(x => x.trade === t.key).length;
+          return `<span class="legend-chip ${filterTrade === t.key ? 'active' : ''}" data-trade-filter="${esc(t.key)}"><span class="legend-dot" style="background:${t.color}"></span>${esc(t.key)}${cnt ? ` (${cnt})` : ''}</span>`;
+        }).join('');
+        el.innerHTML = allChip + chips;
+      }
+
+      function refreshSiteFilterOptions() {
+        const sel = document.getElementById('filter-site');
+        const cur = sel.value;
+        const sites = Array.from(new Set(tasks.map(t => t.site))).sort();
+        sel.innerHTML = `<option value="ALL">全部案場 (${sites.length})</option>` +
+          sites.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+        if (sites.includes(cur)) sel.value = cur;
+
+        // 同時更新 datalist（案場＋雲端案場）
+        const allSites = Array.from(new Set([...sites, ...cloudData.sites])).sort();
+        document.getElementById('dl-sites').innerHTML = allSites.map(s => `<option value="${esc(s)}"></option>`).join('');
+
+        const localLeaders = tasks.map(t => t.leader).filter(Boolean);
+        const allLeaders = Array.from(new Set(['吉曜工班', ...localLeaders, ...cloudData.leaders])).sort();
+        document.getElementById('dl-leaders').innerHTML = allLeaders.map(l => `<option value="${esc(l)}"></option>`).join('');
       }
 
       function renderAll() {
-        document.getElementById('month-label').textContent = `${viewYear}年 ${viewMonth}月`;
-        const daysInMonth = new Date(viewYear, viewMonth, 0).getDate();
-        const ym = `${viewYear}-${String(viewMonth).padStart(2, '0')}`;
+        refreshSiteFilterOptions();
+        renderLegend();
+
+        const siteFilter = document.getElementById('filter-site').value;
+        const statusFilter = document.getElementById('filter-status').value;
+
+        const filtered = tasks.filter(t => {
+          if (siteFilter !== 'ALL' && t.site !== siteFilter) return false;
+          if (statusFilter !== 'ALL' && t.status !== statusFilter) return false;
+          if (filterTrade !== 'ALL' && t.trade !== filterTrade) return false;
+          return true;
+        });
+
+        // 依案場分組，每組內依台灣營造施工順序 + 開始日排序
+        const siteGroupsMap = new Map();
+        filtered.forEach(t => {
+          if (!siteGroupsMap.has(t.site)) siteGroupsMap.set(t.site, []);
+          siteGroupsMap.get(t.site).push(t);
+        });
+        const siteGroups = Array.from(siteGroupsMap.entries()).map(([site, items]) => {
+          items.sort((a, b) => {
+            const oa = (TRADE_MAP[a.trade] || { order: 99 }).order;
+            const ob = (TRADE_MAP[b.trade] || { order: 99 }).order;
+            if (a.start !== b.start) return a.start.localeCompare(b.start);
+            return oa - ob;
+          });
+          const minStart = items.reduce((m, x) => (x.start < m ? x.start : m), items[0].start);
+          const maxEnd = items.reduce((m, x) => (x.end > m ? x.end : m), items[0].end);
+          const avgPct = Math.round(items.reduce((s, x) => s + x.pct, 0) / items.length);
+          const code = items.find(x => x.code)?.code || '';
+          return { site, code, items, minStart, maxEnd, avgPct };
+        });
 
         // KPIs
-        const activeCnt = tasks.filter(t => t.status === '施工中' || t.status === '驗收中').length;
-        const overdueCnt = tasks.filter(isOverdue).length;
-        const doneCnt = tasks.filter(t => t.status === '已完工' || Number(t.pct) >= 100).length;
+        const allSitesCount = new Set(tasks.map(t => t.site)).size;
+        const activeCnt = tasks.filter(t => t.status === '施工中' || t.status === '查驗中').length;
+        const doneCnt = tasks.filter(t => t.status === '已完工' || t.pct >= 100).length;
+        const avgAllPct = tasks.length ? Math.round(tasks.reduce((s, x) => s + x.pct, 0) / tasks.length) : 0;
+        const problemTasks = tasks.filter(t => {
+          const a = getScheduleAnalysis(t);
+          return a.state === 'overdue' || a.state === 'behind';
+        });
+        const conflicts = detectConflicts(tasks);
 
-        // Overlap detection per day of current month
-        const dayCounts = {};
-        for (let d = 1; d <= daysInMonth; d++) {
-          const ds = `${ym}-${String(d).padStart(2, '0')}`;
-          dayCounts[d] = tasks.filter(t => t.status !== '已完工' && t.start <= ds && t.end >= ds).length;
-        }
-        const overlapDays = Object.entries(dayCounts).filter(([, c]) => c >= 2).map(([d]) => Number(d));
-
+        document.getElementById('kpi-sites').textContent = allSitesCount;
+        document.getElementById('kpi-total-tasks').textContent = `共 ${tasks.length} 項工程排程`;
         document.getElementById('kpi-active').textContent = activeCnt;
-        document.getElementById('kpi-overdue').textContent = overdueCnt;
-        document.getElementById('kpi-overlap').textContent = overlapDays.length;
+        document.getElementById('kpi-avg-pct').textContent = `平均完成進度 ${avgAllPct}%`;
+        document.getElementById('kpi-overdue').textContent = problemTasks.length;
+        document.getElementById('kpi-conflict-sub').textContent = `工班撞期 ${conflicts.length} 筆`;
         document.getElementById('kpi-done').textContent = doneCnt;
 
-        const overlapEl = document.getElementById('overlap-banner');
-        overlapEl.innerHTML = overlapDays.length > 0
-          ? `<span class="overlap-badge">⚡ 本月有 ${overlapDays.length} 天同時有 2 組以上工班重疊施工（${overlapDays.slice(0, 8).map(d => d + '日').join('、')}${overlapDays.length > 8 ? '…' : ''}），請留意人力調度</span>`
-          : `<span style="font-size:12px;color:#10b981;font-weight:700;">✅ 本月排程無工班重疊衝突</span>`;
-
-        // Gantt table
-        const tbl = document.getElementById('gantt-table');
-        let headHtml = `<thead><tr><th class="col-site">案場 / 工班</th>`;
-        for (let d = 1; d <= daysInMonth; d++) {
-          const dt = new Date(viewYear, viewMonth - 1, d);
-          const ds = `${ym}-${String(d).padStart(2, '0')}`;
-          const isWk = dt.getDay() === 0 || dt.getDay() === 6;
-          const isTd = ds === todayStr;
-          const ov = dayCounts[d] >= 2 ? 'style="color:#dc2626;"' : '';
-          headHtml += `<th class="${isTd ? 'today-col' : ''} ${isWk ? 'weekend' : ''}" ${ov}>${d}</th>`;
-        }
-        headHtml += `</tr></thead>`;
-
-        const monthStart = `${ym}-01`;
-        const monthEnd = `${ym}-${String(daysInMonth).padStart(2, '0')}`;
-        const visibleTasks = tasks.filter(t => !(t.end < monthStart || t.start > monthEnd));
-
-        let bodyHtml = '<tbody>';
-        if (visibleTasks.length === 0) {
-          bodyHtml += `<tr><td colspan="${daysInMonth + 1}" style="padding:20px;color:#64748b;">本月尚無排程，請點右上角「＋ 新增案場 / 工班排程」</td></tr>`;
+        // Alerts
+        const alertBox = document.getElementById('alert-box');
+        const alertLines = [];
+        problemTasks.slice(0, 6).forEach(t => {
+          const a = getScheduleAnalysis(t);
+          alertLines.push(`【${t.site}】${t.trade}（${t.scope || '無說明'}）— ${a.label}（實際 ${t.pct}%）`);
+        });
+        conflicts.slice(0, 4).forEach(c => alertLines.push(`工班撞期：${c}`));
+        if (alertLines.length > 0) {
+          alertBox.innerHTML = `<strong>⚠️ 現場進度與排班警示（共 ${problemTasks.length + conflicts.length} 項）</strong><ul>${alertLines.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
+          alertBox.classList.add('show');
         } else {
-          visibleTasks.forEach(t => {
-            const crew = CREW_META[t.crew] || CREW_META['配管拉線'];
-            const ovd = isOverdue(t);
-            bodyHtml += `<tr><td class="col-site">
-              <div style="font-weight:800;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(t.site)}</div>
-              <div style="font-size:11px;color:#64748b;display:flex;align-items:center;gap:4px;margin-top:2px;">
-                <span class="dot" style="background:${crew.color}"></span>${esc(crew.label)} · ${t.pct}%
-                ${ovd ? '<span class="overdue-badge">逾期</span>' : ''}
-              </div>
-            </td>`;
-            for (let d = 1; d <= daysInMonth; d++) {
-              const ds = `${ym}-${String(d).padStart(2, '0')}`;
-              const isTd = ds === todayStr;
-              const inRange = t.start <= ds && t.end >= ds;
-              if (inRange) {
-                const bg = ovd ? '#dc2626' : crew.color;
-                bodyHtml += `<td class="${isTd ? 'today-col' : ''}" style="padding:2px 1px;"><div class="bar-cell" style="background:${bg};" title="${esc(t.site)} (${t.start}~${t.end})"></div></td>`;
-              } else {
-                bodyHtml += `<td class="${isTd ? 'today-col' : ''}"></td>`;
-              }
+          alertBox.classList.remove('show');
+        }
+
+        // Timeline header
+        const { days, months } = getTimelineDays();
+        const rangeStart = days[0].dateStr;
+        const rangeEnd = days[days.length - 1].dateStr;
+        const periodLabel = spanMonths === 1
+          ? `${months[0].y}年 ${months[0].m}月`
+          : `${months[0].y}年${months[0].m}月 ～ ${months[1].y}年${months[1].m}月`;
+        document.getElementById('month-label').textContent = periodLabel;
+        document.getElementById('print-period').textContent = `排程期間：${periodLabel}`;
+        document.getElementById('print-date').textContent = `製表日期：${todayStr}`;
+        document.getElementById('print-subtitle').textContent = `案場範圍：${siteFilter === 'ALL' ? '全部案場' : siteFilter}${filterTrade !== 'ALL' ? ' · 工種：' + filterTrade : ''}`;
+
+        document.getElementById('gantt-head').innerHTML = `
+          <tr>
+            <th class="gantt-sticky" rowspan="2">案場 ／ 台灣工程工種</th>
+            ${months.map(m => `<th class="gantt-month-th" colspan="${m.count}">${m.y}年 ${m.m}月</th>`).join('')}
+          </tr>
+          <tr>
+            ${days.map(d => `<th class="gantt-day-th ${d.wknd ? 'wknd' : ''} ${d.isToday ? 'today' : ''}">${d.day}</th>`).join('')}
+          </tr>
+        `;
+
+        // Gantt Body
+        const tbody = document.getElementById('gantt-body');
+        if (siteGroups.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="${days.length + 1}" style="padding:28px;text-align:center;color:var(--muted);">目前篩選條件下尚無排程，請點上方「＋ 新增工項」或「⚡ 套用工程範本」建立。</td></tr>`;
+        } else {
+          const totalCols = days.length;
+          const gridBgHtml = `<div class="gantt-grid-bg">${days.map(d => `<div class="gantt-grid-col ${d.wknd ? 'wknd' : ''} ${d.isToday ? 'today' : ''}"></div>`).join('')}</div>`;
+          const rowsHtml = [];
+
+          siteGroups.forEach(g => {
+            const isCollapsed = collapsedSites.has(g.site);
+            const cStat = cloudData.siteStats[g.site];
+            const cloudBadges = cStat
+              ? `<span>👷 ${cStat.manDays} 人天</span>${cStat.pdfCount ? `<span>📄 ${cStat.pdfCount} 份PDF</span>` : ''}`
+              : '';
+
+            // 案場總工期橫條
+            let siteBarHtml = '';
+            if (g.maxEnd >= rangeStart && g.minStart <= rangeEnd) {
+              const sIdx = Math.max(0, diffDays(rangeStart, g.minStart));
+              const eIdx = Math.min(totalCols - 1, diffDays(rangeStart, g.maxEnd));
+              const leftPct = (sIdx / totalCols) * 100;
+              const widthPct = ((eIdx - sIdx + 1) / totalCols) * 100;
+              siteBarHtml = `<div class="site-summary-bar" style="left:${leftPct}%;width:${widthPct}%;"><div class="site-summary-fill" style="width:${g.avgPct}%;"></div></div>`;
             }
-            bodyHtml += `</tr>`;
-          });
-        }
-        bodyHtml += '</tbody>';
-        tbl.innerHTML = headHtml + bodyHtml;
 
-        // Site Cards
-        const filterStatus = document.getElementById('filter-status').value;
-        const cardTasks = tasks.filter(t => filterStatus === 'ALL' || t.status === filterStatus);
-        const cardsEl = document.getElementById('site-cards');
-        if (cardTasks.length === 0) {
-          cardsEl.innerHTML = `<div style="color:#64748b;padding:14px;">目前篩選條件下無案場排程</div>`;
+            rowsHtml.push(`
+              <tr class="gantt-site-row">
+                <td class="gantt-sticky" data-toggle-site="${esc(g.site)}">
+                  <div class="site-row-title">
+                    <span>${isCollapsed ? '▶' : '▼'} ${esc(g.site)}</span>
+                    <span class="badge b-blue mono">${g.avgPct}%</span>
+                  </div>
+                  <div class="site-row-meta mono">
+                    <span>${g.minStart.slice(5)}~${g.maxEnd.slice(5)}</span>
+                    <span>${g.items.length} 工項</span>
+                    ${cloudBadges}
+                  </div>
+                </td>
+                <td colspan="${totalCols}" class="site-span-cell">
+                  ${gridBgHtml}
+                  ${siteBarHtml}
+                </td>
+              </tr>
+            `);
+
+            if (!isCollapsed) {
+              g.items.forEach(t => {
+                const meta = TRADE_MAP[t.trade] || TRADES[TRADES.length - 1];
+                const analysis = getScheduleAnalysis(t);
+                let barHtml = '';
+                if (t.end >= rangeStart && t.start <= rangeEnd) {
+                  const sIdx = Math.max(0, diffDays(rangeStart, t.start));
+                  const eIdx = Math.min(totalCols - 1, diffDays(rangeStart, t.end));
+                  const leftPct = (sIdx / totalCols) * 100;
+                  const widthPct = ((eIdx - sIdx + 1) / totalCols) * 100;
+                  barHtml = `
+                    <div class="gantt-bar ${analysis.state === 'overdue' ? 'overdue' : ''}"
+                         data-edit="${esc(t.id)}"
+                         style="left:${leftPct}%;width:${widthPct}%;background:${meta.color};"
+                         title="${esc(t.trade)}｜${esc(t.scope)} (${t.start}~${t.end}) 實際 ${t.pct}%">
+                      <div class="gantt-bar-fill" style="width:${t.pct}%;"></div>
+                      <span class="gantt-bar-text">${esc(t.trade)} ${t.pct}%${t.leader ? ' · ' + esc(t.leader) : ''}</span>
+                    </div>`;
+                }
+
+                rowsHtml.push(`
+                  <tr class="gantt-task-row">
+                    <td class="gantt-sticky">
+                      <div class="task-label-top">
+                        <span class="trade-pill" style="background:${meta.color};">${esc(t.trade)}</span>
+                        <span class="badge ${analysis.badgeClass} mono">${esc(analysis.label)}</span>
+                      </div>
+                      <div class="task-label-sub" title="${esc(t.scope)}">${esc(t.scope || t.note || '（無施作說明）')}</div>
+                    </td>
+                    <td colspan="${totalCols}" class="gantt-timeline-cell">
+                      ${gridBgHtml}
+                      ${barHtml}
+                    </td>
+                  </tr>
+                `);
+              });
+            }
+          });
+          tbody.innerHTML = rowsHtml.join('');
+        }
+
+        // Site Cards View
+        const cardsBox = document.getElementById('site-cards');
+        if (siteGroups.length === 0) {
+          cardsBox.innerHTML = `<div style="padding:18px;text-align:center;color:var(--muted);">尚無符合篩選條件的工項卡片。</div>`;
         } else {
-          cardsEl.innerHTML = cardTasks.map(t => {
-            const crew = CREW_META[t.crew] || CREW_META['配管拉線'];
-            const ovd = isOverdue(t);
+          cardsBox.innerHTML = siteGroups.map(g => {
+            const cStat = cloudData.siteStats[g.site];
             return `
-              <div class="site-card ${ovd ? 'overdue' : ''}">
-                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;">
+              <div class="site-group-card">
+                <div class="site-group-head">
                   <div>
-                    <div style="font-weight:800;font-size:14.5px;">${esc(t.site)}</div>
-                    <div style="font-size:11.5px;color:#64748b;">
-                      ${t.code ? '編號：' + esc(t.code) + ' · ' : ''}<span style="color:${crew.color};font-weight:700;">${esc(crew.label)}</span>
-                    </div>
+                    <strong style="font-size:15px;">🏗️ ${esc(g.site)}</strong>
+                    ${g.code ? `<span class="badge b-slate mono" style="margin-left:6px;">${esc(g.code)}</span>` : ''}
+                    <span class="badge b-blue mono" style="margin-left:6px;">總進度 ${g.avgPct}%</span>
+                    ${cStat ? `<span class="badge b-emerald mono" style="margin-left:6px;">日報累計 ${cStat.manDays} 人天</span>` : ''}
+                    ${cStat && cStat.pdfCount ? `<span class="badge b-amber mono" style="margin-left:6px;">📄 ${cStat.pdfCount} 份 PDF</span>` : ''}
                   </div>
-                  <div style="display:flex;gap:4px;align-items:center;">
-                    ${ovd ? '<span class="overdue-badge">⚠️ 逾期</span>' : ''}
-                    <span class="status-pill" style="background:#e2e8f0;color:#0f172a;">${esc(t.status)}</span>
-                  </div>
-                </div>
-                <div style="font-size:12px;color:#334155;">
-                  工期：<strong>${esc(t.start)}</strong> ～ <strong>${esc(t.end)}</strong>${t.leader ? ' · 負責：' + esc(t.leader) : ''}
-                </div>
-                <div>
-                  <div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:3px;">
-                    <span>完成進度</span><strong>${t.pct}%</strong>
-                  </div>
-                  <div class="progress-track">
-                    <div class="progress-fill" style="width:${t.pct}%;background:${ovd ? '#dc2626' : crew.color};"></div>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <button class="btn btn-outline btn-xs" data-add-for-site="${esc(g.site)}" type="button">＋ 新增工種</button>
+                    ${window.AndroidBridge ? `<button class="btn btn-primary btn-xs" data-shoot="${esc(g.site)}" type="button">📷 去拍照</button>` : ''}
                   </div>
                 </div>
-                ${t.note ? `<div style="font-size:11.5px;color:#64748b;">備註：${esc(t.note)}</div>` : ''}
-                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:2px;">
-                  ${window.AndroidBridge ? `<button class="btn btn-navy btn-xs" data-shoot="${esc(t.site)}" type="button">📷 去拍此工地</button>` : ''}
-                  <button class="btn btn-outline btn-xs" data-edit="${esc(t.id)}" type="button">編輯</button>
-                  <button class="btn btn-outline btn-xs" data-done="${esc(t.id)}" type="button">✅ 標記完工</button>
-                  <button class="btn btn-danger btn-xs" data-del="${esc(t.id)}" type="button">刪除</button>
+                <div class="task-list-grid">
+                  ${g.items.map(t => {
+                    const meta = TRADE_MAP[t.trade] || TRADES[TRADES.length - 1];
+                    const analysis = getScheduleAnalysis(t);
+                    const matBadge = t.material === '缺料卡關' ? 'b-red' : (t.material === '等前置工種' || t.material === '備料中' ? 'b-amber' : 'b-emerald');
+                    return `
+                      <div class="task-card ${analysis.state === 'overdue' ? 'overdue' : ''}" style="border-left-color:${meta.color};">
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                          <span class="trade-pill" style="background:${meta.color};font-size:11.5px;padding:2px 8px;">${esc(t.trade)}</span>
+                          <span class="badge ${analysis.badgeClass}">${esc(analysis.label)}</span>
+                        </div>
+                        <div style="font-weight:700;font-size:13.5px;">${esc(t.scope || '（未填施作說明）')}</div>
+                        <div style="font-size:11.5px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;">
+                          <span class="mono">📅 ${t.start} ~ ${t.end}</span>
+                          <span>👷 ${esc(t.leader || '未指定')}</span>
+                        </div>
+                        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                          <span class="badge b-slate">${esc(t.status)}</span>
+                          <span class="badge ${matBadge}">${esc(t.material || '料已齊')}</span>
+                        </div>
+                        <div>
+                          <div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:3px;">
+                            <span>實際完成度</span>
+                            <strong class="mono">${t.pct}%</strong>
+                          </div>
+                          <div class="progress-track">
+                            <div class="progress-fill" style="width:${t.pct}%;background:${meta.color};"></div>
+                          </div>
+                        </div>
+                        ${t.note ? `<div style="font-size:11.5px;color:#475569;background:#f8fafc;padding:5px 7px;border-radius:6px;">備註：${esc(t.note)}</div>` : ''}
+                        <div style="display:flex;justify-content:flex-end;gap:5px;margin-top:2px;">
+                          <button class="btn btn-outline btn-xs" data-bump-pct="${esc(t.id)}" type="button">+10%</button>
+                          <button class="btn btn-emerald btn-xs" data-done="${esc(t.id)}" type="button">✓ 完工</button>
+                          <button class="btn btn-outline btn-xs" data-edit="${esc(t.id)}" type="button">編輯</button>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
                 </div>
               </div>
             `;
@@ -477,80 +1396,324 @@
         }
       }
 
-      // Modal logic
-      const modal = document.getElementById('task-modal');
-      const pctInput = document.getElementById('f-pct');
-      pctInput.addEventListener('input', () => {
-        document.getElementById('f-pct-lbl').textContent = pctInput.value;
-      });
-
-      function openModal(editTask) {
-        document.getElementById('modal-title').textContent = editTask ? '編輯案場排程' : '新增案場 / 工班排程';
-        document.getElementById('f-id').value = editTask ? editTask.id : '';
-        document.getElementById('f-site').value = editTask ? editTask.site : '';
-        document.getElementById('f-code').value = editTask ? (editTask.code || '') : '';
-        document.getElementById('f-crew').value = editTask ? editTask.crew : '配管拉線';
-        document.getElementById('f-start').value = editTask ? editTask.start : todayStr;
-        const nextWeek = new Date(); nextWeek.setDate(nextWeek.getDate() + 7);
-        document.getElementById('f-end').value = editTask ? editTask.end : fmtDate(nextWeek);
-        document.getElementById('f-status').value = editTask ? editTask.status : '施工中';
-        pctInput.value = editTask ? editTask.pct : 0;
-        document.getElementById('f-pct-lbl').textContent = pctInput.value;
-        document.getElementById('f-leader').value = editTask ? (editTask.leader || '') : '';
-        document.getElementById('f-note').value = editTask ? (editTask.note || '') : '';
+      // Modal 1: Task Form
+      function openTaskModal(editTask, presetSite) {
+        const modal = document.getElementById('task-modal');
+        const delBtn = document.getElementById('btn-modal-del');
+        if (editTask) {
+          document.getElementById('modal-title').textContent = '編輯營造工項排程';
+          document.getElementById('f-id').value = editTask.id;
+          document.getElementById('f-site').value = editTask.site;
+          document.getElementById('f-code').value = editTask.code;
+          document.getElementById('f-trade').value = editTask.trade;
+          document.getElementById('f-scope').value = editTask.scope;
+          document.getElementById('f-start').value = editTask.start;
+          document.getElementById('f-end').value = editTask.end;
+          document.getElementById('f-status').value = editTask.status;
+          document.getElementById('f-pct').value = editTask.pct;
+          document.getElementById('f-pct-lbl').textContent = editTask.pct;
+          document.getElementById('f-leader').value = editTask.leader;
+          document.getElementById('f-material').value = editTask.material || '料已齊';
+          document.getElementById('f-note').value = editTask.note;
+          delBtn.style.display = 'inline-flex';
+        } else {
+          document.getElementById('modal-title').textContent = '新增營造工項排程';
+          document.getElementById('f-id').value = '';
+          document.getElementById('f-site').value = presetSite || (document.getElementById('filter-site').value !== 'ALL' ? document.getElementById('filter-site').value : '');
+          document.getElementById('f-code').value = '';
+          document.getElementById('f-trade').value = filterTrade !== 'ALL' ? filterTrade : '水電工程';
+          document.getElementById('f-scope').value = '';
+          document.getElementById('f-start').value = todayStr;
+          document.getElementById('f-end').value = addDaysStr(todayStr, 5);
+          document.getElementById('f-status').value = '施工中';
+          document.getElementById('f-pct').value = 0;
+          document.getElementById('f-pct-lbl').textContent = '0';
+          document.getElementById('f-leader').value = '吉曜工班';
+          document.getElementById('f-material').value = '料已齊';
+          document.getElementById('f-note').value = '';
+          delBtn.style.display = 'none';
+        }
+        renderScopePresets(document.getElementById('f-trade').value);
         modal.classList.add('open');
       }
 
-      document.getElementById('btn-new-task').addEventListener('click', () => openModal(null));
-      document.getElementById('btn-cancel-modal').addEventListener('click', () => modal.classList.remove('open'));
+      function renderTemplateList() {
+        document.getElementById('tpl-list').innerHTML = TEMPLATES.map(t => `
+          <div class="tpl-card ${t.id === selectedTplId ? 'selected' : ''}" data-tpl-id="${t.id}">
+            <div style="font-weight:800;font-size:13.5px;">${esc(t.name)}</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:3px;">${esc(t.desc)}</div>
+          </div>
+        `).join('');
+      }
+
+      // 雲端同步（唯讀抓取日報表案場、人員、協力廠商、人天與 PDF 數量）
+      async function syncFromCloud(importNewSites) {
+        if (importNewSites) showToast('正在從日報表雲端同步案場與廠商名冊...');
+        try {
+          const res = await fetch(`${DEFAULT_GAS_URL}?action=fetch&t=${Date.now()}`, { cache: 'no-store' });
+          const data = await res.json();
+          const logs = (data && data.logs) || [];
+          const partners = (data && data.partners) || [];
+          const photos = (data && data.photos) || [];
+
+          const siteStats = {};
+          const leaderSet = new Set();
+          logs.forEach(l => {
+            const s = String(l.site || l.location || '').trim();
+            if (s && !s.startsWith('請假') && s !== '未指定') {
+              if (!siteStats[s]) siteStats[s] = { manDays: 0, pdfCount: 0, lastDate: '' };
+              siteStats[s].manDays += 1;
+              if (l.date && l.date > siteStats[s].lastDate) siteStats[s].lastDate = l.date;
+            }
+            if (l.empName) leaderSet.add(String(l.empName).trim());
+          });
+          partners.forEach(p => { if (p.name) leaderSet.add(String(p.name).trim()); });
+          photos.forEach(m => {
+            const s = String(m.site || '').trim();
+            if (s && m.type === 'pdf') {
+              if (!siteStats[s]) siteStats[s] = { manDays: 0, pdfCount: 0, lastDate: '' };
+              siteStats[s].pdfCount += 1;
+            }
+          });
+
+          cloudData = {
+            connected: true,
+            siteStats,
+            sites: Object.keys(siteStats).sort(),
+            leaders: Array.from(leaderSet).sort()
+          };
+          document.getElementById('kpi-cloud-sub').textContent = `已連動雲端 ${cloudData.sites.length} 案場 · ${partners.length} 廠商`;
+          document.getElementById('cloud-status-text').textContent = `已連動雲端日報表（${cloudData.sites.length} 案場 · ${cloudData.leaders.length} 人員／廠商名單）`;
+
+          if (importNewSites) {
+            const existingSites = new Set(tasks.map(t => t.site));
+            // 僅帶入最近 30 天有出工的雲端新案場，避免一次塞進過多歷史舊案場
+            const cutoff = addDaysStr(todayStr, -30);
+            let added = 0;
+            Object.entries(siteStats).forEach(([site, st]) => {
+              if (!existingSites.has(site) && (!st.lastDate || st.lastDate >= cutoff)) {
+                tasks.push(normalizeTask({
+                  id: 'T_CLOUD_' + Date.now() + '_' + added,
+                  site,
+                  trade: '水電工程',
+                  scope: '由日報表雲端自動帶入（請點編輯細分各工種）',
+                  start: st.lastDate || todayStr,
+                  end: addDaysStr(st.lastDate || todayStr, 10),
+                  status: '施工中',
+                  pct: 30,
+                  leader: '吉曜工班',
+                  material: '料已齊',
+                  note: `日報表已累計 ${st.manDays} 人天`
+                }, added));
+                added++;
+              }
+            });
+            if (added > 0) saveTasks();
+            showToast(`雲端讀取完成！共 ${cloudData.sites.length} 個案場，已新增近 30 天內 ${added} 個新案場`);
+          }
+          renderAll();
+        } catch (_) {
+          document.getElementById('kpi-cloud-sub').textContent = '離線模式（本機資料）';
+          if (importNewSites) showToast('雲端同步失敗，請確認網路連線');
+        }
+      }
+
+      // Event Wiring
+      document.getElementById('f-trade').addEventListener('change', (e) => renderScopePresets(e.target.value));
+      document.getElementById('f-pct').addEventListener('input', (e) => {
+        document.getElementById('f-pct-lbl').textContent = e.target.value;
+        if (Number(e.target.value) === 100) document.getElementById('f-status').value = '已完工';
+      });
+      document.getElementById('f-scope-chips').addEventListener('click', (e) => {
+        const chip = e.target.closest('[data-preset]');
+        if (!chip) return;
+        const val = chip.getAttribute('data-preset');
+        const inp = document.getElementById('f-scope');
+        const cur = inp.value.trim();
+        inp.value = cur ? (cur.includes(val) ? cur : `${cur}、${val}`) : val;
+      });
+
+      document.getElementById('btn-new-task').addEventListener('click', () => openTaskModal(null, ''));
+      document.getElementById('btn-cancel-modal').addEventListener('click', () => document.getElementById('task-modal').classList.remove('open'));
+      document.getElementById('btn-modal-del').addEventListener('click', () => {
+        const id = document.getElementById('f-id').value;
+        if (!id || !confirm('確定刪除此筆工程排程？')) return;
+        tasks = tasks.filter(t => t.id !== id);
+        saveTasks();
+        document.getElementById('task-modal').classList.remove('open');
+        renderAll();
+        showToast('已刪除排程');
+      });
 
       document.getElementById('task-form').addEventListener('submit', (e) => {
         e.preventDefault();
-        const id = document.getElementById('f-id').value || ('T_' + Date.now());
         const start = document.getElementById('f-start').value;
         const end = document.getElementById('f-end').value;
-        if (end < start) {
-          showToast('預計完工日不可早於進場日期');
-          return;
-        }
-        const item = {
-          id,
-          site: document.getElementById('f-site').value.trim(),
-          code: document.getElementById('f-code').value.trim(),
-          crew: document.getElementById('f-crew').value,
+        if (end < start) { showToast('預計完工日不可早於進場日'); return; }
+        const id = document.getElementById('f-id').value;
+        const obj = normalizeTask({
+          id: id || ('T_' + Date.now()),
+          site: document.getElementById('f-site').value,
+          code: document.getElementById('f-code').value,
+          trade: document.getElementById('f-trade').value,
+          scope: document.getElementById('f-scope').value,
           start,
           end,
           status: document.getElementById('f-status').value,
-          pct: Number(pctInput.value) || 0,
-          leader: document.getElementById('f-leader').value.trim(),
-          note: document.getElementById('f-note').value.trim()
-        };
-        const idx = tasks.findIndex(t => t.id === id);
-        if (idx >= 0) tasks[idx] = item; else tasks.unshift(item);
+          pct: Number(document.getElementById('f-pct').value),
+          leader: document.getElementById('f-leader').value,
+          material: document.getElementById('f-material').value,
+          note: document.getElementById('f-note').value
+        }, tasks.length);
+        if (id) {
+          const idx = tasks.findIndex(t => t.id === id);
+          if (idx >= 0) tasks[idx] = obj;
+        } else {
+          tasks.push(obj);
+        }
         saveTasks();
-        modal.classList.remove('open');
+        document.getElementById('task-modal').classList.remove('open');
         renderAll();
-        showToast('已儲存案場排程');
-        if (window.AndroidBridge && window.AndroidBridge.syncSitesToCamera) {
+        showToast(id ? '已更新排程' : `已新增「${obj.site} - ${obj.trade}」`);
+      });
+
+      // Template Modal
+      document.getElementById('btn-open-template').addEventListener('click', () => {
+        document.getElementById('tpl-site').value = '';
+        document.getElementById('tpl-code').value = '';
+        document.getElementById('tpl-start').value = todayStr;
+        renderTemplateList();
+        document.getElementById('tpl-modal').classList.add('open');
+      });
+      document.getElementById('btn-cancel-tpl').addEventListener('click', () => document.getElementById('tpl-modal').classList.remove('open'));
+      document.getElementById('tpl-list').addEventListener('click', (e) => {
+        const card = e.target.closest('[data-tpl-id]');
+        if (!card) return;
+        selectedTplId = card.getAttribute('data-tpl-id');
+        renderTemplateList();
+      });
+      document.getElementById('tpl-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const site = document.getElementById('tpl-site').value.trim();
+        const code = document.getElementById('tpl-code').value.trim();
+        const start = document.getElementById('tpl-start').value;
+        const tpl = TEMPLATES.find(x => x.id === selectedTplId) || TEMPLATES[0];
+        if (!site || !start) return;
+        tpl.items.forEach((item, i) => {
+          const s = addDaysStr(start, item.offset);
+          const en = addDaysStr(s, Math.max(0, item.days - 1));
+          tasks.push(normalizeTask({
+            id: 'T_TPL_' + Date.now() + '_' + i,
+            site,
+            code,
+            trade: item.trade,
+            scope: item.scope,
+            start: s,
+            end: en,
+            status: i === 0 ? '施工中' : '未開工',
+            pct: 0,
+            leader: item.trade === '水電工程' ? '吉曜工班' : '',
+            material: i <= 1 ? '料已齊' : '備料中',
+            note: ''
+          }, i));
+        });
+        saveTasks();
+        document.getElementById('tpl-modal').classList.remove('open');
+        const stDate = parseDate(start);
+        if (stDate) { viewYear = stDate.getFullYear(); viewMonth = stDate.getMonth() + 1; }
+        document.getElementById('filter-site').value = 'ALL';
+        renderAll();
+        document.getElementById('filter-site').value = site;
+        renderAll();
+        showToast(`已為「${site}」建立 ${tpl.items.length} 項台灣標準工程排程！`);
+      });
+
+      // Navigation & Filters
+      document.getElementById('btn-prev-m').addEventListener('click', () => { viewMonth--; if (viewMonth < 1) { viewMonth = 12; viewYear--; } renderAll(); });
+      document.getElementById('btn-next-m').addEventListener('click', () => { viewMonth++; if (viewMonth > 12) { viewMonth = 1; viewYear++; } renderAll(); });
+      document.getElementById('btn-today').addEventListener('click', () => { viewYear = new Date().getFullYear(); viewMonth = new Date().getMonth() + 1; renderAll(); });
+      document.getElementById('btn-span-1').addEventListener('click', () => { spanMonths = 1; document.getElementById('btn-span-1').classList.add('active'); document.getElementById('btn-span-2').classList.remove('active'); renderAll(); });
+      document.getElementById('btn-span-2').addEventListener('click', () => { spanMonths = 2; document.getElementById('btn-span-2').classList.add('active'); document.getElementById('btn-span-1').classList.remove('active'); renderAll(); });
+      document.getElementById('filter-site').addEventListener('change', renderAll);
+      document.getElementById('filter-status').addEventListener('change', renderAll);
+      document.getElementById('btn-expand-all').addEventListener('click', () => { collapsedSites.clear(); renderAll(); });
+      document.getElementById('btn-collapse-all').addEventListener('click', () => { tasks.forEach(t => collapsedSites.add(t.site)); renderAll(); });
+      document.getElementById('btn-print-pdf').addEventListener('click', () => { collapsedSites.clear(); renderAll(); setTimeout(() => window.print(), 120); });
+      document.getElementById('btn-sync-cloud').addEventListener('click', () => syncFromCloud(true));
+
+      // Backup & Restore JSON
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify({ version: '2.0', exportedAt: todayStr, tasks }, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `吉曜工程_進度表備份_${todayStr}.json`;
+        a.click();
+        showToast('已下載進度表 JSON 備份檔');
+      });
+      document.getElementById('input-import-json').addEventListener('change', (ev) => {
+        const f = ev.target.files && ev.target.files[0];
+        ev.target.value = '';
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
           try {
-            const sites = Array.from(new Set(tasks.map(t => t.site).filter(Boolean)));
-            window.AndroidBridge.syncSitesToCamera(JSON.stringify(sites));
-          } catch (_) {}
+            const parsed = JSON.parse(String(r.result || '{}'));
+            const arr = Array.isArray(parsed) ? parsed : parsed.tasks;
+            if (!Array.isArray(arr)) throw new Error('格式錯誤');
+            tasks = arr.map(normalizeTask);
+            saveTasks();
+            renderAll();
+            showToast(`已成功還原 ${tasks.length} 筆工程排程`);
+          } catch (_) {
+            showToast('還原失敗：JSON 檔案格式不正確');
+          }
+        };
+        r.readAsText(f);
+      });
+
+      // LINE Summary
+      document.getElementById('btn-copy-line').addEventListener('click', () => {
+        const siteFilter = document.getElementById('filter-site').value;
+        const list = siteFilter === 'ALL' ? tasks : tasks.filter(t => t.site === siteFilter);
+        const lines = [`【吉曜工程｜營造現場工程進度回報 ${todayStr}】`];
+        const bySite = new Map();
+        list.forEach(t => { if (!bySite.has(t.site)) bySite.set(t.site, []); bySite.get(t.site).push(t); });
+        bySite.forEach((items, site) => {
+          const avg = Math.round(items.reduce((s, x) => s + x.pct, 0) / items.length);
+          lines.push(`\n🏗️ ${site}（總進度 ${avg}%）`);
+          items.forEach(t => {
+            const a = getScheduleAnalysis(t);
+            lines.push(`• [${t.trade}] ${t.scope || '—'}｜${t.start.slice(5)}~${t.end.slice(5)}｜${t.pct}% (${a.label})`);
+          });
+        });
+        const text = lines.join('\n');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast('已複製 LINE 進度回報摘要'));
+        } else {
+          showToast('請手動複製摘要');
         }
       });
 
-      document.getElementById('btn-prev-m').addEventListener('click', () => {
-        viewMonth--; if (viewMonth < 1) { viewMonth = 12; viewYear--; } renderAll();
-      });
-      document.getElementById('btn-next-m').addEventListener('click', () => {
-        viewMonth++; if (viewMonth > 12) { viewMonth = 1; viewYear++; } renderAll();
-      });
-      document.getElementById('btn-today').addEventListener('click', () => {
-        viewYear = new Date().getFullYear(); viewMonth = new Date().getMonth() + 1; renderAll();
-      });
-      document.getElementById('filter-status').addEventListener('change', renderAll);
-
+      // Delegated Clicks
       document.addEventListener('click', (e) => {
+        const tf = e.target.closest('[data-trade-filter]');
+        if (tf) {
+          filterTrade = tf.getAttribute('data-trade-filter');
+          renderAll();
+          return;
+        }
+        const toggleSite = e.target.closest('[data-toggle-site]');
+        if (toggleSite) {
+          const s = toggleSite.getAttribute('data-toggle-site');
+          if (collapsedSites.has(s)) collapsedSites.delete(s); else collapsedSites.add(s);
+          renderAll();
+          return;
+        }
+        const addForSite = e.target.closest('[data-add-for-site]');
+        if (addForSite) {
+          openTaskModal(null, addForSite.getAttribute('data-add-for-site'));
+          return;
+        }
         const shootBtn = e.target.closest('[data-shoot]');
         if (shootBtn && window.AndroidBridge) {
           window.AndroidBridge.openCameraForSite(shootBtn.getAttribute('data-shoot') || '', '');
@@ -559,7 +1722,18 @@
         const editBtn = e.target.closest('[data-edit]');
         if (editBtn) {
           const found = tasks.find(t => t.id === editBtn.getAttribute('data-edit'));
-          if (found) openModal(found);
+          if (found) openTaskModal(found, '');
+          return;
+        }
+        const bumpBtn = e.target.closest('[data-bump-pct]');
+        if (bumpBtn) {
+          const found = tasks.find(t => t.id === bumpBtn.getAttribute('data-bump-pct'));
+          if (found) {
+            found.pct = Math.min(100, found.pct + 10);
+            if (found.pct === 100) found.status = '已完工';
+            else if (found.status === '未開工') found.status = '施工中';
+            saveTasks(); renderAll(); showToast(`${found.trade} 進度更新為 ${found.pct}%`);
+          }
           return;
         }
         const doneBtn = e.target.closest('[data-done]');
@@ -567,73 +1741,14 @@
           const found = tasks.find(t => t.id === doneBtn.getAttribute('data-done'));
           if (found) {
             found.status = '已完工'; found.pct = 100;
-            saveTasks(); renderAll(); showToast(`已標記「${found.site}」完工`);
+            saveTasks(); renderAll(); showToast(`已標記「${found.site} - ${found.trade}」完工`);
           }
-          return;
-        }
-        const delBtn = e.target.closest('[data-del]');
-        if (delBtn) {
-          const id = delBtn.getAttribute('data-del');
-          tasks = tasks.filter(t => t.id !== id);
-          saveTasks(); renderAll(); showToast('已刪除排程');
         }
       });
 
-      document.getElementById('btn-copy-line').addEventListener('click', () => {
-        const lines = [`【吉曜工程｜${viewYear}年${viewMonth}月 工程進度摘要】`];
-        tasks.forEach((t, i) => {
-          const tag = isOverdue(t) ? '⚠️逾期' : t.status;
-          lines.push(`${i + 1}. ${t.site}（${(CREW_META[t.crew] || {}).label || t.crew}）${t.start}~${t.end}｜${t.pct}% [${tag}]`);
-        });
-        const text = lines.join('\n');
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(() => showToast('已複製 LINE 工程進度摘要'));
-        } else {
-          showToast('請長按複製進度文字');
-        }
-      });
-
-      document.getElementById('btn-sync-cloud').addEventListener('click', async () => {
-        showToast('正在從日報表雲端讀取案場清單...');
-        try {
-          const res = await fetch(`${DEFAULT_GAS_URL}?action=fetch&t=${Date.now()}`, { cache: 'no-store' });
-          const data = await res.json();
-          const logs = (data && data.logs) || (data && data.data && data.data.logs) || [];
-          const siteSet = new Set();
-          logs.forEach(l => {
-            const s = String(l.site || l.location || '').trim();
-            if (s && !s.startsWith('請假') && s !== '未指定') siteSet.add(s);
-          });
-          let added = 0;
-          const existing = new Set(tasks.map(t => t.site));
-          const nextWeek = new Date(); nextWeek.setDate(nextWeek.getDate() + 14);
-          siteSet.forEach(s => {
-            if (!existing.has(s)) {
-              tasks.push({
-                id: 'T_CLOUD_' + Date.now() + '_' + added,
-                site: s,
-                code: '',
-                crew: '配管拉線',
-                start: todayStr,
-                end: fmtDate(nextWeek),
-                status: '施工中',
-                pct: 30,
-                leader: '',
-                note: '由日報表雲端同步帶入'
-              });
-              added++;
-            }
-          });
-          saveTasks();
-          renderAll();
-          showToast(`雲端共讀到 ${siteSet.size} 個案場，已新增 ${added} 筆進度卡片`);
-        } catch (err) {
-          showToast('雲端同步失敗，請確認網路連線');
-        }
-      });
-
-      renderLegend();
+      populateTradeSelect();
       renderAll();
+      syncFromCloud(false);
     })();
   </script>
 </body>
