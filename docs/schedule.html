@@ -867,6 +867,46 @@
       </div>
       <div class="card-body" id="site-cards"></div>
     </section>
+
+    <!-- Taiwan Public Works Submittals Section (台灣公共工程送審資料管控表) -->
+    <section class="card no-print" id="submittals-section">
+      <div class="card-head">
+        <div>
+          <h2 id="sub-section-title">📑 台灣公共工程送審資料與出廠證明管控表</h2>
+          <div id="sub-summary-bar" style="font-size:12px;color:var(--muted);margin-top:2px;">三級品管・計畫書／施工圖／材料送審／出廠證明／試驗報告／竣工驗收全追蹤</div>
+        </div>
+        <div class="filter-bar">
+          <select id="filter-sub-cat" class="select-sm">
+            <option value="ALL">全部送審類別</option>
+            <option value="計畫書類">計畫書類</option>
+            <option value="施工圖說類">施工圖說類</option>
+            <option value="材料設備類">材料設備類</option>
+            <option value="出廠證明類">出廠證明類</option>
+            <option value="試驗查驗類">試驗查驗類</option>
+            <option value="請款驗收類">請款驗收類</option>
+          </select>
+          <button class="btn btn-blue btn-sm" id="btn-seed-submittals" type="button">⚡ 帶入公共工程標準送審＋出廠證明</button>
+          <button class="btn btn-primary btn-sm" id="btn-new-submittal" type="button">＋ 新增送審／證明</button>
+        </div>
+      </div>
+      <div class="card-body" style="padding:0;overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;min-width:860px;font-size:12.5px;">
+          <thead>
+            <tr style="background:#f8fafc;border-bottom:1px solid var(--border);text-align:left;color:var(--muted);">
+              <th style="padding:9px 10px;width:95px;">類別</th>
+              <th style="padding:9px 10px;">送審文件名稱／文號備註</th>
+              <th style="padding:9px 10px;width:95px;">對應工種</th>
+              <th style="padding:9px 10px;width:72px;">版次</th>
+              <th style="padding:9px 10px;width:100px;">預定送審日</th>
+              <th style="padding:9px 10px;width:100px;">核定日期</th>
+              <th style="padding:9px 10px;width:130px;">審查狀態（點切換）</th>
+              <th style="padding:9px 10px;width:120px;text-align:right;">操作</th>
+            </tr>
+          </thead>
+          <tbody id="submittals-tbody"></tbody>
+        </table>
+      </div>
+    </section>
   </main>
 
   <!-- Modal 1: Add / Edit Task -->
@@ -1010,6 +1050,86 @@
           <div style="display:flex;gap:8px;">
             <button class="btn btn-outline" id="btn-cancel-qt" type="button">取消</button>
             <button class="btn btn-primary" type="submit">立即加入此案場</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 4: Taiwan Public Works Submittal / Factory Certificate -->
+  <div class="modal-backdrop" id="submittal-modal">
+    <div class="modal">
+      <h3 id="sub-modal-title">📑 新增公共工程送審資料／出廠證明</h3>
+      <form id="sub-form" class="form-grid">
+        <input type="hidden" id="sub-id" />
+        <div class="field form-full">
+          <label>所屬案場 *</label>
+          <input id="sub-site" list="dl-sites" required placeholder="自動帶入目前案場" />
+        </div>
+        <div class="field">
+          <label>送審類別 *</label>
+          <select id="sub-cat">
+            <option value="計畫書類">計畫書類</option>
+            <option value="施工圖說類">施工圖說類</option>
+            <option value="材料設備類">材料設備類</option>
+            <option value="出廠證明類">出廠證明類</option>
+            <option value="試驗查驗類">試驗查驗類</option>
+            <option value="請款驗收類">請款驗收類</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>對應工種</label>
+          <select id="sub-trade"></select>
+        </div>
+        <div class="field form-full">
+          <label>送審文件／出廠證明名稱 *</label>
+          <input id="sub-name" required placeholder="例：電線電纜出廠證明與 CNS 檢驗報告、品質計畫書" />
+        </div>
+        <div class="field">
+          <label>審查版次</label>
+          <select id="sub-rev">
+            <option value="Rev.0">Rev.0（初版）</option>
+            <option value="Rev.1">Rev.1（修正一版）</option>
+            <option value="Rev.2">Rev.2（修正二版）</option>
+            <option value="Rev.3">Rev.3（修正三版）</option>
+            <option value="定稿">定稿</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>審查狀態</label>
+          <select id="sub-status">
+            <option value="未提送">⬜ 未提送</option>
+            <option value="監造審查中">🟡 監造審查中</option>
+            <option value="退件修正中">🟠 退件修正中</option>
+            <option value="核定通過">🟢 核定通過</option>
+            <option value="免審備查">🔵 免審備查</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>預定送審日</label>
+          <input id="sub-due" type="date" />
+        </div>
+        <div class="field">
+          <label>核定／出廠日期</label>
+          <input id="sub-approved" type="date" />
+        </div>
+        <div class="field">
+          <label>廠牌／型號／出廠批號（選填）</label>
+          <input id="sub-brand" placeholder="例：太平洋電纜 / CNS 679 / 批號2026A" />
+        </div>
+        <div class="field">
+          <label>雲端 PDF 連結（Google Drive，選填）</label>
+          <input id="sub-url" type="url" placeholder="https://drive.google.com/..." />
+        </div>
+        <div class="field form-full">
+          <label>公文字號／監造審查意見備註</label>
+          <textarea id="sub-note" rows="2" placeholder="例：115年12月20日吉曜字第115001號函提送、附無輻射證明與正字標記..."></textarea>
+        </div>
+        <div class="form-full" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;">
+          <button class="btn btn-danger btn-sm" id="btn-sub-del" type="button" style="display:none;">🗑️ 刪除此筆</button>
+          <div style="display:flex;gap:8px;margin-left:auto;">
+            <button class="btn btn-outline" id="btn-cancel-sub" type="button">取消</button>
+            <button class="btn btn-blue" type="submit">儲存送審資料</button>
           </div>
         </div>
       </form>
@@ -1883,12 +2003,12 @@
 
       // Backup & Restore JSON
       document.getElementById('btn-export-json').addEventListener('click', () => {
-        const blob = new Blob([JSON.stringify({ version: '2.0', exportedAt: todayStr, tasks }, null, 2)], { type: 'application/json' });
+        const blob = new Blob([JSON.stringify({ version: '2.1', exportedAt: todayStr, tasks, submittals }, null, 2)], { type: 'application/json' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
-        a.download = `吉曜工程_進度表備份_${todayStr}.json`;
+        a.download = `吉曜工程_進度表與送審備份_${todayStr}.json`;
         a.click();
-        showToast('已下載進度表 JSON 備份檔');
+        showToast('已下載進度表＋送審／出廠證明 JSON 備份檔');
       });
       document.getElementById('input-import-json').addEventListener('change', (ev) => {
         const f = ev.target.files && ev.target.files[0];
@@ -1902,8 +2022,12 @@
             if (!Array.isArray(arr)) throw new Error('格式錯誤');
             tasks = arr.map(normalizeTask);
             saveTasks();
+            if (parsed && Array.isArray(parsed.submittals)) {
+              submittals = parsed.submittals;
+              saveSubmittals();
+            }
             renderAll();
-            showToast(`已成功還原 ${tasks.length} 筆工程排程`);
+            showToast(`已成功還原 ${tasks.length} 筆排程與 ${submittals.length} 筆送審／出廠證明`);
           } catch (_) {
             showToast('還原失敗：JSON 檔案格式不正確');
           }
@@ -1992,7 +2116,259 @@
         }
       });
 
+      // =========================================================================
+      // Taiwan Public Works Submittals & Factory Certificates (台灣公共工程送審與出廠證明)
+      // =========================================================================
+      const SUBMITTAL_KEY = 'jiyao_submittals_v1';
+      const SUB_STATUS_CYCLE = ['未提送', '監造審查中', '退件修正中', '核定通過', '免審備查'];
+      const SUB_STATUS_BADGE = {
+        '未提送': 'b-slate',
+        '監造審查中': 'b-amber',
+        '退件修正中': 'b-red',
+        '核定通過': 'b-emerald',
+        '免審備查': 'b-blue'
+      };
+      const SUB_CAT_BADGE = {
+        '計畫書類': 'b-blue',
+        '施工圖說類': 'b-purple',
+        '材料設備類': 'b-amber',
+        '出廠證明類': 'b-emerald',
+        '試驗查驗類': 'b-red',
+        '請款驗收類': 'b-slate'
+      };
+
+      const STANDARD_PUBLIC_WORKS_SUBMITTALS = [
+        { cat: '計畫書類', trade: '假設保護', name: '開工報告書暨工程保險單（營造綜合險）', note: '開工前函報監造與業主備查' },
+        { cat: '計畫書類', trade: '假設保護', name: '整體施工計畫書與分項施工計畫書', note: '含施工順序、機具、人力配置' },
+        { cat: '計畫書類', trade: '假設保護', name: '品質計畫書（三級品管自主檢查表）', note: '含材料抽驗計畫與施工檢驗停留點' },
+        { cat: '計畫書類', trade: '假設保護', name: '職業安全衛生管理計畫書暨勞保名冊', note: '含工地安全教育訓練與危害告知' },
+        { cat: '施工圖說類', trade: '水電工程', name: '機電整合施工圖（CSD／SEM 套繪圖）', note: '水電、空調、消防、天花板高程整合' },
+        { cat: '施工圖說類', trade: '水電工程', name: '配電盤單線圖與盤體製造大樣圖', note: '核定後方可下單製造' },
+        { cat: '材料設備類', trade: '水電工程', name: '主要水電材料型錄送審（電線電纜、EMT／PVC 管、開關箱、燈具）', note: '附 CNS 規格與型錄影本' },
+        { cat: '材料設備類', trade: '隔間工程', name: '建築裝修材料送審（防火矽酸鈣板、磁磚、防水材、油漆）', note: '附耐燃一級與綠建材標章' },
+        { cat: '材料設備類', trade: '空調排風', name: '空調／排風設備與風管材質送審（含酸鹼／有機過濾設備型錄）', note: '附風量靜壓曲線與材質規格書' },
+        { cat: '出廠證明類', trade: '水電工程', name: '電線電纜出廠證明暨 CNS 正字標記檢驗報告', note: '核對線徑、製造批號、出廠日期' },
+        { cat: '出廠證明類', trade: '水電工程', name: 'EMT／PVC 電管與配電盤出廠證明（含無輻射鋼鐵證明）', note: '含原廠絕緣耐壓出廠測試報告' },
+        { cat: '出廠證明類', trade: '泥作工程', name: '防水材／磁磚／矽酸鈣防火板出廠證明暨綠建材標章', note: '進場點交時核對批號並拍照存證' },
+        { cat: '出廠證明類', trade: '空調排風', name: '空調主機／排風機與 PP／SUS304 風管材質出廠證明', note: '附原廠出廠測試報告與保固卡' },
+        { cat: '試驗查驗類', trade: '水電工程', name: '管路試壓、絕緣電阻、接地電阻測試報告與防水 48h 試水紀錄', note: '監造會同查驗簽名＋現場查驗照片 PDF' },
+        { cat: '試驗查驗類', trade: '清潔驗收', name: '各工種三級品管自主檢查表暨施工前中後照片集', note: '可由吉曜工程 App 匯出查驗報告 PDF' },
+        { cat: '請款驗收類', trade: '清潔驗收', name: '竣工報告書、竣工圖說、保固切結書與操作維護手冊', note: '初驗／複驗點交與尾款請款必備' }
+      ];
+
+      let submittals = [];
+      try {
+        const rawSub = localStorage.getItem(SUBMITTAL_KEY);
+        const parsedSub = rawSub ? JSON.parse(rawSub) : [];
+        if (Array.isArray(parsedSub)) submittals = parsedSub;
+      } catch (_) {}
+
+      function saveSubmittals() {
+        try { localStorage.setItem(SUBMITTAL_KEY, JSON.stringify(submittals)); } catch (_) {}
+      }
+
+      function populateSubTradeSelect() {
+        const sel = document.getElementById('sub-trade');
+        sel.innerHTML = `<option value="全案通用">全案通用</option>` +
+          TRADES.map(t => `<option value="${esc(t.key)}">${t.order}. ${esc(t.key)}</option>`).join('');
+      }
+
+      function renderSubmittals() {
+        const siteFilter = document.getElementById('filter-site').value;
+        const catFilter = document.getElementById('filter-sub-cat').value;
+        const titleEl = document.getElementById('sub-section-title');
+        const summaryEl = document.getElementById('sub-summary-bar');
+        const tbody = document.getElementById('submittals-tbody');
+
+        titleEl.textContent = siteFilter === 'ALL'
+          ? '📑 台灣公共工程送審資料與出廠證明管控表（全部案場）'
+          : `📑 公共工程送審資料與出廠證明｜${siteFilter}`;
+
+        const siteSubs = submittals.filter(s => siteFilter === 'ALL' || s.site === siteFilter);
+        const list = siteSubs.filter(s => catFilter === 'ALL' || s.cat === catFilter);
+
+        const approvedCnt = siteSubs.filter(s => s.status === '核定通過' || s.status === '免審備查').length;
+        const certCnt = siteSubs.filter(s => s.cat === '出廠證明類').length;
+        const overdueCnt = siteSubs.filter(s => s.due && s.due < todayStr && s.status !== '核定通過' && s.status !== '免審備查').length;
+        const pct = siteSubs.length ? Math.round((approvedCnt / siteSubs.length) * 100) : 0;
+        summaryEl.innerHTML = siteSubs.length === 0
+          ? '此案場尚無送審紀錄 — 點右側 <strong>「⚡ 帶入公共工程標準送審＋出廠證明」</strong> 即可 1 秒建立完整 16 項管制表！'
+          : `共 <strong>${siteSubs.length}</strong> 項（含出廠證明 <strong>${certCnt}</strong> 項） · 已核定 <strong>${approvedCnt}/${siteSubs.length} (${pct}%)</strong>${overdueCnt ? ` · <span style="color:var(--red);font-weight:800;">⚠️ 逾期未核定 ${overdueCnt} 項</span>` : ''}`;
+
+        if (list.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="8" style="padding:20px;text-align:center;color:var(--muted);">目前篩選條件下尚無送審資料或出廠證明。</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = list.map(s => {
+          const isOver = s.due && s.due < todayStr && s.status !== '核定通過' && s.status !== '免審備查';
+          const catCls = SUB_CAT_BADGE[s.cat] || 'b-slate';
+          const stCls = SUB_STATUS_BADGE[s.status] || 'b-slate';
+          return `
+            <tr style="border-bottom:1px solid var(--border);${isOver ? 'background:#fff5f5;' : ''}">
+              <td style="padding:8px 10px;"><span class="badge ${catCls}">${esc(s.cat)}</span></td>
+              <td style="padding:8px 10px;">
+                <div style="font-weight:700;color:var(--navy);">
+                  ${siteFilter === 'ALL' ? `<span style="color:var(--blue);margin-right:4px;">[${esc(s.site)}]</span>` : ''}${esc(s.name)}
+                </div>
+                ${s.brand ? `<div style="font-size:11.5px;color:#047857;margin-top:2px;">🏷️ 廠牌／批號：${esc(s.brand)}</div>` : ''}
+                ${s.note ? `<div style="font-size:11.5px;color:var(--muted);margin-top:1px;">${esc(s.note)}</div>` : ''}
+              </td>
+              <td style="padding:8px 10px;font-size:12px;">${esc(s.trade || '全案通用')}</td>
+              <td style="padding:8px 10px;" class="mono">${esc(s.rev || 'Rev.0')}</td>
+              <td style="padding:8px 10px;" class="mono">${esc(s.due || '—')}${isOver ? '<div style="color:var(--red);font-size:10.5px;font-weight:800;">⚠️ 逾期</div>' : ''}</td>
+              <td style="padding:8px 10px;" class="mono">${esc(s.approved || '—')}</td>
+              <td style="padding:8px 10px;">
+                <button type="button" class="badge ${stCls}" data-cycle-sub="${esc(s.id)}" style="border:none;cursor:pointer;padding:4px 9px;" title="點一下快速切換審查狀態">${esc(s.status)}</button>
+              </td>
+              <td style="padding:8px 10px;text-align:right;white-space:nowrap;">
+                ${s.url ? `<a class="btn btn-xs btn-blue" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" style="margin-right:4px;">開 PDF</a>` : ''}
+                <button type="button" class="btn btn-xs btn-outline" data-edit-sub="${esc(s.id)}">編輯</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function openSubmittalModal(editItem) {
+        const modal = document.getElementById('submittal-modal');
+        const delBtn = document.getElementById('btn-sub-del');
+        const curSite = document.getElementById('filter-site').value;
+        if (editItem) {
+          document.getElementById('sub-modal-title').textContent = '編輯送審資料／出廠證明';
+          document.getElementById('sub-id').value = editItem.id;
+          document.getElementById('sub-site').value = editItem.site;
+          document.getElementById('sub-cat').value = editItem.cat;
+          document.getElementById('sub-trade').value = editItem.trade || '全案通用';
+          document.getElementById('sub-name').value = editItem.name;
+          document.getElementById('sub-rev').value = editItem.rev || 'Rev.0';
+          document.getElementById('sub-status').value = editItem.status || '未提送';
+          document.getElementById('sub-due').value = editItem.due || '';
+          document.getElementById('sub-approved').value = editItem.approved || '';
+          document.getElementById('sub-brand').value = editItem.brand || '';
+          document.getElementById('sub-url').value = editItem.url || '';
+          document.getElementById('sub-note').value = editItem.note || '';
+          delBtn.style.display = 'inline-flex';
+        } else {
+          document.getElementById('sub-modal-title').textContent = '📑 新增公共工程送審資料／出廠證明';
+          document.getElementById('sub-id').value = '';
+          document.getElementById('sub-site').value = curSite !== 'ALL' ? curSite : ((tasks[0] && tasks[0].site) || '');
+          document.getElementById('sub-cat').value = document.getElementById('filter-sub-cat').value !== 'ALL' ? document.getElementById('filter-sub-cat').value : '出廠證明類';
+          document.getElementById('sub-trade').value = '水電工程';
+          document.getElementById('sub-name').value = '';
+          document.getElementById('sub-rev').value = 'Rev.0';
+          document.getElementById('sub-status').value = '未提送';
+          document.getElementById('sub-due').value = addDaysStr(todayStr, 7);
+          document.getElementById('sub-approved').value = '';
+          document.getElementById('sub-brand').value = '';
+          document.getElementById('sub-url').value = '';
+          document.getElementById('sub-note').value = '';
+          delBtn.style.display = 'none';
+        }
+        modal.classList.add('open');
+      }
+
+      document.getElementById('filter-sub-cat').addEventListener('change', renderSubmittals);
+      document.getElementById('btn-new-submittal').addEventListener('click', () => openSubmittalModal(null));
+      document.getElementById('btn-cancel-sub').addEventListener('click', () => document.getElementById('submittal-modal').classList.remove('open'));
+      document.getElementById('btn-sub-del').addEventListener('click', () => {
+        const id = document.getElementById('sub-id').value;
+        if (!id || !confirm('確定刪除此筆送審／出廠證明紀錄？')) return;
+        submittals = submittals.filter(s => s.id !== id);
+        saveSubmittals();
+        document.getElementById('submittal-modal').classList.remove('open');
+        renderSubmittals();
+        showToast('已刪除送審紀錄');
+      });
+      document.getElementById('sub-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('sub-id').value;
+        const item = {
+          id: id || ('SUB_' + Date.now()),
+          site: document.getElementById('sub-site').value.trim(),
+          cat: document.getElementById('sub-cat').value,
+          trade: document.getElementById('sub-trade').value,
+          name: document.getElementById('sub-name').value.trim(),
+          rev: document.getElementById('sub-rev').value,
+          status: document.getElementById('sub-status').value,
+          due: document.getElementById('sub-due').value,
+          approved: document.getElementById('sub-approved').value,
+          brand: document.getElementById('sub-brand').value.trim(),
+          url: document.getElementById('sub-url').value.trim(),
+          note: document.getElementById('sub-note').value.trim()
+        };
+        if (item.status === '核定通過' && !item.approved) item.approved = todayStr;
+        if (id) {
+          const idx = submittals.findIndex(x => x.id === id);
+          if (idx >= 0) submittals[idx] = item;
+        } else {
+          submittals.push(item);
+        }
+        saveSubmittals();
+        document.getElementById('submittal-modal').classList.remove('open');
+        renderSubmittals();
+        showToast(id ? '已更新送審資料' : `已新增「${item.name}」`);
+      });
+
+      document.getElementById('btn-seed-submittals').addEventListener('click', () => {
+        const curSite = document.getElementById('filter-site').value;
+        const targetSite = curSite !== 'ALL' ? curSite : ((tasks[0] && tasks[0].site) || '預設案場');
+        const existingNames = new Set(submittals.filter(s => s.site === targetSite).map(s => s.name));
+        let added = 0;
+        STANDARD_PUBLIC_WORKS_SUBMITTALS.forEach((tpl, idx) => {
+          if (!existingNames.has(tpl.name)) {
+            submittals.push({
+              id: 'SUB_STD_' + Date.now() + '_' + idx,
+              site: targetSite,
+              cat: tpl.cat,
+              trade: tpl.trade,
+              name: tpl.name,
+              rev: 'Rev.0',
+              status: '未提送',
+              due: addDaysStr(todayStr, Math.min(30, (idx + 1) * 2)),
+              approved: '',
+              brand: '',
+              url: '',
+              note: tpl.note
+            });
+            added++;
+          }
+        });
+        saveSubmittals();
+        renderSubmittals();
+        showToast(added > 0 ? `已為「${targetSite}」帶入 ${added} 項台灣公共工程送審＋出廠證明清單！` : `「${targetSite}」已包含全部標準送審項目`);
+      });
+
+      document.addEventListener('click', (e) => {
+        const cyc = e.target.closest('[data-cycle-sub]');
+        if (cyc) {
+          const found = submittals.find(s => s.id === cyc.getAttribute('data-cycle-sub'));
+          if (found) {
+            const nextIdx = (SUB_STATUS_CYCLE.indexOf(found.status) + 1) % SUB_STATUS_CYCLE.length;
+            found.status = SUB_STATUS_CYCLE[nextIdx];
+            if (found.status === '核定通過' && !found.approved) found.approved = todayStr;
+            saveSubmittals();
+            renderSubmittals();
+            showToast(`「${found.name}」狀態切換為：${found.status}`);
+          }
+          return;
+        }
+        const edSub = e.target.closest('[data-edit-sub]');
+        if (edSub) {
+          const found = submittals.find(s => s.id === edSub.getAttribute('data-edit-sub'));
+          if (found) openSubmittalModal(found);
+        }
+      });
+
+      // 連動 renderAll：切換案場或篩選時同步更新送審與出廠證明表
+      const _baseRenderAll = renderAll;
+      renderAll = function () {
+        _baseRenderAll();
+        renderSubmittals();
+      };
+
       populateTradeSelect();
+      populateSubTradeSelect();
       renderAll();
       syncFromCloud(false);
     })();
