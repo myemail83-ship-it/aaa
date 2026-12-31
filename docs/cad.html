@@ -647,7 +647,14 @@
         return pts;
       }
 
-      // 鎖點計算（端點優先 > 中點 > 格線交點）
+      function getSnapRadiusWorld() {
+        const rect = canvas.getBoundingClientRect();
+        const cssToCanvas = rect.width > 0 ? (W / rect.width) : 1;
+        // 34 CSS 像素（手機手指點選與電腦滑鼠都能輕鬆磁吸端點）
+        return Math.max(36, 34 * cssToCanvas) / Math.max(0.4, viewZoom);
+      }
+
+      // 鎖點計算（端點最優先 > 中點 > 對齊 > 格線交點）
       function snapPoint(rawPt, orthoAnchor) {
         let p = { x: rawPt.x, y: rawPt.y, kind: '' };
         // 先做正交約束（若正在拉線且開啟正交）
@@ -663,38 +670,48 @@
 
         if (!snapEnabled) return p;
 
-        const r = SNAP_RADIUS / Math.max(0.6, viewZoom);
+        const r = getSnapRadiusWorld();
         const candidates = collectSnapPoints();
         let best = null;
         let bestScore = Infinity;
 
         for (const c of candidates) {
-          // 若在正交模式拉線，優先鎖定「跟目前正交軸同線」或「對齊端點投影」
-          let d = distPx(p.x, p.y, c.x, c.y);
+          const d = distPx(p.x, p.y, c.x, c.y);
           if (orthoAnchor && orthoEnabled) {
             const horiz = Math.abs(p.y - orthoAnchor.y) < 0.5;
             if (horiz) {
-              // 水平線：鎖定與目標端點相同 X 座標（對齊牆角！）
               const dxOnly = Math.abs(p.x - c.x);
-              if (dxOnly < r && Math.abs(p.y - c.y) < r * 4) {
-                const score = dxOnly + (c.kind === '中點' ? 4 : 0);
+              if (dxOnly < r) {
+                const exactHit = Math.abs(p.y - c.y) < r;
+                const score = dxOnly + (exactHit ? 0 : 12) + (c.kind === '中點' ? 6 : 0);
                 if (score < bestScore) {
                   bestScore = score;
-                  best = { x: c.x, y: orthoAnchor.y, kind: Math.abs(p.y - c.y) < r ? c.kind : '對齊' };
+                  best = {
+                    x: c.x,
+                    y: orthoAnchor.y,
+                    kind: exactHit ? c.kind : '對齊',
+                    alignFrom: exactHit ? null : { x: c.x, y: c.y }
+                  };
                 }
               }
             } else {
               const dyOnly = Math.abs(p.y - c.y);
-              if (dyOnly < r && Math.abs(p.x - c.x) < r * 4) {
-                const score = dyOnly + (c.kind === '中點' ? 4 : 0);
+              if (dyOnly < r) {
+                const exactHit = Math.abs(p.x - c.x) < r;
+                const score = dyOnly + (exactHit ? 0 : 12) + (c.kind === '中點' ? 6 : 0);
                 if (score < bestScore) {
                   bestScore = score;
-                  best = { x: orthoAnchor.x, y: c.y, kind: Math.abs(p.x - c.x) < r ? c.kind : '對齊' };
+                  best = {
+                    x: orthoAnchor.x,
+                    y: c.y,
+                    kind: exactHit ? c.kind : '對齊',
+                    alignFrom: exactHit ? null : { x: c.x, y: c.y }
+                  };
                 }
               }
             }
           } else if (d < r) {
-            const score = d + (c.kind === '中點' ? 4 : 0);
+            const score = d + (c.kind === '中點' ? 10 : 0);
             if (score < bestScore) {
               bestScore = score;
               best = { x: c.x, y: c.y, kind: c.kind };
@@ -1108,36 +1125,78 @@
         ctx.restore();
       }
 
+      function drawAllSnapNodes() {
+        if (!snapEnabled) return;
+        const pts = collectSnapPoints();
+        ctx.save();
+        pts.forEach(p => {
+          if (p.kind === '端點') {
+            ctx.fillStyle = 'rgba(22, 163, 74, 0.25)';
+            ctx.strokeStyle = '#16a34a';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 7, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          } else if (p.kind === '中點') {
+            ctx.fillStyle = 'rgba(8, 145, 178, 0.35)';
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
+        ctx.restore();
+      }
+
       function drawSnapIndicator(snap) {
         if (!snap || !snap.kind) return;
         ctx.save();
-        if (snap.kind === '端點') {
+        // 若是對齊另一端點，畫出 AutoCAD 風格綠色虛線對齊追蹤線
+        if (snap.alignFrom) {
           ctx.strokeStyle = '#16a34a';
-          ctx.lineWidth = 2.5;
-          ctx.strokeRect(snap.x - 8, snap.y - 8, 16, 16);
+          ctx.lineWidth = 1.6;
+          ctx.setLineDash([6, 5]);
+          ctx.beginPath();
+          ctx.moveTo(snap.alignFrom.x, snap.alignFrom.y);
+          ctx.lineTo(snap.x, snap.y);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+        if (snap.kind === '端點') {
+          ctx.fillStyle = 'rgba(22, 163, 74, 0.25)';
+          ctx.beginPath(); ctx.arc(snap.x, snap.y, 18, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#15803d';
+          ctx.lineWidth = 3.5;
+          ctx.strokeRect(snap.x - 11, snap.y - 11, 22, 22);
         } else if (snap.kind === '中點') {
           ctx.strokeStyle = '#0891b2';
-          ctx.lineWidth = 2.5;
+          ctx.lineWidth = 3;
           ctx.beginPath();
-          ctx.moveTo(snap.x, snap.y - 9);
-          ctx.lineTo(snap.x - 8, snap.y + 7);
-          ctx.lineTo(snap.x + 8, snap.y + 7);
+          ctx.moveTo(snap.x, snap.y - 12);
+          ctx.lineTo(snap.x - 11, snap.y + 9);
+          ctx.lineTo(snap.x + 11, snap.y + 9);
           ctx.closePath();
           ctx.stroke();
         } else if (snap.kind === '對齊') {
-          ctx.strokeStyle = '#f59e0b';
-          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#16a34a';
+          ctx.lineWidth = 2.5;
           ctx.beginPath();
-          ctx.moveTo(snap.x - 10, snap.y); ctx.lineTo(snap.x + 10, snap.y);
-          ctx.moveTo(snap.x, snap.y - 10); ctx.lineTo(snap.x, snap.y + 10);
+          ctx.moveTo(snap.x - 12, snap.y); ctx.lineTo(snap.x + 12, snap.y);
+          ctx.moveTo(snap.x, snap.y - 12); ctx.lineTo(snap.x, snap.y + 12);
           ctx.stroke();
         } else {
           ctx.fillStyle = '#f59e0b';
-          ctx.beginPath(); ctx.arc(snap.x, snap.y, 4, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(snap.x, snap.y, 5, 0, Math.PI * 2); ctx.fill();
         }
-        ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
-        ctx.fillStyle = '#0f172a';
-        ctx.fillText(snap.kind, snap.x + 12, snap.y - 10);
+        const badge = snap.kind === '端點' ? '🧲 鎖定端點' : (snap.kind === '中點' ? '🧲 鎖定中點' : snap.kind);
+        ctx.font = 'bold 14px "Noto Sans TC", sans-serif';
+        const tw = ctx.measureText(badge).width + 10;
+        ctx.fillStyle = snap.kind === '端點' ? '#15803d' : '#0f172a';
+        ctx.fillRect(snap.x + 14, snap.y - 24, tw, 22);
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(badge, snap.x + 19, snap.y - 13);
         ctx.restore();
       }
 
@@ -1251,6 +1310,9 @@
           }
         }
 
+        if (!forExport && snapEnabled) {
+          drawAllSnapNodes();
+        }
         if (!forExport && hoverSnap) {
           drawSnapIndicator(hoverSnap);
         }
