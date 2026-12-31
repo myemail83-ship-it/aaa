@@ -1,118 +1,307 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-Hant-TW">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>吉曜工程｜工程 CAD PDF 圖面標註</title>
+  <title>吉曜工程｜現場隔間圖 & CAD PDF</title>
   <style>
     :root {
       --bg: #0f172a;
       --panel: #1e293b;
+      --border: #334155;
       --ink: #f8fafc;
       --muted: #94a3b8;
-      --border: #334155;
       --amber: #f59e0b;
-      --blue: #38bdf8;
+      --blue: #3b82f6;
       --green: #10b981;
       --red: #ef4444;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
       background: var(--bg);
       color: var(--ink);
-      font-size: 13px;
       display: flex;
       flex-direction: column;
       min-height: 100vh;
     }
-    .topbar {
-      background: #020617;
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+
+    /* Sub-header */
+    .cad-topbar {
+      background: #0b1220;
       border-bottom: 1px solid var(--border);
       padding: 8px 12px;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
     }
-    .brand { display: flex; align-items: center; gap: 7px; }
-    .brand-bar { width: 4px; height: 20px; background: var(--amber); border-radius: 2px; }
-    .brand h1 { margin: 0; font-size: 15px; font-weight: 800; }
-    .brand small { display: block; font-size: 10.5px; color: var(--muted); }
-    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
-    .btn {
-      border: none; border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 700;
-      cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+    .cad-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
-    .btn-amber { background: var(--amber); color: #111827; }
-    .btn-blue { background: #0284c7; color: #fff; }
-    .btn-dark { background: #1e293b; color: #f8fafc; border: 1px solid var(--border); }
-    .btn-red { background: #7f1d1d; color: #fecaca; }
+    .cad-brand-bar {
+      width: 4px;
+      height: 26px;
+      border-radius: 3px;
+      background: var(--amber);
+    }
+    .cad-brand h1 { margin: 0; font-size: 15px; font-weight: 800; }
+    .cad-brand p { margin: 0; font-size: 11px; color: var(--muted); }
 
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+    .btn:hover { background: #334155; }
+    .btn-amber { background: var(--amber); color: #0f172a; border-color: var(--amber); }
+    .btn-amber:hover { background: #fbbf24; }
+    .btn-blue { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .btn-green { background: var(--green); color: #052e16; border-color: var(--green); }
+    .btn-red { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border-color: rgba(239, 68, 68, 0.45); }
+
+    /* Meta Row */
     .meta-bar {
       background: var(--panel);
       border-bottom: 1px solid var(--border);
       padding: 7px 12px;
-      display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
-    }
-    .meta-bar input, .meta-bar select {
-      background: #0f172a; color: #fff; border: 1px solid var(--border);
-      border-radius: 6px; padding: 5px 8px; font-size: 12px; font-family: inherit;
-    }
-
-    .toolbar {
-      background: #111827;
-      border-bottom: 1px solid var(--border);
-      padding: 7px 10px;
-      display: flex; flex-direction: column; gap: 6px;
-    }
-    .tool-row { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 2px; align-items: center; }
-    .tool-chip {
-      border: 1px solid var(--border); background: #1e293b; color: #e2e8f0;
-      border-radius: 8px; padding: 5px 9px; font-size: 11.5px; font-weight: 700;
-      cursor: pointer; white-space: nowrap; flex-shrink: 0;
-    }
-    .tool-chip.active { background: var(--amber); color: #111827; border-color: var(--amber); }
-
-    .canvas-stage {
-      flex: 1;
-      display: flex; align-items: center; justify-content: center;
-      padding: 10px;
-      overflow: auto;
-      background: #0b1120;
-    }
-    #cad-canvas {
-      background: #ffffff;
-      border: 2px solid #475569;
-      border-radius: 6px;
-      box-shadow: 0 12px 36px rgba(0,0,0,.45);
-      touch-action: none;
-      max-width: 100%;
-      height: auto;
-      cursor: crosshair;
-    }
-
-    .summary-bar {
-      background: var(--panel);
-      border-top: 1px solid var(--border);
-      padding: 8px 12px;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
       font-size: 12px;
     }
-    .bom-pills { display: flex; gap: 6px; flex-wrap: wrap; }
-    .bom-pill {
-      background: #0f172a; border: 1px solid var(--border); border-radius: 99px;
-      padding: 2px 8px; font-size: 11.5px; color: #e2e8f0;
+    .meta-bar input, .meta-bar select {
+      background: #0f172a;
+      color: #fff;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 5px 8px;
+      font-size: 12px;
+      font-family: inherit;
     }
+
+    /* Tool Ribbon */
+    .cad-workspace {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+    }
+    .ribbon {
+      background: #162033;
+      border-bottom: 1px solid var(--border);
+      padding: 7px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .ribbon-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .ribbon-tag {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted);
+      padding-right: 4px;
+      white-space: nowrap;
+    }
+    .tool-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: #e2e8f0;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+    .tool-chip:hover { border-color: #64748b; }
+    .tool-chip.active {
+      background: var(--amber);
+      color: #0f172a;
+      border-color: #fbbf24;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.28);
+    }
+    .tool-chip.toggle-on {
+      background: #065f46;
+      color: #ecfdf5;
+      border-color: #10b981;
+    }
+    .tool-chip.toggle-off {
+      background: #1e293b;
+      color: #94a3b8;
+      border-color: #475569;
+    }
+
+    /* Canvas Stage */
+    .stage-wrap {
+      flex: 1;
+      position: relative;
+      background: #020617;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 10px;
+      min-height: 460px;
+    }
+    .sheet-frame {
+      position: relative;
+      width: 100%;
+      max-width: 1280px;
+      aspect-ratio: 1600 / 1060;
+      background: #ffffff;
+      border-radius: 8px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+      touch-action: none;
+    }
+    #cad-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+      touch-action: none;
+    }
+    .fs-hint-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 10;
+      background: rgba(15, 23, 42, 0.86);
+      color: #fbbf24;
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      backdrop-filter: blur(4px);
+    }
+    .fs-hint-badge:hover { background: #0f172a; }
+
+    .status-pill {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      z-index: 10;
+      background: rgba(15, 23, 42, 0.84);
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      pointer-events: none;
+    }
+
+    /* Fullscreen Mode (點選圖紙放大全螢幕) */
+    body.cad-fullscreen {
+      overflow: hidden;
+    }
+    body.cad-fullscreen #jy-suite-nav,
+    body.cad-fullscreen .cad-topbar,
+    body.cad-fullscreen .meta-bar,
+    body.cad-fullscreen .bom-bar {
+      display: none !important;
+    }
+    body.cad-fullscreen .cad-workspace {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: #020617;
+      width: 100vw;
+      height: 100vh;
+    }
+    body.cad-fullscreen .ribbon {
+      padding: 6px 8px;
+      max-height: 118px;
+      overflow-y: auto;
+    }
+    body.cad-fullscreen .stage-wrap {
+      padding: 0;
+      min-height: 0;
+      width: 100%;
+      height: 100%;
+    }
+    body.cad-fullscreen .sheet-frame {
+      max-width: none;
+      width: 100%;
+      height: 100%;
+      aspect-ratio: auto;
+      border-radius: 0;
+      box-shadow: none;
+    }
+    .fs-only { display: none !important; }
+    body.cad-fullscreen .fs-only { display: inline-flex !important; }
+
+    /* BOM Footer */
+    .bom-bar {
+      background: #0b1220;
+      border-top: 1px solid var(--border);
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+    .bom-pill {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 9px;
+      color: #e2e8f0;
+    }
+    .bom-pill strong { color: var(--amber); }
+
     .toast {
-      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
-      background: var(--amber); color: #111827; padding: 8px 16px; border-radius: 99px;
-      font-size: 12.5px; font-weight: 800; z-index: 90; display: none;
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      border: 1px solid var(--amber);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      display: none;
+      z-index: 10050;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
     }
     .toast.show { display: block; }
   </style>
 </head>
 <body>
 <!-- JY_UNIFIED_NAV_START -->
-
 <style id="jy-suite-nav-style">
   #jy-suite-nav {
     background: linear-gradient(135deg, #0b1220 0%, #172554 100%) !important;
@@ -195,7 +384,6 @@
     #jy-suite-nav { display: none !important; }
   }
 </style>
-
 <nav id="jy-suite-nav" aria-label="吉曜工程整合導覽">
   <div class="jy-suite-inner">
     <a class="jy-suite-brand" href="./">
@@ -213,430 +401,891 @@
 <script>(function(){if(window.AndroidBridge){var n=document.getElementById('jy-suite-nav');if(n)n.style.display='none';}})();</script>
 <!-- JY_UNIFIED_NAV_END -->
 
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-bar"></div>
+  <header class="cad-topbar">
+    <div class="cad-brand">
+      <div class="cad-brand-bar"></div>
       <div>
-        <h1>吉曜工程｜工程 CAD PDF</h1>
-        <small>STEP 2 平面圖配置 · 尺寸標註 · 水電設備圖塊 · 轉 PDF 存檔</small>
+        <h1>吉曜工程｜現場隔間圖 &amp; CAD PDF</h1>
+        <p>預設正交 90° · 端點／中點／格線鎖點 · 點選圖紙全螢幕繪圖</p>
       </div>
     </div>
-    <div class="actions">
-      <label class="btn btn-dark" style="cursor:pointer;">
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      <label class="btn" style="cursor:pointer;">
         🖼️ 匯入底圖
         <input id="bg-file-input" type="file" accept="image/*" style="display:none;" />
       </label>
-      <button class="btn btn-dark" id="btn-undo" type="button">↩ 復原</button>
-      <button class="btn btn-red" id="btn-clear" type="button">🗑️ 清空</button>
-      <button class="btn btn-blue" id="btn-export-png" type="button">🖼️ 存圖檔</button>
-      <button class="btn btn-amber" id="btn-export-pdf" type="button">📄 匯出 A4 PDF</button>
+      <button class="btn btn-amber" id="btn-enter-fs" type="button">⛶ 全螢幕繪圖</button>
+      <button class="btn btn-blue" id="btn-export-pdf" type="button">📄 匯出 A4 PDF</button>
+      <button class="btn" id="btn-export-png" type="button">🖼️ 下載 PNG</button>
     </div>
   </header>
 
   <section class="meta-bar">
-    <input id="cad-site" value="吉曜工程案場" placeholder="案場名稱" style="flex:1;min-width:130px;" />
-    <input id="cad-drawing-no" value="E-01 平面配置圖" placeholder="圖號 / 圖名" style="width:140px;" />
-    <select id="cad-scale">
-      <option value="1:50">比例 1:50</option>
-      <option value="1:100" selected>比例 1:100</option>
-      <option value="1:200">比例 1:200</option>
-      <option value="NTS">NTS 不按比例</option>
+    <span>案場：</span>
+    <input id="cad-site" value="吉曜工程現場隔間平面圖" style="width:190px;" />
+    <span>圖號：</span>
+    <input id="cad-drawing-no" value="A-01" class="mono" style="width:70px;" />
+    <span>每格代表：</span>
+    <select id="cad-grid-cm" class="mono">
+      <option value="25">25 cm（細格）</option>
+      <option value="50" selected>50 cm（標準）</option>
+      <option value="100">100 cm（1米）</option>
     </select>
-    <select id="cad-color">
-      <option value="#dc2626">紅（動力/220V）</option>
-      <option value="#2563eb" selected>藍（照明/110V）</option>
-      <option value="#059669">綠（接地/給水）</option>
-      <option value="#7c3aed">紫（弱電/網路）</option>
-      <option value="#0f172a">黑（牆面/隔間）</option>
-    </select>
+    <span>比例：</span>
+    <input id="cad-scale" value="1:50" class="mono" style="width:62px;" />
   </section>
 
-  <section class="toolbar">
-    <div class="tool-row" id="draw-tools">
-      <span style="color:var(--muted);font-size:11px;font-weight:700;">繪圖：</span>
-      <button class="tool-chip active" data-tool="dim" type="button">📏 尺寸標註</button>
-      <button class="tool-chip" data-tool="line" type="button">➖ 管線／牆線</button>
-      <button class="tool-chip" data-tool="rect" type="button">⬜ 區域框</button>
-      <button class="tool-chip" data-tool="text" type="button">📝 文字備註</button>
-    </div>
-    <div class="tool-row" id="symbol-tools">
-      <span style="color:var(--muted);font-size:11px;font-weight:700;">圖塊：</span>
-      <button class="tool-chip" data-tool="sym:PB" type="button">⚡ 配電盤(PB)</button>
-      <button class="tool-chip" data-tool="sym:OUT110" type="button">🔌 110V插座</button>
-      <button class="tool-chip" data-tool="sym:OUT220" type="button">🔌 220V專用</button>
-      <button class="tool-chip" data-tool="sym:LIGHT" type="button">💡 吸頂燈/崁燈</button>
-      <button class="tool-chip" data-tool="sym:SW" type="button">🔘 開關(S)</button>
-      <button class="tool-chip" data-tool="sym:NET" type="button">📶 弱電/網路</button>
-      <button class="tool-chip" data-tool="sym:CCTV" type="button">📷 監視器</button>
-      <button class="tool-chip" data-tool="sym:FIRE" type="button">🔥 消防偵煙</button>
-      <button class="tool-chip" data-tool="sym:WATER" type="button">💧 給排水點</button>
-    </div>
-  </section>
+  <div class="cad-workspace">
+    <div class="ribbon">
+      <!-- Row 1: Partition & CAD Controls -->
+      <div class="ribbon-row">
+        <button class="btn btn-red fs-only" id="btn-exit-fs" type="button">✕ 退出全螢幕</button>
+        <span class="ribbon-tag">🧱 隔間繪圖</span>
+        <button class="tool-chip active" data-tool="wall" type="button">🧱 隔間牆</button>
+        <button class="tool-chip" data-tool="line" type="button">➖ 細線／管線</button>
+        <button class="tool-chip" data-tool="rect" type="button">⬜ 房間框</button>
+        <button class="tool-chip" data-tool="sym:DOOR" type="button">🚪 單開門</button>
+        <button class="tool-chip" data-tool="sym:WIN" type="button">🪟 窗戶</button>
+        <button class="tool-chip" data-tool="dim" type="button">📏 尺寸標註</button>
+        <button class="tool-chip" data-tool="text" type="button">📝 文字</button>
+        <button class="tool-chip" data-tool="pan" type="button">✋ 拖曳平移</button>
+        <button class="tool-chip" data-tool="erase" type="button">🗑️ 點選刪除</button>
 
-  <main class="canvas-stage">
-    <canvas id="cad-canvas" width="1280" height="860"></canvas>
-  </main>
+        <span class="ribbon-tag" style="margin-left:4px;">⚙️ 輔助</span>
+        <button class="tool-chip toggle-on" id="btn-toggle-ortho" type="button" title="強制水平／垂直 90 度正交畫線">📐 正交：開</button>
+        <button class="tool-chip toggle-on" id="btn-toggle-snap" type="button" title="自動吸附端點、中點與格線交點">🧲 鎖點：開</button>
+        <button class="tool-chip" id="btn-rotate-sym" type="button" title="旋轉門窗方向（快捷鍵 R）">🔄 旋轉 <span id="rot-deg" class="mono">0°</span></button>
+        <button class="tool-chip" id="btn-zoom-in" type="button">➕ 放大</button>
+        <button class="tool-chip" id="btn-zoom-out" type="button">➖ 縮小</button>
+        <button class="tool-chip" id="btn-zoom-reset" type="button">100%</button>
+        <button class="tool-chip" id="btn-undo" type="button">↩️ 復原</button>
+        <button class="tool-chip" id="btn-clear" type="button">🧹 清空</button>
+      </div>
 
-  <footer class="summary-bar">
-    <div>
-      <strong>設備圖塊自動統計：</strong>
-      <span id="bom-pills" class="bom-pills" style="display:inline-flex;margin-left:6px;"></span>
+      <!-- Row 2: Taiwan MEP Symbols -->
+      <div class="ribbon-row">
+        <span class="ribbon-tag">⚡ 機電圖例</span>
+        <button class="tool-chip" data-tool="sym:PB" type="button">⚡ 配電盤(PB)</button>
+        <button class="tool-chip" data-tool="sym:OUT110" type="button">🔌 110V插座</button>
+        <button class="tool-chip" data-tool="sym:OUT220" type="button">🔌 220V專用</button>
+        <button class="tool-chip" data-tool="sym:LIGHT" type="button">💡 崁燈/吸頂</button>
+        <button class="tool-chip" data-tool="sym:SW" type="button">🔘 開關(S)</button>
+        <button class="tool-chip" data-tool="sym:NET" type="button">📶 弱電/網路</button>
+        <button class="tool-chip" data-tool="sym:CCTV" type="button">📷 監視器</button>
+        <button class="tool-chip" data-tool="sym:FIRE" type="button">🔥 消防偵煙</button>
+        <button class="tool-chip" data-tool="sym:WATER" type="button">💧 給排水</button>
+      </div>
     </div>
-    <div style="color:var(--muted);font-size:11.5px;" id="tool-hint">
-      提示：在圖面上拖拉兩點，放開後輸入實際尺寸（如 240 cm）
+
+    <div class="stage-wrap" id="stage-wrap">
+      <div class="sheet-frame" id="sheet-frame">
+        <canvas id="cad-canvas" width="1600" height="1060"></canvas>
+        <button class="fs-hint-badge" id="btn-canvas-fs" type="button">⛶ 點選圖紙放大全螢幕</button>
+        <div class="status-pill mono" id="status-pill">正交 90° 開 ｜ 鎖點 開 ｜ 縮放 100%</div>
+      </div>
     </div>
+  </div>
+
+  <footer class="bom-bar" id="bom-bar">
+    <span style="color:var(--muted);font-weight:700;">📊 圖面統計：</span>
+    <span class="bom-pill">尚無隔間牆或圖例</span>
   </footer>
 
   <div class="toast" id="toast"></div>
 
   <script>
     (function () {
+      const STORAGE_KEY = 'jiyao_cad_partition_v2';
+      const W = 1600;
+      const H = 1060;
+      const GRID_PX = 40; // 1 格 = 40 px（預設代表 50 cm）
+      const SNAP_RADIUS = 20;
+
       const canvas = document.getElementById('cad-canvas');
       const ctx = canvas.getContext('2d');
-      const W = canvas.width;
-      const H = canvas.height;
-      const TITLE_BLOCK_H = 82;
 
       const SYMBOLS = {
-        PB:     { code: 'PB',   name: '配電盤',     color: '#dc2626' },
-        OUT110: { code: '110V', name: '110V插座',   color: '#2563eb' },
-        OUT220: { code: '220V', name: '220V專用',   color: '#ea580c' },
-        LIGHT:  { code: 'L',    name: '燈具',       color: '#ca8a04' },
-        SW:     { code: 'S',    name: '開關',       color: '#0f172a' },
-        NET:    { code: 'RJ45', name: '弱電網路',   color: '#7c3aed' },
-        CCTV:   { code: 'CAM',  name: '監視器',     color: '#0284c7' },
-        FIRE:   { code: 'F',    name: '消防偵煙',   color: '#b91c1c' },
-        WATER:  { code: 'W',    name: '給排水點',   color: '#059669' }
+        DOOR:   { name: '單開門', color: '#92400e', tag: 'D' },
+        WIN:    { name: '窗戶', color: '#0284c7', tag: 'W' },
+        PB:     { name: '配電盤(PB)', color: '#dc2626', tag: 'PB' },
+        OUT110: { name: '110V插座', color: '#2563eb', tag: '110' },
+        OUT220: { name: '220V專用', color: '#ea580c', tag: '220' },
+        LIGHT:  { name: '燈具', color: '#ca8a04', tag: 'L' },
+        SW:     { name: '開關(S)', color: '#059669', tag: 'S' },
+        NET:    { name: '弱電網路', color: '#7c3aed', tag: 'N' },
+        CCTV:   { name: '監視器', color: '#0f766e', tag: 'CAM' },
+        FIRE:   { name: '消防偵煙', color: '#e11d48', tag: 'F' },
+        WATER:  { name: '給排水點', color: '#0369a1', tag: 'H2O' }
       };
 
-      const HINTS = {
-        dim: '提示：在圖面上拖拉兩點，放開後輸入實際尺寸（如 240 cm）',
-        line: '提示：在圖面上拖拉繪製管線或牆面直線',
-        rect: '提示：拖拉繪製設備或房間區域框',
-        text: '提示：點選圖面任意位置輸入施工文字標註',
-        sym: '提示：點選圖面任意位置即可放置該水電設備圖塊'
-      };
-
-      let activeTool = 'dim';
-      let bgImage = null;
       let items = [];
-      let isDrawing = false;
-      let startPt = null;
-      let currentPt = null;
+      let bgImage = null;
+      let activeTool = 'wall';
+      let orthoEnabled = true; // 預設強制正交 90°
+      let snapEnabled = true;  // 預設開啟鎖點（端點／中點／格線）
+      let symRotation = 0;     // 0, 90, 180, 270 度
+      let isFullscreen = false;
+
+      // 視圖縮放與平移（圖紙座標 <-> 畫面座標）
+      let viewZoom = 1;
+      let viewPanX = 0;
+      let viewPanY = 0;
+
+      // 互動狀態
+      let dragging = false;
+      let panStart = null;
+      let dragStart = null;
+      let dragCurrent = null;
+      let hoverSnap = null;
+      let pinchStartDist = 0;
+      let pinchStartZoom = 1;
+
+      // 讀取自動存檔
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        if (saved && Array.isArray(saved.items)) items = saved.items;
+        if (saved && saved.site) document.getElementById('cad-site').value = saved.site;
+        if (saved && saved.drawingNo) document.getElementById('cad-drawing-no').value = saved.drawingNo;
+      } catch (_) {}
+
+      function persist() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            items,
+            site: document.getElementById('cad-site').value,
+            drawingNo: document.getElementById('cad-drawing-no').value
+          }));
+        } catch (_) {}
+      }
 
       function showToast(msg) {
         const el = document.getElementById('toast');
         el.textContent = msg;
         el.classList.add('show');
         clearTimeout(showToast._t);
-        showToast._t = setTimeout(() => el.classList.remove('show'), 2600);
+        showToast._t = setTimeout(() => el.classList.remove('show'), 2200);
       }
 
-      function getCanvasPoint(ev) {
+      function getCmPerPx() {
+        const gridCm = Number(document.getElementById('cad-grid-cm').value) || 50;
+        return gridCm / GRID_PX;
+      }
+
+      function distPx(x1, y1, x2, y2) {
+        return Math.hypot(x2 - x1, y2 - y1);
+      }
+
+      function formatCm(px) {
+        const cm = Math.round(px * getCmPerPx());
+        return `${cm} cm`;
+      }
+
+      // 螢幕事件座標 -> 圖紙邏輯座標 (0..W, 0..H)
+      function getWorldPoint(clientX, clientY) {
         const rect = canvas.getBoundingClientRect();
-        const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
-        const clientY = ev.touches ? ev.touches[0].clientY : ev.clientY;
+        const cx = ((clientX - rect.left) / rect.width) * W;
+        const cy = ((clientY - rect.top) / rect.height) * H;
         return {
-          x: (clientX - rect.left) * (W / rect.width),
-          y: (clientY - rect.top) * (H / rect.height)
+          x: (cx - viewPanX) / viewZoom,
+          y: (cy - viewPanY) / viewZoom
         };
       }
 
+      // 收集所有現有圖元的鎖點候選（端點、中點）
+      function collectSnapPoints() {
+        const pts = [];
+        items.forEach(it => {
+          if (it.type === 'wall' || it.type === 'line' || it.type === 'dim') {
+            pts.push({ x: it.x1, y: it.y1, kind: '端點' });
+            pts.push({ x: it.x2, y: it.y2, kind: '端點' });
+            pts.push({ x: (it.x1 + it.x2) / 2, y: (it.y1 + it.y2) / 2, kind: '中點' });
+          } else if (it.type === 'rect') {
+            const x1 = it.x1, y1 = it.y1, x2 = it.x2, y2 = it.y2;
+            pts.push({ x: x1, y: y1, kind: '端點' });
+            pts.push({ x: x2, y: y1, kind: '端點' });
+            pts.push({ x: x1, y: y2, kind: '端點' });
+            pts.push({ x: x2, y: y2, kind: '端點' });
+            pts.push({ x: (x1 + x2) / 2, y: y1, kind: '中點' });
+            pts.push({ x: (x1 + x2) / 2, y: y2, kind: '中點' });
+            pts.push({ x: x1, y: (y1 + y2) / 2, kind: '中點' });
+            pts.push({ x: x2, y: (y1 + y2) / 2, kind: '中點' });
+          }
+        });
+        return pts;
+      }
+
+      // 鎖點計算（端點優先 > 中點 > 格線交點）
+      function snapPoint(rawPt, orthoAnchor) {
+        let p = { x: rawPt.x, y: rawPt.y, kind: '' };
+        // 先做正交約束（若正在拉線且開啟正交）
+        if (orthoAnchor && orthoEnabled) {
+          const dx = Math.abs(p.x - orthoAnchor.x);
+          const dy = Math.abs(p.y - orthoAnchor.y);
+          if (dx >= dy) {
+            p.y = orthoAnchor.y;
+          } else {
+            p.x = orthoAnchor.x;
+          }
+        }
+
+        if (!snapEnabled) return p;
+
+        const r = SNAP_RADIUS / Math.max(0.6, viewZoom);
+        const candidates = collectSnapPoints();
+        let best = null;
+        let bestScore = Infinity;
+
+        for (const c of candidates) {
+          // 若在正交模式拉線，優先鎖定「跟目前正交軸同線」或「對齊端點投影」
+          let d = distPx(p.x, p.y, c.x, c.y);
+          if (orthoAnchor && orthoEnabled) {
+            const horiz = Math.abs(p.y - orthoAnchor.y) < 0.5;
+            if (horiz) {
+              // 水平線：鎖定與目標端點相同 X 座標（對齊牆角！）
+              const dxOnly = Math.abs(p.x - c.x);
+              if (dxOnly < r && Math.abs(p.y - c.y) < r * 4) {
+                const score = dxOnly + (c.kind === '中點' ? 4 : 0);
+                if (score < bestScore) {
+                  bestScore = score;
+                  best = { x: c.x, y: orthoAnchor.y, kind: Math.abs(p.y - c.y) < r ? c.kind : '對齊' };
+                }
+              }
+            } else {
+              const dyOnly = Math.abs(p.y - c.y);
+              if (dyOnly < r && Math.abs(p.x - c.x) < r * 4) {
+                const score = dyOnly + (c.kind === '中點' ? 4 : 0);
+                if (score < bestScore) {
+                  bestScore = score;
+                  best = { x: orthoAnchor.x, y: c.y, kind: Math.abs(p.x - c.x) < r ? c.kind : '對齊' };
+                }
+              }
+            }
+          } else if (d < r) {
+            const score = d + (c.kind === '中點' ? 4 : 0);
+            if (score < bestScore) {
+              bestScore = score;
+              best = { x: c.x, y: c.y, kind: c.kind };
+            }
+          }
+        }
+        if (best) return best;
+
+        // 格線交點鎖點（每半格 20px = 25cm 鎖一次，手感滑順）
+        const step = GRID_PX / 2;
+        const gx = Math.round(p.x / step) * step;
+        const gy = Math.round(p.y / step) * step;
+        if (orthoAnchor && orthoEnabled) {
+          const horiz = Math.abs(p.y - orthoAnchor.y) < 0.5;
+          return horiz
+            ? { x: gx, y: orthoAnchor.y, kind: '格線' }
+            : { x: orthoAnchor.x, y: gy, kind: '格線' };
+        }
+        return { x: gx, y: gy, kind: '格線' };
+      }
+
+      function enterFullscreen() {
+        if (isFullscreen) return;
+        isFullscreen = true;
+        document.body.classList.add('cad-fullscreen');
+        document.getElementById('btn-canvas-fs').style.display = 'none';
+        try {
+          if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
+            document.documentElement.requestFullscreen().catch(() => {});
+          }
+        } catch (_) {}
+        redraw();
+        showToast('已進入全螢幕繪圖模式（預設正交 90° ＋ 鎖點）');
+      }
+
+      function exitFullscreen() {
+        if (!isFullscreen) return;
+        isFullscreen = false;
+        document.body.classList.remove('cad-fullscreen');
+        document.getElementById('btn-canvas-fs').style.display = 'inline-flex';
+        try {
+          if (document.fullscreenElement && document.exitFullscreen) {
+            document.exitFullscreen().catch(() => {});
+          }
+        } catch (_) {}
+        redraw();
+      }
+
+      function updateStatusPill() {
+        const toolNames = {
+          wall: '🧱 隔間牆', line: '➖ 細線', rect: '⬜ 房間框', dim: '📏 尺寸標註',
+          text: '📝 文字', pan: '✋ 拖曳平移', erase: '🗑️ 點選刪除'
+        };
+        const tLabel = activeTool.startsWith('sym:')
+          ? (SYMBOLS[activeTool.slice(4)]?.name || '圖例')
+          : (toolNames[activeTool] || activeTool);
+        document.getElementById('status-pill').textContent =
+          `${tLabel} ｜ 正交 ${orthoEnabled ? '開' : '關'} ｜ 鎖點 ${snapEnabled ? '開' : '關'} ｜ 縮放 ${Math.round(viewZoom * 100)}%`;
+      }
+
+      // Drawing Routines
       function drawGrid() {
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(0, 0, W, H);
-        const drawH = H - TITLE_BLOCK_H;
-
         if (bgImage) {
-          const scale = Math.min((W - 24) / bgImage.width, (drawH - 24) / bgImage.height);
+          const scale = Math.min((W - 40) / bgImage.width, (H - 110) / bgImage.height);
           const dw = bgImage.width * scale;
           const dh = bgImage.height * scale;
-          ctx.drawImage(bgImage, (W - dw) / 2, (drawH - dh) / 2, dw, dh);
-        } else {
-          // 工程方格網格紙
-          ctx.strokeStyle = '#e2e8f0';
-          ctx.lineWidth = 1;
-          for (let x = 20; x < W; x += 40) {
-            ctx.beginPath(); ctx.moveTo(x, 12); ctx.lineTo(x, drawH - 6); ctx.stroke();
-          }
-          for (let y = 20; y < drawH; y += 40) {
-            ctx.beginPath(); ctx.moveTo(12, y); ctx.lineTo(W - 12, y); ctx.stroke();
-          }
+          ctx.save();
+          ctx.globalAlpha = 0.85;
+          ctx.drawImage(bgImage, (W - dw) / 2, (H - 80 - dh) / 2, dw, dh);
+          ctx.restore();
         }
-        // 外圖框
-        ctx.strokeStyle = '#0f172a';
-        ctx.lineWidth = 3;
-        ctx.strokeRect(10, 10, W - 20, H - 20);
+        // 格線
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
+        ctx.lineWidth = 1;
+        for (let x = 0; x <= W; x += GRID_PX) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H - 80); ctx.stroke();
+        }
+        for (let y = 0; y <= H - 80; y += GRID_PX) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+        }
+        // 每 5 格深色主格線
+        ctx.strokeStyle = 'rgba(100, 116, 139, 0.42)';
+        for (let x = 0; x <= W; x += GRID_PX * 5) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H - 80); ctx.stroke();
+        }
+        for (let y = 0; y <= H - 80; y += GRID_PX * 5) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+        }
       }
 
-      function drawDimension(x1, y1, x2, y2, label, color) {
-        const dx = x2 - x1;
-        const dy = y2 - y1;
-        const len = Math.hypot(dx, dy);
-        if (len < 4) return;
-        const ang = Math.atan2(dy, dx);
-
+      function drawWall(x1, y1, x2, y2, label) {
+        const len = distPx(x1, y1, x2, y2);
+        if (len < 2) return;
         ctx.save();
-        ctx.strokeStyle = color;
-        ctx.fillStyle = color;
-        ctx.lineWidth = 2.6;
-
-        // 主線
+        // 雙線隔間牆外框 + 灰填滿
+        ctx.lineCap = 'square';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 12;
         ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
 
-        // 端點垂直延伸短線
-        const perpX = -Math.sin(ang) * 11;
-        const perpY = Math.cos(ang) * 11;
-        ctx.beginPath();
-        ctx.moveTo(x1 - perpX, y1 - perpY); ctx.lineTo(x1 + perpX, y1 + perpY);
-        ctx.moveTo(x2 - perpX, y2 - perpY); ctx.lineTo(x2 + perpX, y2 + perpY);
-        ctx.stroke();
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 7;
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
 
-        // 雙向箭頭
-        const ah = 12;
-        [0, Math.PI].forEach((offset, idx) => {
-          const px = idx === 0 ? x1 : x2;
-          const py = idx === 0 ? y1 : y2;
-          const dir = idx === 0 ? ang : ang + Math.PI;
+        // 自動標示長度
+        const txt = label || formatCm(len);
+        const mx = (x1 + x2) / 2;
+        const my = (y1 + y2) / 2;
+        const horiz = Math.abs(x2 - x1) >= Math.abs(y2 - y1);
+        ctx.font = 'bold 15px "Noto Sans TC", sans-serif';
+        const tw = ctx.measureText(txt).width + 10;
+        const ox = horiz ? mx : mx + 26;
+        const oy = horiz ? my - 18 : my;
+        ctx.fillStyle = 'rgba(255,255,255,0.92)';
+        ctx.fillRect(ox - tw / 2, oy - 11, tw, 22);
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(ox - tw / 2, oy - 11, tw, 22);
+        ctx.fillStyle = '#0f172a';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(txt, ox, oy);
+        ctx.restore();
+      }
+
+      function drawDimension(x1, y1, x2, y2, label) {
+        const len = distPx(x1, y1, x2, y2);
+        if (len < 4) return;
+        const angle = Math.atan2(y2 - y1, x2 - x1);
+        ctx.save();
+        ctx.strokeStyle = '#dc2626';
+        ctx.fillStyle = '#dc2626';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+
+        // 兩端端線與箭頭
+        const perp = angle + Math.PI / 2;
+        [ [x1, y1, angle], [x2, y2, angle + Math.PI] ].forEach(([px, py, a]) => {
+          ctx.beginPath();
+          ctx.moveTo(px - Math.cos(perp) * 9, py - Math.sin(perp) * 9);
+          ctx.lineTo(px + Math.cos(perp) * 9, py + Math.sin(perp) * 9);
+          ctx.stroke();
           ctx.beginPath();
           ctx.moveTo(px, py);
-          ctx.lineTo(px + Math.cos(dir + 0.42) * ah, py + Math.sin(dir + 0.42) * ah);
-          ctx.lineTo(px + Math.cos(dir - 0.42) * ah, py + Math.sin(dir - 0.42) * ah);
+          ctx.lineTo(px + Math.cos(a + 0.35) * 11, py + Math.sin(a + 0.35) * 11);
+          ctx.lineTo(px + Math.cos(a - 0.35) * 11, py + Math.sin(a - 0.35) * 11);
           ctx.closePath();
           ctx.fill();
         });
 
-        // 尺寸文字膠囊
+        const txt = label || formatCm(len);
         const mx = (x1 + x2) / 2;
         const my = (y1 + y2) / 2;
-        ctx.font = 'bold 17px sans-serif';
-        const tw = ctx.measureText(label).width;
-        ctx.fillStyle = 'rgba(255,255,255,0.92)';
-        ctx.fillRect(mx - tw / 2 - 7, my - 13, tw + 14, 24);
-        ctx.strokeStyle = color;
-        ctx.lineWidth = 1.5;
-        ctx.strokeRect(mx - tw / 2 - 7, my - 13, tw + 14, 24);
-        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 16px "Noto Sans TC", sans-serif';
+        const tw = ctx.measureText(txt).width + 12;
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(mx - tw / 2, my - 12, tw, 24);
+        ctx.strokeRect(mx - tw / 2, my - 12, tw, 24);
+        ctx.fillStyle = '#b91c1c';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(label, mx, my);
+        ctx.fillText(txt, mx, my);
         ctx.restore();
       }
 
-      function drawSymbol(x, y, symKey) {
+      function drawSymbol(x, y, symKey, rotDeg) {
         const meta = SYMBOLS[symKey] || SYMBOLS.OUT110;
         ctx.save();
-        ctx.strokeStyle = meta.color;
-        ctx.fillStyle = '#ffffff';
-        ctx.lineWidth = 2.6;
-        if (symKey === 'PB') {
-          ctx.fillRect(x - 22, y - 14, 44, 28);
-          ctx.strokeRect(x - 22, y - 14, 44, 28);
-          ctx.fillStyle = meta.color;
-          ctx.beginPath(); ctx.moveTo(x - 22, y + 14); ctx.lineTo(x + 22, y - 14); ctx.lineTo(x + 22, y + 14); ctx.closePath(); ctx.fill();
-        } else {
-          ctx.beginPath();
-          ctx.arc(x, y, 17, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-        }
-        ctx.fillStyle = '#0f172a';
-        ctx.font = 'bold 11.5px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(meta.code, x, y);
+        ctx.translate(x, y);
+        ctx.rotate(((rotDeg || 0) * Math.PI) / 180);
 
-        ctx.fillStyle = meta.color;
-        ctx.font = 'bold 11px sans-serif';
-        ctx.fillText(meta.name, x, y + 26);
+        if (symKey === 'DOOR') {
+          // 標準建築單開門（寬 90cm ≈ 72px 依比例縮放）
+          const r = Math.max(36, Math.round(90 / getCmPerPx()));
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, -7, r, 14);
+          ctx.strokeStyle = '#92400e';
+          ctx.lineWidth = 3.5;
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -r); ctx.stroke();
+          ctx.lineWidth = 1.6;
+          ctx.setLineDash([5, 4]);
+          ctx.beginPath(); ctx.arc(0, 0, r, -Math.PI / 2, 0); ctx.stroke();
+          ctx.setLineDash([]);
+        } else if (symKey === 'WIN') {
+          const w = Math.max(48, Math.round(120 / getCmPerPx()));
+          ctx.fillStyle = '#e0f2fe';
+          ctx.fillRect(-w / 2, -6, w, 12);
+          ctx.strokeStyle = '#0284c7';
+          ctx.lineWidth = 2.5;
+          ctx.strokeRect(-w / 2, -6, w, 12);
+          ctx.beginPath(); ctx.moveTo(-w / 2, 0); ctx.lineTo(w / 2, 0); ctx.stroke();
+        } else {
+          ctx.fillStyle = '#ffffff';
+          ctx.strokeStyle = meta.color;
+          ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(0, 0, 17, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = meta.color;
+          ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(meta.tag, 0, 1);
+        }
         ctx.restore();
       }
 
       function drawTitleBlock() {
-        const y0 = H - TITLE_BLOCK_H;
+        const y0 = H - 80;
         ctx.save();
         ctx.fillStyle = '#f8fafc';
-        ctx.fillRect(11, y0, W - 22, TITLE_BLOCK_H - 11);
+        ctx.fillRect(0, y0, W, 80);
         ctx.strokeStyle = '#0f172a';
-        ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(10, y0); ctx.lineTo(W - 10, y0); ctx.stroke();
+        ctx.lineWidth = 2.5;
+        ctx.strokeRect(2, 2, W - 4, H - 4);
+        ctx.beginPath(); ctx.moveTo(0, y0); ctx.lineTo(W, y0); ctx.stroke();
 
-        // 品牌區
-        ctx.fillStyle = '#0f172a';
-        ctx.fillRect(11, y0, 210, TITLE_BLOCK_H - 11);
-        ctx.fillStyle = '#f59e0b';
-        ctx.font = 'bold 21px sans-serif';
-        ctx.fillText('吉曜工程', 30, y0 + 32);
-        ctx.fillStyle = '#e2e8f0';
-        ctx.font = '12px sans-serif';
-        ctx.fillText('水電／機電現場配置圖', 30, y0 + 54);
-
-        // 案場與圖號
-        const site = document.getElementById('cad-site').value.trim() || '未命名案場';
-        const dno = document.getElementById('cad-drawing-no').value.trim() || 'E-01';
-        const scale = document.getElementById('cad-scale').value;
+        const site = document.getElementById('cad-site').value.trim() || '吉曜工程現場隔間平面圖';
+        const dno = document.getElementById('cad-drawing-no').value.trim() || 'A-01';
+        const scale = document.getElementById('cad-scale').value.trim() || '1:50';
+        const gridCm = document.getElementById('cad-grid-cm').value;
         const today = new Date().toISOString().slice(0, 10);
 
         ctx.fillStyle = '#0f172a';
-        ctx.font = 'bold 16px sans-serif';
-        ctx.fillText(`案場名稱：${site}`, 240, y0 + 28);
-        ctx.font = '13.5px sans-serif';
-        ctx.fillText(`圖號：${dno}   ｜   比例：${scale}   ｜   日期：${today}`, 240, y0 + 55);
+        ctx.font = '900 22px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`吉曜工程 ｜ ${site}`, 20, y0 + 28);
 
-        // 右側設備數量統計
+        ctx.fillStyle = '#475569';
+        ctx.font = 'bold 14px "Noto Sans TC", sans-serif';
+        ctx.fillText(`圖號：${dno}   ｜   比例：${scale}   ｜   每格 = ${gridCm} cm   ｜   製圖日期：${today}`, 20, y0 + 58);
+
+        // 右側牆體總長與圖例統計
+        const wallTotalCm = Math.round(
+          items.filter(it => it.type === 'wall').reduce((s, it) => s + distPx(it.x1, it.y1, it.x2, it.y2) * getCmPerPx(), 0)
+        );
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 15px "Noto Sans TC", sans-serif';
+        ctx.fillText(`隔間牆總長：${(wallTotalCm / 100).toFixed(2)} m（${wallTotalCm} cm）`, W - 20, y0 + 30);
         const counts = getSymbolCounts();
-        const bomText = Object.entries(counts)
-          .map(([k, n]) => `${SYMBOLS[k].name}×${n}`)
-          .join('  ');
-        ctx.font = 'bold 13px sans-serif';
-        ctx.fillStyle = '#1e3a8a';
-        ctx.fillText(bomText ? `圖面統計：${bomText}` : '圖面統計：尚未放置設備圖塊', 740, y0 + 42);
+        const bomTxt = Object.entries(counts).map(([k, n]) => `${SYMBOLS[k].name}×${n}`).join('  ');
+        ctx.fillStyle = '#334155';
+        ctx.font = '13px "Noto Sans TC", sans-serif';
+        ctx.fillText(bomTxt || '現場臨時隔間圖繪製', W - 20, y0 + 58);
+        ctx.restore();
+      }
+
+      function drawSnapIndicator(snap) {
+        if (!snap || !snap.kind) return;
+        ctx.save();
+        if (snap.kind === '端點') {
+          ctx.strokeStyle = '#16a34a';
+          ctx.lineWidth = 2.5;
+          ctx.strokeRect(snap.x - 8, snap.y - 8, 16, 16);
+        } else if (snap.kind === '中點') {
+          ctx.strokeStyle = '#0891b2';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(snap.x, snap.y - 9);
+          ctx.lineTo(snap.x - 8, snap.y + 7);
+          ctx.lineTo(snap.x + 8, snap.y + 7);
+          ctx.closePath();
+          ctx.stroke();
+        } else if (snap.kind === '對齊') {
+          ctx.strokeStyle = '#f59e0b';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(snap.x - 10, snap.y); ctx.lineTo(snap.x + 10, snap.y);
+          ctx.moveTo(snap.x, snap.y - 10); ctx.lineTo(snap.x, snap.y + 10);
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = '#f59e0b';
+          ctx.beginPath(); ctx.arc(snap.x, snap.y, 4, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+        ctx.fillStyle = '#0f172a';
+        ctx.fillText(snap.kind, snap.x + 12, snap.y - 10);
         ctx.restore();
       }
 
       function getSymbolCounts() {
-        const counts = {};
-        items.forEach(it => {
-          if (it.type === 'sym') counts[it.symKey] = (counts[it.symKey] || 0) + 1;
-        });
-        return counts;
+        const c = {};
+        items.forEach(it => { if (it.type === 'sym') c[it.symKey] = (c[it.symKey] || 0) + 1; });
+        return c;
       }
 
       function renderBomBar() {
+        const wallTotalCm = Math.round(
+          items.filter(it => it.type === 'wall').reduce((s, it) => s + distPx(it.x1, it.y1, it.x2, it.y2) * getCmPerPx(), 0)
+        );
         const counts = getSymbolCounts();
-        const entries = Object.entries(counts);
-        const el = document.getElementById('bom-pills');
-        if (entries.length === 0) {
-          el.innerHTML = `<span style="color:var(--muted);">尚未放置設備圖塊</span>`;
-        } else {
-          el.innerHTML = entries.map(([k, n]) =>
-            `<span class="bom-pill">${SYMBOLS[k].name} × <strong>${n}</strong></span>`
-          ).join('');
+        const pills = [];
+        if (wallTotalCm > 0) {
+          pills.push(`<span class="bom-pill">🧱 隔間牆總長 <strong>${(wallTotalCm / 100).toFixed(2)} m</strong>（${wallTotalCm} cm）</span>`);
         }
+        Object.entries(counts).forEach(([k, n]) => {
+          pills.push(`<span class="bom-pill">${SYMBOLS[k].name} × <strong>${n}</strong></span>`);
+        });
+        document.getElementById('bom-bar').innerHTML =
+          `<span style="color:var(--muted);font-weight:700;">📊 圖面統計：</span>` +
+          (pills.length ? pills.join('') : `<span class="bom-pill">尚無隔間牆或圖例（點擊圖紙即可放大全螢幕繪製）</span>`);
       }
 
-      function redraw() {
+      function redraw(forExport) {
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, W, H);
+        if (!forExport) {
+          ctx.translate(viewPanX, viewPanY);
+          ctx.scale(viewZoom, viewZoom);
+        }
+
         drawGrid();
+
         items.forEach(it => {
-          if (it.type === 'dim') {
-            drawDimension(it.x1, it.y1, it.x2, it.y2, it.label, it.color);
+          if (it.type === 'wall') {
+            drawWall(it.x1, it.y1, it.x2, it.y2, it.label);
           } else if (it.type === 'line') {
-            ctx.save(); ctx.strokeStyle = it.color; ctx.lineWidth = 3.2;
-            ctx.beginPath(); ctx.moveTo(it.x1, it.y1); ctx.lineTo(it.x2, it.y2); ctx.stroke(); ctx.restore();
-          } else if (it.type === 'rect') {
-            ctx.save(); ctx.strokeStyle = it.color; ctx.lineWidth = 2.8;
-            ctx.strokeRect(Math.min(it.x1, it.x2), Math.min(it.y1, it.y2), Math.abs(it.x2 - it.x1), Math.abs(it.y2 - it.y1));
+            ctx.save();
+            ctx.strokeStyle = '#2563eb';
+            ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(it.x1, it.y1); ctx.lineTo(it.x2, it.y2); ctx.stroke();
             ctx.restore();
+          } else if (it.type === 'rect') {
+            const rx = Math.min(it.x1, it.x2), ry = Math.min(it.y1, it.y2);
+            const rw = Math.abs(it.x2 - it.x1), rh = Math.abs(it.y2 - it.y1);
+            ctx.save();
+            ctx.fillStyle = 'rgba(59, 130, 246, 0.08)';
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 3;
+            ctx.fillRect(rx, ry, rw, rh);
+            ctx.strokeRect(rx, ry, rw, rh);
+            ctx.fillStyle = '#0f172a';
+            ctx.font = 'bold 17px "Noto Sans TC", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            const sub = `${Math.round(rw * getCmPerPx())} × ${Math.round(rh * getCmPerPx())} cm`;
+            ctx.fillText(it.label || '隔間區域', rx + rw / 2, ry + rh / 2 - 10);
+            ctx.font = 'bold 13px monospace';
+            ctx.fillStyle = '#475569';
+            ctx.fillText(sub, rx + rw / 2, ry + rh / 2 + 12);
+            ctx.restore();
+          } else if (it.type === 'dim') {
+            drawDimension(it.x1, it.y1, it.x2, it.y2, it.label);
+          } else if (it.type === 'sym') {
+            drawSymbol(it.x, it.y, it.symKey, it.rot);
           } else if (it.type === 'text') {
             ctx.save();
-            ctx.font = 'bold 17px sans-serif';
-            const tw = ctx.measureText(it.text).width;
-            ctx.fillStyle = 'rgba(255,251,235,0.92)';
-            ctx.fillRect(it.x - 6, it.y - 16, tw + 12, 26);
-            ctx.strokeStyle = it.color; ctx.lineWidth = 1.6;
-            ctx.strokeRect(it.x - 6, it.y - 16, tw + 12, 26);
+            ctx.font = 'bold 18px "Noto Sans TC", sans-serif';
+            const tw = ctx.measureText(it.text).width + 12;
+            ctx.fillStyle = 'rgba(255,255,255,0.92)';
+            ctx.fillRect(it.x - 6, it.y - 14, tw, 28);
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(it.x - 6, it.y - 14, tw, 28);
             ctx.fillStyle = '#0f172a';
-            ctx.fillText(it.text, it.x, it.y + 3);
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(it.text, it.x, it.y);
             ctx.restore();
-          } else if (it.type === 'sym') {
-            drawSymbol(it.x, it.y, it.symKey);
           }
         });
 
-        // 預覽正在拖拉的物件
-        if (isDrawing && startPt && currentPt) {
-          const color = document.getElementById('cad-color').value;
-          if (activeTool === 'dim') {
-            drawDimension(startPt.x, startPt.y, currentPt.x, currentPt.y, '尺寸', color);
+        // 拖曳預覽
+        if (!forExport && dragging && dragStart && dragCurrent) {
+          if (activeTool === 'wall') {
+            drawWall(dragStart.x, dragStart.y, dragCurrent.x, dragCurrent.y);
           } else if (activeTool === 'line') {
-            ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = 3; ctx.setLineDash([6, 4]);
-            ctx.beginPath(); ctx.moveTo(startPt.x, startPt.y); ctx.lineTo(currentPt.x, currentPt.y); ctx.stroke(); ctx.restore();
-          } else if (activeTool === 'rect') {
-            ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.setLineDash([6, 4]);
-            ctx.strokeRect(Math.min(startPt.x, currentPt.x), Math.min(startPt.y, currentPt.y), Math.abs(currentPt.x - startPt.x), Math.abs(currentPt.y - startPt.y));
+            ctx.save();
+            ctx.strokeStyle = '#2563eb';
+            ctx.lineWidth = 3;
+            ctx.setLineDash([7, 5]);
+            ctx.beginPath(); ctx.moveTo(dragStart.x, dragStart.y); ctx.lineTo(dragCurrent.x, dragCurrent.y); ctx.stroke();
             ctx.restore();
+          } else if (activeTool === 'rect') {
+            const rx = Math.min(dragStart.x, dragCurrent.x), ry = Math.min(dragStart.y, dragCurrent.y);
+            const rw = Math.abs(dragCurrent.x - dragStart.x), rh = Math.abs(dragCurrent.y - dragStart.y);
+            ctx.save();
+            ctx.fillStyle = 'rgba(59, 130, 246, 0.14)';
+            ctx.strokeStyle = '#2563eb';
+            ctx.lineWidth = 2.5;
+            ctx.setLineDash([6, 4]);
+            ctx.fillRect(rx, ry, rw, rh);
+            ctx.strokeRect(rx, ry, rw, rh);
+            ctx.restore();
+          } else if (activeTool === 'dim') {
+            drawDimension(dragStart.x, dragStart.y, dragCurrent.x, dragCurrent.y);
           }
+        }
+
+        if (!forExport && hoverSnap) {
+          drawSnapIndicator(hoverSnap);
         }
 
         drawTitleBlock();
+        ctx.restore();
+
         renderBomBar();
+        updateStatusPill();
       }
 
-      // 工具切換
-      document.querySelectorAll('.tool-chip').forEach(btn => {
-        btn.addEventListener('click', () => {
-          document.querySelectorAll('.tool-chip').forEach(b => b.classList.remove('active'));
-          btn.classList.add('active');
-          activeTool = btn.getAttribute('data-tool');
-          const key = activeTool.startsWith('sym:') ? 'sym' : activeTool;
-          document.getElementById('tool-hint').textContent = HINTS[key] || '';
-        });
-      });
+      // 橡皮擦命中測試
+      function hitTestAndDelete(pt) {
+        const tol = 22 / Math.max(0.6, viewZoom);
+        for (let i = items.length - 1; i >= 0; i--) {
+          const it = items[i];
+          if (it.type === 'sym' || it.type === 'text') {
+            if (distPx(pt.x, pt.y, it.x, it.y) < tol * 1.4) {
+              items.splice(i, 1); persist(); redraw(); showToast('已刪除該圖元'); return true;
+            }
+          } else if (it.type === 'wall' || it.type === 'line' || it.type === 'dim') {
+            const l2 = Math.pow(it.x2 - it.x1, 2) + Math.pow(it.y2 - it.y1, 2) || 1;
+            const t = Math.max(0, Math.min(1, ((pt.x - it.x1) * (it.x2 - it.x1) + (pt.y - it.y1) * (it.y2 - it.y1)) / l2));
+            const px = it.x1 + t * (it.x2 - it.x1), py = it.y1 + t * (it.y2 - it.y1);
+            if (distPx(pt.x, pt.y, px, py) < tol) {
+              items.splice(i, 1); persist(); redraw(); showToast('已刪除該線段'); return true;
+            }
+          } else if (it.type === 'rect') {
+            const rx = Math.min(it.x1, it.x2), ry = Math.min(it.y1, it.y2);
+            const rw = Math.abs(it.x2 - it.x1), rh = Math.abs(it.y2 - it.y1);
+            if (pt.x >= rx - tol && pt.x <= rx + rw + tol && pt.y >= ry - tol && pt.y <= ry + rh + tol) {
+              items.splice(i, 1); persist(); redraw(); showToast('已刪除該房間框'); return true;
+            }
+          }
+        }
+        return false;
+      }
 
-      function onStart(ev) {
+      // Pointer / Touch Events
+      function onPointerDown(ev) {
+        if (ev.touches && ev.touches.length === 2) {
+          ev.preventDefault();
+          dragging = false;
+          pinchStartDist = Math.hypot(
+            ev.touches[0].clientX - ev.touches[1].clientX,
+            ev.touches[0].clientY - ev.touches[1].clientY
+          );
+          pinchStartZoom = viewZoom;
+          return;
+        }
+        const touch = ev.touches ? ev.touches[0] : ev;
+        if (!touch) return;
+
+        // 點選圖紙自動放大全螢幕！
+        if (!isFullscreen) {
+          ev.preventDefault();
+          enterFullscreen();
+          return;
+        }
+
         ev.preventDefault();
-        const pt = getCanvasPoint(ev);
-        if (pt.y > H - TITLE_BLOCK_H) return;
-        const color = document.getElementById('cad-color').value;
+        if (activeTool === 'pan') {
+          dragging = true;
+          panStart = { x: touch.clientX, y: touch.clientY, px: viewPanX, py: viewPanY };
+          return;
+        }
+
+        const raw = getWorldPoint(touch.clientX, touch.clientY);
+        if (activeTool === 'erase') {
+          hitTestAndDelete(raw);
+          return;
+        }
+
+        const snapped = snapPoint(raw, null);
+        hoverSnap = snapped;
 
         if (activeTool.startsWith('sym:')) {
           const symKey = activeTool.slice(4);
-          items.push({ type: 'sym', x: pt.x, y: pt.y, symKey });
-          redraw();
+          items.push({ type: 'sym', x: snapped.x, y: snapped.y, symKey, rot: symRotation });
+          persist(); redraw();
           return;
         }
         if (activeTool === 'text') {
-          const txt = window.prompt('請輸入圖面標註文字（例如：110V 離地 H=30cm）：', '');
+          const txt = window.prompt('請輸入標註文字（例：會議室、輕隔間 10cm、天花板高度 280cm）：', '');
           if (txt && txt.trim()) {
-            items.push({ type: 'text', x: pt.x, y: pt.y, text: txt.trim(), color });
-            redraw();
+            items.push({ type: 'text', x: snapped.x, y: snapped.y, text: txt.trim() });
+            persist(); redraw();
           }
           return;
         }
-        isDrawing = true;
-        startPt = pt;
-        currentPt = pt;
-      }
 
-      function onMove(ev) {
-        if (!isDrawing) return;
-        ev.preventDefault();
-        currentPt = getCanvasPoint(ev);
+        dragging = true;
+        dragStart = snapped;
+        dragCurrent = snapped;
         redraw();
       }
 
-      function onEnd(ev) {
-        if (!isDrawing) return;
-        ev.preventDefault();
-        isDrawing = false;
-        const color = document.getElementById('cad-color').value;
-        const dist = Math.hypot(currentPt.x - startPt.x, currentPt.y - startPt.y);
-        if (dist >= 12) {
-          if (activeTool === 'dim') {
-            const val = window.prompt('請輸入實際尺寸（例如：240 cm 或 3.5 m）：', '120 cm');
-            if (val && val.trim()) {
-              items.push({ type: 'dim', x1: startPt.x, y1: startPt.y, x2: currentPt.x, y2: currentPt.y, label: val.trim(), color });
-            }
-          } else if (activeTool === 'line') {
-            items.push({ type: 'line', x1: startPt.x, y1: startPt.y, x2: currentPt.x, y2: currentPt.y, color });
-          } else if (activeTool === 'rect') {
-            items.push({ type: 'rect', x1: startPt.x, y1: startPt.y, x2: currentPt.x, y2: currentPt.y, color });
-          }
+      function onPointerMove(ev) {
+        if (ev.touches && ev.touches.length === 2 && pinchStartDist > 0) {
+          ev.preventDefault();
+          const d = Math.hypot(
+            ev.touches[0].clientX - ev.touches[1].clientX,
+            ev.touches[0].clientY - ev.touches[1].clientY
+          );
+          viewZoom = Math.max(0.5, Math.min(3.5, pinchStartZoom * (d / pinchStartDist)));
+          redraw();
+          return;
         }
-        startPt = null;
-        currentPt = null;
+        const touch = ev.touches ? ev.touches[0] : ev;
+        if (!touch) return;
+        if (dragging && activeTool === 'pan' && panStart) {
+          ev.preventDefault();
+          const rect = canvas.getBoundingClientRect();
+          const scaleX = W / rect.width;
+          const scaleY = H / rect.height;
+          viewPanX = panStart.px + (touch.clientX - panStart.x) * scaleX;
+          viewPanY = panStart.py + (touch.clientY - panStart.y) * scaleY;
+          redraw();
+          return;
+        }
+        const raw = getWorldPoint(touch.clientX, touch.clientY);
+        if (dragging && dragStart) {
+          ev.preventDefault();
+          const useOrthoAnchor = (activeTool === 'wall' || activeTool === 'line' || activeTool === 'dim') ? dragStart : null;
+          dragCurrent = snapPoint(raw, useOrthoAnchor);
+          hoverSnap = dragCurrent;
+          redraw();
+        } else if (isFullscreen && activeTool !== 'pan' && activeTool !== 'erase') {
+          hoverSnap = snapPoint(raw, null);
+          redraw();
+        }
+      }
+
+      function onPointerUp() {
+        pinchStartDist = 0;
+        if (!dragging) return;
+        dragging = false;
+        if (activeTool === 'pan') { panStart = null; return; }
+        if (!dragStart || !dragCurrent) return;
+
+        const len = distPx(dragStart.x, dragStart.y, dragCurrent.x, dragCurrent.y);
+        if (len >= 8) {
+          if (activeTool === 'wall') {
+            items.push({ type: 'wall', x1: dragStart.x, y1: dragStart.y, x2: dragCurrent.x, y2: dragCurrent.y });
+          } else if (activeTool === 'line') {
+            items.push({ type: 'line', x1: dragStart.x, y1: dragStart.y, x2: dragCurrent.x, y2: dragCurrent.y });
+          } else if (activeTool === 'rect') {
+            const label = window.prompt('輸入隔間／房間名稱（選填，例：會議室、實驗室、廁所）：', '隔間') ?? '';
+            items.push({ type: 'rect', x1: dragStart.x, y1: dragStart.y, x2: dragCurrent.x, y2: dragCurrent.y, label: label.trim() });
+          } else if (activeTool === 'dim') {
+            const autoTxt = formatCm(len);
+            const custom = window.prompt('確認或修改尺寸標註文字：', autoTxt);
+            if (custom !== null) {
+              items.push({ type: 'dim', x1: dragStart.x, y1: dragStart.y, x2: dragCurrent.x, y2: dragCurrent.y, label: custom.trim() || autoTxt });
+            }
+          }
+          persist();
+        }
+        dragStart = null;
+        dragCurrent = null;
         redraw();
       }
 
-      canvas.addEventListener('mousedown', onStart);
-      canvas.addEventListener('mousemove', onMove);
-      window.addEventListener('mouseup', onEnd);
-      canvas.addEventListener('touchstart', onStart, { passive: false });
-      canvas.addEventListener('touchmove', onMove, { passive: false });
-      canvas.addEventListener('touchend', onEnd, { passive: false });
+      canvas.addEventListener('mousedown', onPointerDown);
+      canvas.addEventListener('mousemove', onPointerMove);
+      window.addEventListener('mouseup', onPointerUp);
+      canvas.addEventListener('touchstart', onPointerDown, { passive: false });
+      canvas.addEventListener('touchmove', onPointerMove, { passive: false });
+      canvas.addEventListener('touchend', onPointerUp, { passive: false });
 
-      ['cad-site', 'cad-drawing-no', 'cad-scale'].forEach(id => {
-        document.getElementById(id).addEventListener('input', redraw);
+      // 滑鼠滾輪縮放（全螢幕模式）
+      canvas.addEventListener('wheel', (ev) => {
+        if (!isFullscreen) return;
+        ev.preventDefault();
+        const factor = ev.deltaY < 0 ? 1.12 : 0.89;
+        viewZoom = Math.max(0.5, Math.min(3.5, viewZoom * factor));
+        redraw();
+      }, { passive: false });
+
+      // Toolbar Events
+      document.querySelectorAll('[data-tool]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-tool]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          activeTool = btn.getAttribute('data-tool');
+          canvas.style.cursor = activeTool === 'pan' ? 'grab' : (activeTool === 'erase' ? 'not-allowed' : 'crosshair');
+          updateStatusPill();
+        });
+      });
+
+      document.getElementById('btn-toggle-ortho').addEventListener('click', (e) => {
+        orthoEnabled = !orthoEnabled;
+        e.currentTarget.textContent = orthoEnabled ? '📐 正交：開' : '📐 正交：關';
+        e.currentTarget.className = `tool-chip ${orthoEnabled ? 'toggle-on' : 'toggle-off'}`;
+        updateStatusPill();
+        showToast(orthoEnabled ? '已開啟正交 90° 模式' : '已關閉正交（可自由斜線）');
+      });
+
+      document.getElementById('btn-toggle-snap').addEventListener('click', (e) => {
+        snapEnabled = !snapEnabled;
+        e.currentTarget.textContent = snapEnabled ? '🧲 鎖點：開' : '🧲 鎖點：關';
+        e.currentTarget.className = `tool-chip ${snapEnabled ? 'toggle-on' : 'toggle-off'}`;
+        hoverSnap = null;
+        redraw();
+        showToast(snapEnabled ? '已開啟鎖點（端點／中點／格線）' : '已關閉鎖點');
+      });
+
+      document.getElementById('btn-rotate-sym').addEventListener('click', () => {
+        symRotation = (symRotation + 90) % 360;
+        document.getElementById('rot-deg').textContent = `${symRotation}°`;
+        showToast(`門窗旋轉角度：${symRotation}°`);
+      });
+
+      document.getElementById('btn-zoom-in').addEventListener('click', () => { viewZoom = Math.min(3.5, viewZoom * 1.2); redraw(); });
+      document.getElementById('btn-zoom-out').addEventListener('click', () => { viewZoom = Math.max(0.5, viewZoom / 1.2); redraw(); });
+      document.getElementById('btn-zoom-reset').addEventListener('click', () => { viewZoom = 1; viewPanX = 0; viewPanY = 0; redraw(); });
+
+      document.getElementById('btn-enter-fs').addEventListener('click', enterFullscreen);
+      document.getElementById('btn-canvas-fs').addEventListener('click', (e) => { e.stopPropagation(); enterFullscreen(); });
+      document.getElementById('btn-exit-fs').addEventListener('click', exitFullscreen);
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && isFullscreen) exitFullscreen();
+        if ((e.key === 'r' || e.key === 'R') && document.activeElement.tagName !== 'INPUT') {
+          symRotation = (symRotation + 90) % 360;
+          document.getElementById('rot-deg').textContent = `${symRotation}°`;
+          showToast(`門窗旋轉角度：${symRotation}°`);
+        }
+      });
+
+      ['cad-site', 'cad-drawing-no', 'cad-scale', 'cad-grid-cm'].forEach(id => {
+        document.getElementById(id).addEventListener('input', () => { persist(); redraw(); });
       });
 
       document.getElementById('bg-file-input').addEventListener('change', (ev) => {
@@ -652,39 +1301,42 @@
       });
 
       document.getElementById('btn-undo').addEventListener('click', () => {
-        if (items.length > 0) { items.pop(); redraw(); }
+        if (items.length > 0) { items.pop(); persist(); redraw(); }
       });
       document.getElementById('btn-clear').addEventListener('click', () => {
-        if (items.length > 0 && window.confirm('確定清空所有標註與圖塊？')) {
-          items = []; redraw(); showToast('已清空標註');
+        if (items.length > 0 && window.confirm('確定清空所有隔間牆與標註？')) {
+          items = []; persist(); redraw(); showToast('已清空圖面');
         }
       });
 
+      function exportCleanDataUrl() {
+        redraw(true);
+        const url = canvas.toDataURL('image/png');
+        redraw(false);
+        return url;
+      }
+
       document.getElementById('btn-export-png').addEventListener('click', () => {
-        redraw();
-        const dataUrl = canvas.toDataURL('image/png');
+        const dataUrl = exportCleanDataUrl();
         const site = document.getElementById('cad-site').value.trim() || '吉曜工程';
-        const dno = document.getElementById('cad-drawing-no').value.trim() || 'CAD';
-        const fname = `${site}_${dno}.png`;
+        const dno = document.getElementById('cad-drawing-no').value.trim() || 'A-01';
         if (window.AndroidBridge && window.AndroidBridge.saveCadPdf) {
           window.AndroidBridge.saveCadPdf(dataUrl, `${site}_${dno}`, site);
         } else {
           const a = document.createElement('a');
-          a.href = dataUrl; a.download = fname; a.click();
-          showToast('已下載工程圖檔 PNG');
+          a.href = dataUrl; a.download = `${site}_${dno}.png`; a.click();
+          showToast('已下載現場隔間圖 PNG');
         }
       });
 
       document.getElementById('btn-export-pdf').addEventListener('click', () => {
-        redraw();
-        const dataUrl = canvas.toDataURL('image/png');
+        const dataUrl = exportCleanDataUrl();
         const site = document.getElementById('cad-site').value.trim() || '吉曜工程';
-        const dno = document.getElementById('cad-drawing-no').value.trim() || 'E-01';
+        const dno = document.getElementById('cad-drawing-no').value.trim() || 'A-01';
         if (window.AndroidBridge && window.AndroidBridge.saveCadPdf) {
-          showToast('正在產生 A4 工程 CAD PDF...');
+          showToast('正在產生 A4 現場隔間圖 PDF...');
           window.AndroidBridge.saveCadPdf(dataUrl, `${site}_${dno}`, site);
         } else {
-          // 電腦／行動網頁版：開新視窗直接列印／另存 A4 橫式 PDF
           const w = window.open('', '_blank');
           if (!w) { showToast('請允許彈出視窗以另存 PDF'); return; }
           w.document.write(`<!DOCTYPE html><html><head><title>${site}_${dno}</title><style>@page{size:A4 landscape;margin:6mm;}body{margin:0;display:flex;align-items:center;justify-content:center;height:100vh;}img{max-width:100%;max-height:100%;}</style></head><body><img src="${dataUrl}" onload="window.print()" /></body></html>`);
@@ -692,7 +1344,7 @@
         }
       });
 
-      redraw();
+      redraw(false);
     })();
   </script>
 </body>
