@@ -3811,7 +3811,7 @@
           ev.target.value = '';
           if (!file) return;
           if (!state.gasUrl) return showToast('尚未設定雲端同步網址', 'err');
-          if (file.size > 15 * 1024 * 1024) return showToast('檔案超過 15 MB，請壓縮後再上傳', 'err');
+          if (file.size > 35 * 1024 * 1024) return showToast(`檔案 ${(file.size / 1048576).toFixed(1)} MB 超過 35 MB 上限，請壓縮或重新匯出輕量版 PDF 後再上傳`, 'err');
 
           const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
           const siteGuess = ui.filterSite !== 'ALL'
