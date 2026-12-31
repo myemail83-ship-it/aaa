@@ -111,6 +111,108 @@
   </style>
 </head>
 <body>
+<!-- JY_UNIFIED_NAV_START -->
+
+<style id="jy-suite-nav-style">
+  #jy-suite-nav {
+    background: linear-gradient(135deg, #0b1220 0%, #172554 100%) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
+    color: #ffffff !important;
+    font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif !important;
+    padding: 8px 14px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    position: relative !important;
+    z-index: 90 !important;
+  }
+  #jy-suite-nav * { box-sizing: border-box !important; }
+  .jy-suite-inner {
+    max-width: 1440px !important;
+    margin: 0 auto !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    flex-wrap: wrap !important;
+  }
+  .jy-suite-brand {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    text-decoration: none !important;
+    color: #ffffff !important;
+    font-weight: 800 !important;
+    font-size: 14.5px !important;
+    letter-spacing: 0.4px !important;
+    white-space: nowrap !important;
+  }
+  .jy-suite-logo {
+    width: 28px !important;
+    height: 28px !important;
+    border-radius: 7px !important;
+    background: linear-gradient(135deg, #f59e0b, #ea580c) !important;
+    color: #ffffff !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-weight: 900 !important;
+    font-size: 14px !important;
+    flex-shrink: 0 !important;
+  }
+  .jy-suite-links {
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    flex-wrap: wrap !important;
+  }
+  .jy-suite-link {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    padding: 6px 12px !important;
+    border-radius: 8px !important;
+    font-size: 12.5px !important;
+    font-weight: 700 !important;
+    text-decoration: none !important;
+    color: #e2e8f0 !important;
+    background: rgba(255, 255, 255, 0.1) !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+    transition: all 0.15s ease !important;
+    white-space: nowrap !important;
+    line-height: 1.2 !important;
+  }
+  .jy-suite-link:hover {
+    background: rgba(255, 255, 255, 0.22) !important;
+    color: #ffffff !important;
+  }
+  .jy-suite-link.active {
+    background: #f59e0b !important;
+    color: #0f172a !important;
+    border-color: #fbbf24 !important;
+    box-shadow: 0 2px 8px rgba(245, 158, 11, 0.35) !important;
+  }
+  @media print {
+    #jy-suite-nav { display: none !important; }
+  }
+</style>
+
+<nav id="jy-suite-nav" aria-label="吉曜工程整合導覽">
+  <div class="jy-suite-inner">
+    <a class="jy-suite-brand" href="./">
+      <span class="jy-suite-logo">吉</span>
+      <span>吉曜工程｜整合管理平台</span>
+    </a>
+    <div class="jy-suite-links">
+      <a class="jy-suite-link" href="./">📋 工作日報表</a>
+      <a class="jy-suite-link" href="./schedule.html">📅 工程進度表</a>
+      <a class="jy-suite-link active" href="./cad.html">📐 CAD 標註</a>
+      <a class="jy-suite-link" href="./materials.html">📦 水電備料單</a>
+    </div>
+  </div>
+</nav>
+<script>(function(){if(window.AndroidBridge){var n=document.getElementById('jy-suite-nav');if(n)n.style.display='none';}})();</script>
+<!-- JY_UNIFIED_NAV_END -->
+
   <header class="topbar">
     <div class="brand">
       <div class="brand-bar"></div>
