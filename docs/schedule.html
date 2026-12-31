@@ -860,6 +860,48 @@
     </div>
   </div>
 
+  <!-- Modal 3: Quick Multi-Trade Add Inside a Site -->
+  <div class="modal-backdrop" id="quick-trades-modal">
+    <div class="modal">
+      <h3 id="qt-title">⚡ 快速新增工種至案場</h3>
+      <form id="qt-form" class="form-grid">
+        <input type="hidden" id="qt-site" />
+        <div class="field">
+          <label>起始進場日期 *</label>
+          <input id="qt-start" type="date" required />
+        </div>
+        <div class="field">
+          <label>每工種預設天數</label>
+          <select id="qt-days">
+            <option value="1">1 天</option>
+            <option value="2">2 天</option>
+            <option value="3" selected>3 天（預設）</option>
+            <option value="5">5 天</option>
+            <option value="7">7 天</option>
+          </select>
+        </div>
+        <div class="field form-full">
+          <label>排程銜接方式</label>
+          <select id="qt-mode">
+            <option value="seq" selected>依台灣施工順序「順接排程」（前一工種結束接下一工種）</option>
+            <option value="parallel">全部「同日進場」（平行同時施工）</option>
+          </select>
+        </div>
+        <div class="field form-full">
+          <label>點選要加入的工種（可複選多個，灰色「已排」代表此案場已有該工種）</label>
+          <div id="qt-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:7px;margin-top:4px;"></div>
+        </div>
+        <div class="form-full" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;">
+          <span id="qt-selected-count" style="font-size:12px;font-weight:700;color:var(--blue);">已勾選 0 個工種</span>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-outline" id="btn-cancel-qt" type="button">取消</button>
+            <button class="btn btn-primary" type="submit">立即加入此案場</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script>
@@ -1135,13 +1177,17 @@
         el.innerHTML = allChip + chips;
       }
 
+      let activeSiteChoice = '';
       function refreshSiteFilterOptions() {
         const sel = document.getElementById('filter-site');
-        const cur = sel.value;
         const sites = Array.from(new Set(tasks.map(t => t.site))).sort();
-        sel.innerHTML = `<option value="ALL">全部案場 (${sites.length})</option>` +
-          sites.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
-        if (sites.includes(cur)) sel.value = cur;
+        if (!activeSiteChoice || (activeSiteChoice !== 'ALL' && !sites.includes(activeSiteChoice))) {
+          activeSiteChoice = sites.length > 0 ? sites[0] : 'ALL';
+        }
+        sel.innerHTML =
+          sites.map(s => `<option value="${esc(s)}">🏗️ ${esc(s)}</option>`).join('') +
+          `<option value="ALL">📋 全部案場總覽 (${sites.length})</option>`;
+        sel.value = activeSiteChoice;
 
         // 同時更新 datalist（案場＋雲端案場）
         const allSites = Array.from(new Set([...sites, ...cloudData.sites])).sort();
@@ -1273,7 +1319,10 @@
                 <td class="gantt-sticky" data-toggle-site="${esc(g.site)}">
                   <div class="site-row-title">
                     <span>${isCollapsed ? '▶' : '▼'} ${esc(g.site)}</span>
-                    <span class="badge b-blue mono">${g.avgPct}%</span>
+                    <span style="display:flex;align-items:center;gap:4px;">
+                      <button class="btn btn-primary btn-xs no-print" data-quick-trades="${esc(g.site)}" type="button" style="padding:2px 6px;font-size:11px;">＋工種</button>
+                      <span class="badge b-blue mono">${g.avgPct}%</span>
+                    </span>
                   </div>
                   <div class="site-row-meta mono">
                     <span>${g.minStart.slice(5)}~${g.maxEnd.slice(5)}</span>
@@ -1347,8 +1396,9 @@
                     ${cStat && cStat.pdfCount ? `<span class="badge b-amber mono" style="margin-left:6px;">📄 ${cStat.pdfCount} 份 PDF</span>` : ''}
                   </div>
                   <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                    <button class="btn btn-outline btn-xs" data-add-for-site="${esc(g.site)}" type="button">＋ 新增工種</button>
-                    ${window.AndroidBridge ? `<button class="btn btn-primary btn-xs" data-shoot="${esc(g.site)}" type="button">📷 去拍照</button>` : ''}
+                    <button class="btn btn-primary btn-xs" data-quick-trades="${esc(g.site)}" type="button">⚡ 快速加選工種</button>
+                    <button class="btn btn-outline btn-xs" data-add-for-site="${esc(g.site)}" type="button">＋ 自訂單筆</button>
+                    ${window.AndroidBridge ? `<button class="btn btn-blue btn-xs" data-shoot="${esc(g.site)}" type="button">📷 去拍照</button>` : ''}
                   </div>
                 </div>
                 <div class="task-list-grid">
@@ -1571,10 +1621,88 @@
         } else {
           tasks.push(obj);
         }
+        activeSiteChoice = obj.site;
         saveTasks();
         document.getElementById('task-modal').classList.remove('open');
         renderAll();
         showToast(id ? '已更新排程' : `已新增「${obj.site} - ${obj.trade}」`);
+      });
+
+      // Quick Multi-Trade Add Modal (案場內快速複選加入多個工種)
+      let qtSelected = new Set();
+      function renderQuickTradeGrid(site) {
+        const existingTrades = new Set(tasks.filter(t => t.site === site).map(t => t.trade));
+        const grid = document.getElementById('qt-grid');
+        grid.innerHTML = TRADES.map(t => {
+          const isSel = qtSelected.has(t.key);
+          const hasAlready = existingTrades.has(t.key);
+          return `
+            <button type="button" data-qt-pick="${esc(t.key)}"
+              style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 9px;border-radius:9px;cursor:pointer;font-family:inherit;font-size:12.5px;font-weight:700;text-align:left;border:2px solid ${isSel ? t.color : '#e2e8f0'};background:${isSel ? t.color : '#fff'};color:${isSel ? '#fff' : '#0f172a'};">
+              <span style="display:flex;align-items:center;gap:5px;">
+                <span style="width:9px;height:9px;border-radius:50%;background:${isSel ? '#fff' : t.color};flex-shrink:0;"></span>
+                ${esc(t.key)}
+              </span>
+              ${hasAlready ? `<span style="font-size:10px;opacity:0.8;padding:1px 4px;border-radius:4px;background:${isSel ? 'rgba(255,255,255,0.22)' : '#e2e8f0'};color:${isSel ? '#fff' : '#475569'};">已排</span>` : ''}
+            </button>
+          `;
+        }).join('');
+        document.getElementById('qt-selected-count').textContent = `已勾選 ${qtSelected.size} 個工種`;
+      }
+
+      function openQuickTradesModal(site) {
+        qtSelected = new Set();
+        document.getElementById('qt-site').value = site;
+        document.getElementById('qt-title').textContent = `⚡ 快速增加工種｜${site}`;
+        const siteTasks = tasks.filter(t => t.site === site);
+        const lastEnd = siteTasks.reduce((m, x) => (x.end > m ? x.end : m), '');
+        document.getElementById('qt-start').value = lastEnd ? addDaysStr(lastEnd, 1) : todayStr;
+        renderQuickTradeGrid(site);
+        document.getElementById('quick-trades-modal').classList.add('open');
+      }
+
+      document.getElementById('btn-cancel-qt').addEventListener('click', () => document.getElementById('quick-trades-modal').classList.remove('open'));
+      document.getElementById('qt-grid').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-qt-pick]');
+        if (!btn) return;
+        const key = btn.getAttribute('data-qt-pick');
+        if (qtSelected.has(key)) qtSelected.delete(key); else qtSelected.add(key);
+        renderQuickTradeGrid(document.getElementById('qt-site').value);
+      });
+      document.getElementById('qt-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const site = document.getElementById('qt-site').value.trim();
+        const startBase = document.getElementById('qt-start').value || todayStr;
+        const daysEach = Math.max(1, Number(document.getElementById('qt-days').value) || 3);
+        const mode = document.getElementById('qt-mode').value;
+        if (qtSelected.size === 0) { showToast('請先點選至少一個要加入的工種'); return; }
+        const code = (tasks.find(t => t.site === site && t.code) || {}).code || '';
+        // 依台灣營造標準施工順序排列
+        const ordered = TRADES.filter(t => qtSelected.has(t.key));
+        ordered.forEach((tr, idx) => {
+          const s = mode === 'seq' ? addDaysStr(startBase, idx * daysEach) : startBase;
+          const en = addDaysStr(s, daysEach - 1);
+          tasks.push(normalizeTask({
+            id: 'T_QT_' + Date.now() + '_' + idx,
+            site,
+            code,
+            trade: tr.key,
+            scope: tr.presets[0] || tr.key,
+            start: s,
+            end: en,
+            status: '未開工',
+            pct: 0,
+            leader: tr.key === '水電工程' ? '吉曜工班' : '',
+            material: '備料中',
+            note: ''
+          }, idx));
+        });
+        activeSiteChoice = site;
+        collapsedSites.delete(site);
+        saveTasks();
+        document.getElementById('quick-trades-modal').classList.remove('open');
+        renderAll();
+        showToast(`已快速加入 ${ordered.length} 個工種至「${site}」！`);
       });
 
       // Template Modal
@@ -1617,13 +1745,11 @@
             note: ''
           }, i));
         });
+        activeSiteChoice = site;
         saveTasks();
         document.getElementById('tpl-modal').classList.remove('open');
         const stDate = parseDate(start);
         if (stDate) { viewYear = stDate.getFullYear(); viewMonth = stDate.getMonth() + 1; }
-        document.getElementById('filter-site').value = 'ALL';
-        renderAll();
-        document.getElementById('filter-site').value = site;
         renderAll();
         showToast(`已為「${site}」建立 ${tpl.items.length} 項台灣標準工程排程！`);
       });
@@ -1634,7 +1760,7 @@
       document.getElementById('btn-today').addEventListener('click', () => { viewYear = new Date().getFullYear(); viewMonth = new Date().getMonth() + 1; renderAll(); });
       document.getElementById('btn-span-1').addEventListener('click', () => { spanMonths = 1; document.getElementById('btn-span-1').classList.add('active'); document.getElementById('btn-span-2').classList.remove('active'); renderAll(); });
       document.getElementById('btn-span-2').addEventListener('click', () => { spanMonths = 2; document.getElementById('btn-span-2').classList.add('active'); document.getElementById('btn-span-1').classList.remove('active'); renderAll(); });
-      document.getElementById('filter-site').addEventListener('change', renderAll);
+      document.getElementById('filter-site').addEventListener('change', (e) => { activeSiteChoice = e.target.value; renderAll(); });
       document.getElementById('filter-status').addEventListener('change', renderAll);
       document.getElementById('btn-expand-all').addEventListener('click', () => { collapsedSites.clear(); renderAll(); });
       document.getElementById('btn-collapse-all').addEventListener('click', () => { tasks.forEach(t => collapsedSites.add(t.site)); renderAll(); });
@@ -1700,6 +1826,12 @@
         if (tf) {
           filterTrade = tf.getAttribute('data-trade-filter');
           renderAll();
+          return;
+        }
+        const quickTradesBtn = e.target.closest('[data-quick-trades]');
+        if (quickTradesBtn) {
+          e.stopPropagation();
+          openQuickTradesModal(quickTradesBtn.getAttribute('data-quick-trades'));
           return;
         }
         const toggleSite = e.target.closest('[data-toggle-site]');
