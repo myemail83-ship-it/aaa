@@ -1837,6 +1837,11 @@ body.big-font .brand-text h1{font-size:1.3rem}
 
           <!-- 規格熱門標籤 -->
           <div class="quick-tags-scroll">
+            <button type="button" class="quick-tag-chip" data-tag="EMT" onclick="MobileApp.quickTagSearch('EMT')">EMT 導管</button>
+            <button type="button" class="quick-tag-chip" data-tag="PVC" onclick="MobileApp.quickTagSearch('PVC')">PVC 管材</button>
+            <button type="button" class="quick-tag-chip" data-tag="NFB" onclick="MobileApp.quickTagSearch('NFB')">NFB 斷路器</button>
+            <button type="button" class="quick-tag-chip" data-tag="插座" onclick="MobileApp.quickTagSearch('插座')">開關插座</button>
+            <button type="button" class="quick-tag-chip" data-tag="LED" onclick="MobileApp.quickTagSearch('LED')">LED 燈具</button>
             <button type="button" class="quick-tag-chip" data-tag="4分" onclick="MobileApp.quickTagSearch('4分')">4分 (1/2")</button>
             <button type="button" class="quick-tag-chip" data-tag="6分" onclick="MobileApp.quickTagSearch('6分')">6分 (3/4")</button>
             <button type="button" class="quick-tag-chip" data-tag="1吋" onclick="MobileApp.quickTagSearch('1吋')">1吋</button>
@@ -6293,25 +6298,85 @@ body{background:#f1f5f9!important;color:#1e293b}
 <script>
 (function(){
   var drawer=document.getElementById('cat-drawer'),mask=document.getElementById('cat-drawer-mask'),fab=document.getElementById('fab-cat-btn');
+  var expandedGroup='';
   function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
-  function build(){
-    var h='<button type="button" class="drawer-close" id="drawer-close">✕</button><h3>分類快速切換</h3>';
-    h+='<button type="button" class="drawer-group" data-group="all">全部品項</button>';
-    h+='<button type="button" class="drawer-group" data-group="__fav__">⭐ 我的常用</button>';
+  function getCartCount(){
+    try{
+      if(typeof MobileApp!=='undefined'&&MobileApp.cart){
+        return Array.isArray(MobileApp.cart)?MobileApp.cart.length:Object.keys(MobileApp.cart).length;
+      }
+      var b=document.getElementById('floating-cart-badge');
+      return b?Number(b.textContent.replace(/\D/g,''))||0:0;
+    }catch(_){return 0;}
+  }
+  function renderCats(q){
+    var kw=(q||'').trim().toLowerCase();
+    var box=document.getElementById('jy-drawer-cat-list');
+    if(!box)return;
+    var h='<button type="button" class="drawer-group" data-group="all">📦 全部品項（2,225 項）</button>';
     (window.DEFAULT_CATEGORIES||DEFAULT_CATEGORIES||[]).forEach(function(g){
-      h+='<button type="button" class="drawer-group" data-group="'+esc(g.name)+'">'+esc(g.name)+' <small>'+esc(g.badge||'')+'</small></button>';
-      (g.subcategories||[]).forEach(function(sc){
-        h+='<button type="button" class="drawer-sub" data-group="'+esc(g.name)+'" data-sub="'+esc(sc.name)+'">'+esc(sc.name)+' <small>'+esc(sc.badge||'')+'</small></button>';
-      });
+      var subs=g.subcategories||[];
+      var gMatch=!kw||String(g.name).toLowerCase().indexOf(kw)!==-1;
+      var matchedSubs=kw?subs.filter(function(sc){return String(sc.name).toLowerCase().indexOf(kw)!==-1;}):subs;
+      if(kw&&!gMatch&&matchedSubs.length===0)return;
+      var isOpen=Boolean(kw)||(expandedGroup===g.name);
+      h+='<div style="margin-bottom:4px;">';
+      h+='<div style="display:flex;align-items:center;gap:4px;">';
+      h+='<button type="button" class="drawer-group" style="flex:1;margin:0;" data-group="'+esc(g.name)+'">'+esc(g.name)+' <small>'+esc(g.badge||'')+'</small></button>';
+      if(subs.length>0){
+        h+='<button type="button" data-toggle-grp="'+esc(g.name)+'" style="width:34px;height:34px;border-radius:8px;border:1px solid #cbd5e1;background:#f8fafc;font-weight:900;cursor:pointer;flex-shrink:0;">'+(isOpen?'▾':'▸')+'</button>';
+      }
+      h+='</div>';
+      if(isOpen&&matchedSubs.length>0){
+        h+='<div style="padding:4px 0 4px 10px;">';
+        matchedSubs.forEach(function(sc){
+          h+='<button type="button" class="drawer-sub" data-group="'+esc(g.name)+'" data-sub="'+esc(sc.name)+'">'+esc(sc.name)+' <small>'+esc(sc.badge||'')+'</small></button>';
+        });
+        h+='</div>';
+      }
+      h+='</div>';
     });
-    drawer.innerHTML=h;
-    document.getElementById('drawer-close').onclick=close;
-    drawer.querySelectorAll('[data-group]').forEach(function(b){
+    box.innerHTML=h;
+    box.querySelectorAll('[data-toggle-grp]').forEach(function(tb){
+      tb.onclick=function(ev){
+        ev.stopPropagation();
+        var gn=tb.getAttribute('data-toggle-grp');
+        expandedGroup=(expandedGroup===gn)?'':gn;
+        renderCats(document.getElementById('jy-drawer-search')?.value||'');
+      };
+    });
+    box.querySelectorAll('[data-group]').forEach(function(b){
       b.onclick=function(){
-        if(typeof MobileApp!=='undefined'){MobileApp.switchTab('materials');MobileApp.filterGroup(b.dataset.group);if(b.dataset.sub)MobileApp.filterCategory(b.dataset.sub);}
+        if(typeof MobileApp!=='undefined'){
+          MobileApp.switchTab('materials');
+          MobileApp.filterGroup(b.dataset.group);
+          if(b.dataset.sub)MobileApp.filterCategory(b.dataset.sub);
+        }
         close();window.scrollTo({top:0,behavior:'smooth'});
       };
     });
+  }
+  function build(){
+    var cartCnt=getCartCount();
+    var h='<button type="button" class="drawer-close" id="drawer-close">✕</button>';
+    h+='<h3 style="margin:0 0 8px;">⚡ 快速叫料選單</h3>';
+    h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;">';
+    h+='<button type="button" id="jy-q-fav" style="padding:8px 6px;border-radius:9px;border:1.5px solid #fcd34d;background:#fffbeb;color:#92400e;font-weight:800;font-size:12.5px;cursor:pointer;">⭐ 我的常用</button>';
+    h+='<button type="button" id="jy-q-cart" style="padding:8px 6px;border-radius:9px;border:1.5px solid #86efac;background:#ecfdf5;color:#065f46;font-weight:800;font-size:12.5px;cursor:pointer;">🛒 叫料清單 ('+cartCnt+')</button>';
+    h+='<button type="button" id="jy-q-presets" style="padding:8px 6px;border-radius:9px;border:1.5px solid #bfdbfe;background:#eff6ff;color:#1d4ed8;font-weight:800;font-size:12.5px;cursor:pointer;">📦 常用套餐</button>';
+    h+='<button type="button" id="jy-q-hist" style="padding:8px 6px;border-radius:9px;border:1.5px solid #cbd5e1;background:#f8fafc;color:#334155;font-weight:800;font-size:12.5px;cursor:pointer;">📋 歷史叫料</button>';
+    h+='</div>';
+    h+='<input id="jy-drawer-search" type="search" placeholder="🔍 篩選分類（例：EMT、彎頭、開關）" style="width:100%;padding:8px 10px;border-radius:9px;border:1.5px solid #cbd5e1;font-size:13px;margin-bottom:8px;box-sizing:border-box;" />';
+    h+='<div id="jy-drawer-cat-list"></div>';
+    drawer.innerHTML=h;
+    document.getElementById('drawer-close').onclick=close;
+    document.getElementById('jy-q-fav').onclick=function(){if(typeof MobileApp!=='undefined'){MobileApp.switchTab('materials');MobileApp.filterGroup('__fav__');}close();};
+    document.getElementById('jy-q-cart').onclick=function(){if(typeof MobileApp!=='undefined')MobileApp.switchTab('cart');close();};
+    document.getElementById('jy-q-presets').onclick=function(){if(typeof MobileApp!=='undefined')MobileApp.switchTab('presets');close();};
+    document.getElementById('jy-q-hist').onclick=function(){if(typeof MobileApp!=='undefined')MobileApp.switchTab('history');close();};
+    var inp=document.getElementById('jy-drawer-search');
+    inp.oninput=function(){renderCats(inp.value);};
+    renderCats('');
   }
   function open(side){build();drawer.className=side+' open';mask.style.display='block';}
   function close(){drawer.classList.remove('open');mask.style.display='none';}
