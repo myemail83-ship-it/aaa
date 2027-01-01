@@ -71,6 +71,8 @@ html, body {
   height: 100%;
   height: 100dvh;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
   background-color: var(--bg-main);
   color: var(--text-main);
   -webkit-font-smoothing: antialiased;
@@ -80,8 +82,9 @@ html, body {
 .mobile-app-root {
   display: flex;
   flex-direction: column;
-  height: 100%;
-  height: 100dvh;
+  flex: 1 1 0%;
+  min-height: 0;
+  height: auto;
   position: relative;
   overflow: hidden;
 }
@@ -7507,8 +7510,23 @@ body.big-font .jy-mat-group-head{font-size:20px}
       expanded=(MobileApp.activeGroup&&MobileApp.activeGroup!=='all'&&MobileApp.activeGroup!=='__fav__')
         ?MobileApp.activeGroup:(tree.length?tree[0].name:'');
     }
+    var cartCnt=0;
+    try{
+      if(typeof MobileApp!=='undefined'&&MobileApp.cart){
+        cartCnt=Array.isArray(MobileApp.cart)?MobileApp.cart.length:Object.keys(MobileApp.cart).length;
+      }
+    }catch(_){}
+    var kw=(window.__jyCatFilterKw||'').trim().toLowerCase();
     var h='<button type="button" class="drawer-close" id="drawer-close">✕</button>'
-      +'<h3>🗂 材料分類</h3><p class="jy-cat-note">先選另件快捷，或點主分類展開次分類。管類排最前面。</p>';
+      +'<h3>⚡ 快速叫料與材料分類</h3>'
+      +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;">'
+      +'<button type="button" data-quick-tab="fav" style="padding:8px 6px;border-radius:9px;border:1.5px solid #fcd34d;background:#fffbeb;color:#92400e;font-weight:800;font-size:12.5px;cursor:pointer;">⭐ 我的常用</button>'
+      +'<button type="button" data-quick-tab="cart" style="padding:8px 6px;border-radius:9px;border:1.5px solid #86efac;background:#ecfdf5;color:#065f46;font-weight:800;font-size:12.5px;cursor:pointer;">🛒 叫料清單 ('+cartCnt+')</button>'
+      +'<button type="button" data-quick-tab="presets" style="padding:8px 6px;border-radius:9px;border:1.5px solid #bfdbfe;background:#eff6ff;color:#1d4ed8;font-weight:800;font-size:12.5px;cursor:pointer;">📦 常用套餐</button>'
+      +'<button type="button" data-quick-tab="history" style="padding:8px 6px;border-radius:9px;border:1.5px solid #cbd5e1;background:#f8fafc;color:#334155;font-weight:800;font-size:12.5px;cursor:pointer;">📋 歷史叫料</button>'
+      +'</div>'
+      +'<input id="jy-cat-drawer-filter" type="search" value="'+esc(window.__jyCatFilterKw||'')+'" placeholder="🔍 快速篩選分類（例：EMT、彎頭、NFB）" style="width:100%;padding:8px 10px;border-radius:9px;border:1.5px solid #cbd5e1;font-size:13px;margin-bottom:8px;box-sizing:border-box;" />'
+      +'<p class="jy-cat-note">先選另件快捷，或點主分類展開次分類。管類排最前面。</p>';
     h+='<div class="jy-cat-sec">🔧 另件快捷（跨管材）</div><div class="jy-fitting-grid">';
     MobileApp.fittingDefs().forEach(function(d){
       var n=MobileApp.fittingCount(d.name);
@@ -7524,7 +7542,11 @@ body.big-font .jy-mat-group-head{font-size:20px}
       +(MobileApp.favorites||[]).length+' 項</span></button>';
     h+='<div class="jy-cat-sec">主分類 › 次分類</div>';
     tree.forEach(function(g){
-      var isOpen=expanded===g.name;
+      var subs=g.subcategories||[];
+      var gMatch=!kw||String(g.name).toLowerCase().indexOf(kw)!==-1;
+      var matchedSubs=kw?subs.filter(function(sub){return String(sub).toLowerCase().indexOf(kw)!==-1;}):subs;
+      if(kw&&!gMatch&&matchedSubs.length===0)return;
+      var isOpen=Boolean(kw)||(expanded===g.name);
       var isActive=MobileApp.activeGroup===g.name&&!MobileApp.activeFitting;
       h+='<button type="button" class="jy-cat-main'+(isActive?' active':'')+'" data-main="'+esc(g.name)
         +'" aria-expanded="'+(isOpen?'true':'false')+'"><span class="jy-cat-name">'+esc(g.name)
@@ -7535,7 +7557,7 @@ body.big-font .jy-mat-group-head{font-size:20px}
         h+='<button type="button" class="jy-cat-sub'+(isActive&&MobileApp.activeCategory==='all'?' active':'')
           +'" data-group="'+esc(g.name)+'"><span class="jy-cat-name">全部'+esc(g.name)
           +'</span><span class="jy-cat-count">'+(c.byGroup[g.name]||0)+' 項</span></button>';
-        (g.subcategories||[]).forEach(function(sub){
+        matchedSubs.forEach(function(sub){
           var n=c.bySub[g.name+'\u0001'+sub]||0;
           if(!n)return;
           h+='<button type="button" class="jy-cat-sub'+(isActive&&MobileApp.activeCategory===sub?' active':'')
@@ -7547,6 +7569,24 @@ body.big-font .jy-mat-group-head{font-size:20px}
     });
     drawer.innerHTML=h;
     document.getElementById('drawer-close').onclick=close;
+    var fInp=document.getElementById('jy-cat-drawer-filter');
+    if(fInp){
+      fInp.oninput=function(){
+        window.__jyCatFilterKw=fInp.value;
+        var pos=fInp.selectionStart||fInp.value.length;
+        build();
+        var nf=document.getElementById('jy-cat-drawer-filter');
+        if(nf){nf.focus();try{nf.setSelectionRange(pos,pos);}catch(_){}}
+      };
+    }
+    drawer.querySelectorAll('[data-quick-tab]').forEach(function(b){
+      b.onclick=function(){
+        var qt=b.getAttribute('data-quick-tab');
+        if(qt==='fav'){MobileApp.switchTab('materials');MobileApp.filterGroup('__fav__');}
+        else{MobileApp.switchTab(qt);}
+        close();window.scrollTo({top:0,behavior:'smooth'});
+      };
+    });
     drawer.querySelectorAll('[data-fitting]').forEach(function(b){
       b.onclick=function(){
         MobileApp.switchTab('materials');
