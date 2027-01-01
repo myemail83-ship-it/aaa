@@ -602,20 +602,20 @@
       const ctx = canvas.getContext('2d');
 
       const SYMBOLS = {
-        DOOR:   { name: '單開門(90)', color: '#92400e', tag: 'D1' },
-        DDOOR:  { name: '雙開門(180)', color: '#92400e', tag: 'D2' },
-        WIN:    { name: '窗戶(120)', color: '#0284c7', tag: 'W' },
-        GLASS:  { name: '落地玻璃牆', color: '#0ea5e9', tag: 'GL' },
-        COL:    { name: '結構柱', color: '#334155', tag: 'C' },
-        STAIR:  { name: '樓梯/電梯', color: '#475569', tag: 'ST' },
-        DESK:   { name: '辦公桌', color: '#b45309', tag: '桌' },
-        MEET:   { name: '會議桌', color: '#78350f', tag: '會' },
-        LAB:    { name: '實驗工作檯', color: '#0f766e', tag: 'LAB' },
-        FUME:   { name: '排煙/酸鹼槽', color: '#be123c', tag: '排煙' },
-        CAB:    { name: '系統/機櫃', color: '#4338ca', tag: '櫃' },
-        BATH:   { name: '衛浴設備', color: '#0369a1', tag: 'WC' },
-        SINK:   { name: '流理台', color: '#0284c7', tag: '水槽' },
-        AC:     { name: '冷氣出風口', color: '#0891b2', tag: 'AC' },
+        DOOR:   { name: '單開門', color: '#92400e', tag: 'D1', wCm: 90 },
+        DDOOR:  { name: '雙開門', color: '#92400e', tag: 'D2', wCm: 180 },
+        WIN:    { name: '窗戶', color: '#0284c7', tag: 'W', wCm: 120 },
+        GLASS:  { name: '落地玻璃牆', color: '#0ea5e9', tag: 'GL', wCm: 200 },
+        COL:    { name: '結構柱', color: '#334155', tag: 'C', wCm: 60, hCm: 60 },
+        STAIR:  { name: '樓梯/電梯', color: '#475569', tag: 'ST', wCm: 180, hCm: 110 },
+        DESK:   { name: '辦公桌', color: '#b45309', tag: '桌', wCm: 140, hCm: 70 },
+        MEET:   { name: '會議桌', color: '#78350f', tag: '會', wCm: 240, hCm: 120 },
+        LAB:    { name: '實驗工作檯', color: '#0f766e', tag: 'LAB', wCm: 180, hCm: 75 },
+        FUME:   { name: '排煙/酸鹼槽', color: '#be123c', tag: '排煙', wCm: 150, hCm: 80 },
+        CAB:    { name: '系統/機櫃', color: '#4338ca', tag: '櫃', wCm: 120, hCm: 60 },
+        BATH:   { name: '衛浴設備', color: '#0369a1', tag: 'WC', wCm: 120, hCm: 70 },
+        SINK:   { name: '流理台', color: '#0284c7', tag: '水槽', wCm: 180, hCm: 60 },
+        AC:     { name: '冷氣出風口', color: '#0891b2', tag: 'AC', wCm: 120, hCm: 40 },
         PB:     { name: '配電盤(PB)', color: '#dc2626', tag: 'PB' },
         OUT110: { name: '110V插座', color: '#2563eb', tag: '110' },
         OUT220: { name: '220V專用', color: '#ea580c', tag: '220' },
@@ -992,15 +992,18 @@
         ctx.restore();
       }
 
-      function drawSymbol(x, y, symKey, rotDeg) {
+      function drawSymbol(x, y, symKey, rotDeg, scale, wCm, hCm) {
         const meta = SYMBOLS[symKey] || SYMBOLS.OUT110;
+        const sc = Number(scale) > 0 ? Number(scale) : 1;
+        const curW = Math.round((Number(wCm) > 0 ? Number(wCm) : (meta.wCm || 100)) * sc);
+        const curH = Math.round((Number(hCm) > 0 ? Number(hCm) : (meta.hCm || 60)) * sc);
         const px = (cm) => Math.max(14, Math.round(cm / getCmPerPx()));
         ctx.save();
         ctx.translate(x, y);
         ctx.rotate(((rotDeg || 0) * Math.PI) / 180);
 
         if (symKey === 'DOOR') {
-          const r = px(90);
+          const r = px(curW);
           ctx.fillStyle = '#ffffff';
           ctx.fillRect(0, -7, r, 14);
           ctx.strokeStyle = '#92400e';
@@ -1010,8 +1013,12 @@
           ctx.setLineDash([5, 4]);
           ctx.beginPath(); ctx.arc(0, 0, r, -Math.PI / 2, 0); ctx.stroke();
           ctx.setLineDash([]);
+          ctx.fillStyle = '#78350f';
+          ctx.font = 'bold 11.5px "Noto Sans TC", sans-serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(`門 ${curW}cm`, r / 2, 16);
         } else if (symKey === 'DDOOR') {
-          const r = px(90);
+          const r = px(curW / 2);
           ctx.fillStyle = '#ffffff';
           ctx.fillRect(-r, -7, r * 2, 14);
           ctx.strokeStyle = '#92400e';
@@ -1023,16 +1030,24 @@
           ctx.beginPath(); ctx.arc(-r, 0, r, -Math.PI / 2, 0); ctx.stroke();
           ctx.beginPath(); ctx.arc(r, 0, r, Math.PI, Math.PI * 1.5); ctx.stroke();
           ctx.setLineDash([]);
+          ctx.fillStyle = '#78350f';
+          ctx.font = 'bold 11.5px "Noto Sans TC", sans-serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(`雙門 ${curW}cm`, 0, 16);
         } else if (symKey === 'WIN') {
-          const w = px(120);
+          const w = px(curW);
           ctx.fillStyle = '#e0f2fe';
           ctx.fillRect(-w / 2, -6, w, 12);
           ctx.strokeStyle = '#0284c7';
           ctx.lineWidth = 2.5;
           ctx.strokeRect(-w / 2, -6, w, 12);
           ctx.beginPath(); ctx.moveTo(-w / 2, 0); ctx.lineTo(w / 2, 0); ctx.stroke();
+          ctx.fillStyle = '#0369a1';
+          ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(`窗 ${curW}cm`, 0, 16);
         } else if (symKey === 'GLASS') {
-          const w = px(200);
+          const w = px(curW);
           ctx.fillStyle = '#bae6fd';
           ctx.fillRect(-w / 2, -5, w, 10);
           ctx.strokeStyle = '#0369a1';
@@ -1042,21 +1057,25 @@
           ctx.moveTo(-w / 2, -1); ctx.lineTo(w / 2, -1);
           ctx.moveTo(-w / 2, 1); ctx.lineTo(w / 2, 1);
           ctx.stroke();
+          ctx.fillStyle = '#0369a1';
+          ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(`玻璃 ${curW}cm`, 0, 15);
         } else if (symKey === 'COL') {
-          const s = px(60);
+          const w = px(curW), h = px(curH);
           ctx.fillStyle = '#334155';
-          ctx.fillRect(-s / 2, -s / 2, s, s);
+          ctx.fillRect(-w / 2, -h / 2, w, h);
           ctx.strokeStyle = '#0f172a';
           ctx.lineWidth = 2.5;
-          ctx.strokeRect(-s / 2, -s / 2, s, s);
+          ctx.strokeRect(-w / 2, -h / 2, w, h);
           ctx.strokeStyle = '#94a3b8';
           ctx.lineWidth = 1.4;
           ctx.beginPath();
-          ctx.moveTo(-s / 2, -s / 2); ctx.lineTo(s / 2, s / 2);
-          ctx.moveTo(s / 2, -s / 2); ctx.lineTo(-s / 2, s / 2);
+          ctx.moveTo(-w / 2, -h / 2); ctx.lineTo(w / 2, h / 2);
+          ctx.moveTo(w / 2, -h / 2); ctx.lineTo(-w / 2, h / 2);
           ctx.stroke();
         } else if (symKey === 'STAIR') {
-          const w = px(180), h = px(110);
+          const w = px(curW), h = px(curH);
           ctx.fillStyle = '#f8fafc';
           ctx.fillRect(-w / 2, -h / 2, w, h);
           ctx.strokeStyle = '#334155';
@@ -1070,25 +1089,26 @@
           ctx.strokeStyle = '#0f172a';
           ctx.beginPath(); ctx.moveTo(-w / 2 + 8, 0); ctx.lineTo(w / 2 - 8, 0); ctx.stroke();
           ctx.fillStyle = '#0f172a';
-          ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+          ctx.font = 'bold 11.5px "Noto Sans TC", sans-serif';
           ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.fillText('UP / 梯', 0, -h / 2 + 12);
+          ctx.fillText(`梯 ${curW}×${curH}`, 0, -h / 2 + 12);
         } else if (symKey === 'DESK') {
-          const w = px(140), h = px(70);
+          const w = px(curW), h = px(curH);
           ctx.fillStyle = '#fef3c7';
           ctx.strokeStyle = '#92400e';
           ctx.lineWidth = 2.2;
           ctx.fillRect(-w / 2, -h / 2, w, h);
           ctx.strokeRect(-w / 2, -h / 2, w, h);
-          // 座椅
           ctx.fillStyle = '#e2e8f0';
           ctx.beginPath(); ctx.arc(0, h / 2 + 14, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
           ctx.fillStyle = '#78350f';
           ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
           ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.fillText('辦公桌', 0, 0);
+          ctx.fillText(`辦公桌`, 0, -7);
+          ctx.font = 'bold 10.5px monospace';
+          ctx.fillText(`${curW}×${curH}`, 0, 8);
         } else if (symKey === 'MEET') {
-          const w = px(240), h = px(120);
+          const w = px(curW), h = px(curH);
           ctx.fillStyle = '#ffedd5';
           ctx.strokeStyle = '#9a3412';
           ctx.lineWidth = 2.5;
@@ -1100,22 +1120,26 @@
             ctx.beginPath(); ctx.arc(cx, h / 2 + 11, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
           });
           ctx.fillStyle = '#7c2d12';
-          ctx.font = 'bold 14px "Noto Sans TC", sans-serif';
+          ctx.font = 'bold 13.5px "Noto Sans TC", sans-serif';
           ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.fillText('會議桌', 0, 0);
+          ctx.fillText('會議桌', 0, -8);
+          ctx.font = 'bold 11px monospace';
+          ctx.fillText(`${curW}×${curH} cm`, 0, 10);
         } else if (symKey === 'LAB') {
-          const w = px(180), h = px(75);
+          const w = px(curW), h = px(curH);
           ctx.fillStyle = '#ccfbf1';
           ctx.strokeStyle = '#0f766e';
           ctx.lineWidth = 2.2;
           ctx.fillRect(-w / 2, -h / 2, w, h);
           ctx.strokeRect(-w / 2, -h / 2, w, h);
           ctx.fillStyle = '#115e59';
-          ctx.font = 'bold 13px "Noto Sans TC", sans-serif';
+          ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
           ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.fillText('實驗桌 / 工作檯', 0, 0);
+          ctx.fillText('實驗桌', 0, -7);
+          ctx.font = 'bold 10.5px monospace';
+          ctx.fillText(`${curW}×${curH}`, 0, 8);
         } else if (symKey === 'FUME') {
-          const w = px(150), h = px(80);
+          const w = px(curW), h = px(curH);
           ctx.fillStyle = '#ffe4e6';
           ctx.strokeStyle = '#be123c';
           ctx.lineWidth = 2.5;
@@ -1123,11 +1147,13 @@
           ctx.strokeRect(-w / 2, -h / 2, w, h);
           ctx.beginPath(); ctx.moveTo(-w / 2, h / 2 - 10); ctx.lineTo(w / 2, h / 2 - 10); ctx.stroke();
           ctx.fillStyle = '#9f1239';
-          ctx.font = 'bold 12.5px "Noto Sans TC", sans-serif';
+          ctx.font = 'bold 11.5px "Noto Sans TC", sans-serif';
           ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.fillText('排煙櫃 / 酸鹼槽', 0, -4);
+          ctx.fillText('排煙/酸鹼槽', 0, -9);
+          ctx.font = 'bold 10.5px monospace';
+          ctx.fillText(`${curW}×${curH}`, 0, 5);
         } else if (symKey === 'CAB') {
-          const w = px(120), h = px(60);
+          const w = px(curW), h = px(curH);
           ctx.fillStyle = '#e0e7ff';
           ctx.strokeStyle = '#3730a3';
           ctx.lineWidth = 2.2;
@@ -1137,51 +1163,48 @@
           ctx.moveTo(-w / 2, -h / 2); ctx.lineTo(w / 2, h / 2);
           ctx.stroke();
           ctx.fillStyle = '#312e81';
-          ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+          ctx.font = 'bold 11.5px "Noto Sans TC", sans-serif';
           ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.fillText('系統/機櫃', 0, 0);
+          ctx.fillText(`櫃 ${curW}×${curH}`, 0, 0);
         } else if (symKey === 'BATH') {
-          const w = px(120), h = px(70);
+          const w = px(curW), h = px(curH);
           ctx.fillStyle = '#f0f9ff';
           ctx.strokeStyle = '#0369a1';
           ctx.lineWidth = 2;
-          // 馬桶
-          ctx.fillRect(-w / 2, -h / 2, 34, 16);
-          ctx.strokeRect(-w / 2, -h / 2, 34, 16);
-          ctx.beginPath(); ctx.ellipse(-w / 2 + 17, -h / 2 + 34, 15, 20, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          // 洗手台
-          ctx.fillRect(6, -h / 2, 46, 36);
-          ctx.strokeRect(6, -h / 2, 46, 36);
-          ctx.beginPath(); ctx.arc(29, -h / 2 + 18, 12, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillRect(-w / 2, -h / 2, Math.min(34, w * 0.35), 16);
+          ctx.strokeRect(-w / 2, -h / 2, Math.min(34, w * 0.35), 16);
+          ctx.beginPath(); ctx.ellipse(-w / 2 + 17, -h / 2 + 34, 14, 18, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillRect(6, -h / 2, Math.max(36, w * 0.4), Math.min(36, h * 0.65));
+          ctx.strokeRect(6, -h / 2, Math.max(36, w * 0.4), Math.min(36, h * 0.65));
           ctx.fillStyle = '#0369a1';
           ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
           ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.fillText('WC', 29, -h / 2 + 18);
+          ctx.fillText('WC', 24, -h / 2 + 16);
         } else if (symKey === 'SINK') {
-          const w = px(180), h = px(60);
+          const w = px(curW), h = px(curH);
           ctx.fillStyle = '#e0f2fe';
           ctx.strokeStyle = '#0284c7';
           ctx.lineWidth = 2.2;
           ctx.fillRect(-w / 2, -h / 2, w, h);
           ctx.strokeRect(-w / 2, -h / 2, w, h);
           ctx.fillStyle = '#ffffff';
-          ctx.fillRect(-w / 2 + 10, -h / 2 + 8, 36, h - 16);
-          ctx.strokeRect(-w / 2 + 10, -h / 2 + 8, 36, h - 16);
+          ctx.fillRect(-w / 2 + 10, -h / 2 + 8, 34, Math.max(14, h - 16));
+          ctx.strokeRect(-w / 2 + 10, -h / 2 + 8, 34, Math.max(14, h - 16));
           ctx.fillStyle = '#0369a1';
-          ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+          ctx.font = 'bold 11.5px "Noto Sans TC", sans-serif';
           ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.fillText('流理台 / 水槽', 18, 0);
+          ctx.fillText(`水槽 ${curW}×${curH}`, 16, 0);
         } else if (symKey === 'AC') {
-          const w = px(120), h = px(40);
+          const w = px(curW), h = px(curH);
           ctx.fillStyle = '#cffafe';
           ctx.strokeStyle = '#0e7490';
           ctx.lineWidth = 2.2;
           ctx.fillRect(-w / 2, -h / 2, w, h);
           ctx.strokeRect(-w / 2, -h / 2, w, h);
           ctx.fillStyle = '#155e75';
-          ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+          ctx.font = 'bold 11.5px "Noto Sans TC", sans-serif';
           ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.fillText('❄️ AC 出風口', 0, 0);
+          ctx.fillText(`❄️ AC ${curW}×${curH}`, 0, 0);
         } else {
           ctx.fillStyle = '#ffffff';
           ctx.strokeStyle = meta.color;
@@ -1337,10 +1360,20 @@
       }
 
       function redraw(forExport) {
-        ctx.save();
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
-        ctx.clearRect(0, 0, W, H);
         if (!forExport) {
+          const r = canvas.getBoundingClientRect();
+          if (r.width >= 10 && r.height >= 10 && (Math.abs(r.width - displayW) > 1 || Math.abs(r.height - displayH) > 1)) {
+            syncCanvasViewport(false);
+          }
+        }
+        ctx.save();
+        if (forExport) {
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+          ctx.clearRect(0, 0, W, H);
+        } else {
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(0, 0, displayW, displayH);
           ctx.translate(viewPanX, viewPanY);
           ctx.scale(viewZoom, viewZoom);
         }
@@ -1378,7 +1411,7 @@
           } else if (it.type === 'dim') {
             drawDimension(it.x1, it.y1, it.x2, it.y2, it.label);
           } else if (it.type === 'sym') {
-            drawSymbol(it.x, it.y, it.symKey, it.rot, it.scale);
+            drawSymbol(it.x, it.y, it.symKey, it.rot, it.scale, it.wCm, it.hCm);
           } else if (it.type === 'text') {
             ctx.save();
             ctx.font = 'bold 18px "Noto Sans TC", sans-serif';
@@ -1588,14 +1621,28 @@
         for (let i = items.length - 1; i >= 0; i--) {
           const it = items[i];
           if (it.type === 'sym') {
-            const symR = Math.max(tol, 95 * (Number(it.scale) || 1));
+            const meta = SYMBOLS[it.symKey] || { name: '設備' };
+            const curW = Math.round((Number(it.wCm) || meta.wCm || 100) * (Number(it.scale) || 1));
+            const curH = Math.round((Number(it.hCm) || meta.hCm || 60) * (Number(it.scale) || 1));
+            const symR = Math.max(tol, Math.max(curW, curH) / (2 * getCmPerPx()) + 20);
             if (distPx(pt.x, pt.y, it.x, it.y) < symR) {
-              const name = (SYMBOLS[it.symKey] && SYMBOLS[it.symKey].name) || '設備';
-              const curPct = Math.round((Number(it.scale) || 1) * 100);
-              const inp = window.prompt(
-                `【${name}】請輸入操作：\n• 輸入百分比縮放大小（目前 ${curPct}%，例：120 或 80）\n• 輸入 r ＝ 旋轉 90°\n• 輸入 d 或 刪除 ＝ 刪除此設備`,
-                String(curPct)
-              );
+              const name = meta.name || '設備';
+              const is1D = ['DOOR', 'DDOOR', 'WIN', 'GLASS'].includes(it.symKey);
+              const is2D = Boolean(meta.hCm);
+              let promptMsg = '';
+              let defVal = '';
+              if (is1D) {
+                promptMsg = `【${name}】目前寬度 ${curW} cm\n• 直接輸入新寬度公分（例：100 或 180）\n• 輸入 r ＝ 旋轉 90°\n• 輸入 刪除 ＝ 刪除此元件`;
+                defVal = String(curW);
+              } else if (is2D) {
+                promptMsg = `【${name}】目前尺寸 ${curW}×${curH} cm\n• 直接輸入「寬x深」公分（例：160x80 或 300x120）\n• 輸入 r ＝ 旋轉 90°\n• 輸入 刪除 ＝ 刪除此設備`;
+                defVal = `${curW}x${curH}`;
+              } else {
+                const curPct = Math.round((Number(it.scale) || 1) * 100);
+                promptMsg = `【${name}】目前大小 ${curPct}%\n• 輸入 50~200 調整大小百分比\n• 輸入 r ＝ 旋轉 90°\n• 輸入 刪除 ＝ 刪除此圖例`;
+                defVal = String(curPct);
+              }
+              const inp = window.prompt(promptMsg, defVal);
               if (inp === null) return true;
               const v = inp.trim().toLowerCase();
               if (v === 'd' || v === 'del' || v === '刪除') {
@@ -1605,12 +1652,42 @@
                 it.rot = ((it.rot || 0) + 90) % 360;
                 persist(); redraw(false); showToast(`已旋轉「${name}」至 ${it.rot}°`); return true;
               }
+              if (is1D) {
+                const newW = parseCmInput(v);
+                if (newW && newW >= 20 && newW <= 1000) {
+                  it.wCm = Math.round(newW);
+                  it.scale = 1;
+                  persist(); redraw(false); showToast(`已修改「${name}」寬度為 ${it.wCm} cm`); return true;
+                }
+                showToast('請輸入有效寬度公分（20~1000）、r 或 刪除');
+                return true;
+              }
+              if (is2D) {
+                const m2 = v.match(/^(\d+(?:\.\d+)?)\s*[x×\*]\s*(\d+(?:\.\d+)?)$/);
+                if (m2) {
+                  const nw = parseFloat(m2[1]), nh = parseFloat(m2[2]);
+                  if (nw >= 20 && nh >= 20 && nw <= 1000 && nh <= 1000) {
+                    it.wCm = Math.round(nw);
+                    it.hCm = Math.round(nh);
+                    it.scale = 1;
+                    persist(); redraw(false); showToast(`已修改「${name}」為 ${it.wCm}×${it.hCm} cm`); return true;
+                  }
+                }
+                const singleW = parseCmInput(v);
+                if (singleW && singleW >= 20 && singleW <= 1000) {
+                  it.wCm = Math.round(singleW);
+                  it.scale = 1;
+                  persist(); redraw(false); showToast(`已修改「${name}」寬度為 ${it.wCm} cm`); return true;
+                }
+                showToast('請輸入「寬x深」（例：160x80）、r 或 刪除');
+                return true;
+              }
               const pctNum = parseFloat(v.replace('%', ''));
               if (pctNum >= 30 && pctNum <= 300) {
                 it.scale = pctNum / 100;
                 persist(); redraw(false); showToast(`已調整「${name}」大小為 ${Math.round(pctNum)}%`);
               } else {
-                showToast('請輸入 30~300 百分比、r（旋轉）或 刪除');
+                showToast('請輸入 30~300 百分比、r 或 刪除');
               }
               return true;
             }
@@ -1934,6 +2011,15 @@
         syncCanvasViewport(true);
         redraw(false);
       });
+      document.addEventListener('fullscreenchange', () => {
+        setTimeout(() => { syncCanvasViewport(true); redraw(false); }, 60);
+      });
+      if (window.ResizeObserver) {
+        new ResizeObserver(() => {
+          syncCanvasViewport(false);
+          redraw(false);
+        }).observe(document.getElementById('sheet-frame'));
+      }
 
       ['cad-site', 'cad-drawing-no', 'cad-scale', 'cad-grid-cm'].forEach(id => {
         document.getElementById(id).addEventListener('input', () => { persist(); redraw(false); });
