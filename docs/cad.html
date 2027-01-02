@@ -225,11 +225,14 @@
       text-overflow: ellipsis;
     }
 
-    /* Fullscreen Mode (點選圖紙放大全螢幕 — 純 CSS 100dvh，避免手機原生 Fullscreen 黑屏) */
+    /* Fullscreen Mode (點選圖紙放大全螢幕 — 純 CSS 鎖定，避免手機/WebView 黑屏) */
     body.cad-fullscreen {
       overflow: hidden;
       position: fixed;
-      inset: 0;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
       width: 100%;
       height: 100%;
       touch-action: none;
@@ -249,8 +252,7 @@
       z-index: 9999;
       background: #1e293b;
       width: 100%;
-      height: 100vh;
-      height: 100dvh;
+      height: 100%;
     }
     body.cad-fullscreen .status-pill {
       top: 10px;
@@ -327,25 +329,48 @@
     .fs-drawer-backdrop {
       display: none;
       position: fixed;
-      inset: 0;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
       z-index: 10018;
       background: rgba(2, 6, 23, 0.42);
     }
     body.cad-fullscreen.drawer-open .fs-drawer-backdrop { display: block; }
 
     body.cad-fullscreen .stage-wrap {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
       padding: 0;
       min-height: 0;
       width: 100%;
       height: 100%;
+      display: block;
+      background: #1e293b;
     }
     body.cad-fullscreen .sheet-frame {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
       max-width: none;
       width: 100%;
       height: 100%;
       aspect-ratio: auto;
       border-radius: 0;
       box-shadow: none;
+      background: #1e293b;
+    }
+    body.cad-fullscreen #cad-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
     }
     .fs-only { display: none !important; }
     body.cad-fullscreen .fs-only { display: inline-flex !important; }
@@ -405,7 +430,10 @@
     .cad-modal-backdrop {
       display: none;
       position: fixed;
-      inset: 0;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
       z-index: 10040;
       background: rgba(2, 6, 23, 0.65);
       align-items: center;
@@ -850,8 +878,12 @@
       function syncCanvasViewport(resetFit) {
         const frame = document.getElementById('sheet-frame');
         const rect = frame.getBoundingClientRect();
-        const w = Math.round(rect.width);
-        const h = Math.round(rect.height);
+        let w = Math.round(rect.width);
+        let h = Math.round(rect.height);
+        if (isFullscreen) {
+          if (w < 10) w = Math.round(window.innerWidth || document.documentElement.clientWidth || 390);
+          if (h < 10) h = Math.round(window.innerHeight || document.documentElement.clientHeight || 700);
+        }
         if (w < 10 || h < 10) return;
         displayW = w;
         displayH = h;
