@@ -212,18 +212,27 @@
       bottom: 10px;
       left: 10px;
       z-index: 10;
-      background: rgba(15, 23, 42, 0.84);
+      background: rgba(15, 23, 42, 0.86);
       color: #e2e8f0;
       border: 1px solid rgba(148, 163, 184, 0.35);
       padding: 4px 10px;
       border-radius: 999px;
       font-size: 11.5px;
       pointer-events: none;
+      max-width: calc(100% - 20px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    /* Fullscreen Mode (點選圖紙放大全螢幕) */
+    /* Fullscreen Mode (點選圖紙放大全螢幕 — 純 CSS 100dvh，避免手機原生 Fullscreen 黑屏) */
     body.cad-fullscreen {
       overflow: hidden;
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
     }
     body.cad-fullscreen #jy-suite-nav,
     body.cad-fullscreen .cad-topbar,
@@ -233,11 +242,24 @@
     }
     body.cad-fullscreen .cad-workspace {
       position: fixed;
-      inset: 0;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
       z-index: 9999;
-      background: #020617;
-      width: 100vw;
+      background: #1e293b;
+      width: 100%;
       height: 100vh;
+      height: 100dvh;
+    }
+    body.cad-fullscreen .status-pill {
+      top: 10px;
+      bottom: auto;
+      left: 10px;
+    }
+    body.cad-fullscreen .toast {
+      top: 44px;
+      bottom: auto;
     }
     body.cad-fullscreen .ribbon {
       position: fixed;
@@ -798,20 +820,53 @@
       let viewPanX = 0;
       let viewPanY = 0;
 
+      let savedScrollY = 0;
+
+      function clampPan() {
+        if (!Number.isFinite(fitZoom) || fitZoom <= 0) {
+          fitZoom = Math.min(Math.max(100, displayW) / W, Math.max(100, displayH) / H);
+        }
+        const minZ = Math.max(0.15, fitZoom * 0.5);
+        const maxZ = Math.max(2.5, fitZoom * 6.0);
+        if (!Number.isFinite(viewZoom) || viewZoom <= 0) viewZoom = fitZoom;
+        viewZoom = Math.max(minZ, Math.min(maxZ, viewZoom));
+        const sheetW = W * viewZoom;
+        const sheetH = H * viewZoom;
+        const marginX = Math.min(sheetW * 0.35, displayW * 0.35);
+        const marginY = Math.min(sheetH * 0.35, displayH * 0.35);
+        if (!Number.isFinite(viewPanX) || !Number.isFinite(viewPanY)) {
+          viewPanX = (displayW - sheetW) / 2;
+          viewPanY = (displayH - sheetH) / 2;
+          return;
+        }
+        const minPanX = marginX - sheetW;
+        const maxPanX = displayW - marginX;
+        const minPanY = marginY - sheetH;
+        const maxPanY = displayH - marginY;
+        viewPanX = Math.max(minPanX, Math.min(maxPanX, viewPanX));
+        viewPanY = Math.max(minPanY, Math.min(maxPanY, viewPanY));
+      }
+
       function syncCanvasViewport(resetFit) {
         const frame = document.getElementById('sheet-frame');
         const rect = frame.getBoundingClientRect();
-        if (rect.width < 10 || rect.height < 10) return;
-        displayW = rect.width;
-        displayH = rect.height;
+        const w = Math.round(rect.width);
+        const h = Math.round(rect.height);
+        if (w < 10 || h < 10) return;
+        displayW = w;
+        displayH = h;
         dpr = Math.min(2, window.devicePixelRatio || 1);
-        canvas.width = Math.round(displayW * dpr);
-        canvas.height = Math.round(displayH * dpr);
+        const targetW = Math.round(displayW * dpr);
+        const targetH = Math.round(displayH * dpr);
+        if (canvas.width !== targetW) canvas.width = targetW;
+        if (canvas.height !== targetH) canvas.height = targetH;
         fitZoom = Math.min(displayW / W, displayH / H);
-        if (resetFit) {
+        if (resetFit || !Number.isFinite(viewZoom) || viewZoom <= 0) {
           viewZoom = fitZoom;
           viewPanX = (displayW - W * viewZoom) / 2;
           viewPanY = (displayH - H * viewZoom) / 2;
+        } else {
+          clampPan();
         }
       }
 
@@ -1007,19 +1062,21 @@
 
       function enterFullscreen() {
         if (isFullscreen) return;
+        savedScrollY = window.scrollY || document.documentElement.scrollTop || 0;
         isFullscreen = true;
         document.body.classList.add('cad-fullscreen');
         closeDrawer();
         document.getElementById('btn-canvas-fs').style.display = 'none';
-        try {
-          if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
-            document.documentElement.requestFullscreen().catch(() => {});
-          }
-        } catch (_) {}
-        requestAnimationFrame(() => {
+        try { window.scrollTo(0, 0); } catch (_) {}
+        const settle = () => {
+          if (!isFullscreen) return;
           syncCanvasViewport(true);
           redraw(false);
-        });
+        };
+        settle();
+        requestAnimationFrame(settle);
+        setTimeout(settle, 80);
+        setTimeout(settle, 250);
         showToast('已全螢幕（短按元件可選取刪除 · 左右邊緣拉出工具列 · 雙指縮放）');
       }
 
@@ -1037,6 +1094,7 @@
         requestAnimationFrame(() => {
           syncCanvasViewport(true);
           redraw(false);
+          try { window.scrollTo(0, savedScrollY); } catch (_) {}
         });
       }
 
@@ -1567,6 +1625,7 @@
           if (r.width >= 10 && r.height >= 10 && (Math.abs(r.width - displayW) > 1 || Math.abs(r.height - displayH) > 1)) {
             syncCanvasViewport(false);
           }
+          clampPan();
         }
         ctx.save();
         if (forExport) {
@@ -1574,7 +1633,7 @@
           ctx.clearRect(0, 0, W, H);
         } else {
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          ctx.fillStyle = '#0f172a';
+          ctx.fillStyle = '#1e293b';
           ctx.fillRect(0, 0, displayW, displayH);
           ctx.translate(viewPanX, viewPanY);
           ctx.scale(viewZoom, viewZoom);
@@ -2423,7 +2482,7 @@
           twoFingerActive = true;
           const p0 = getCanvasCoords(ev.touches[0].clientX, ev.touches[0].clientY);
           const p1 = getCanvasCoords(ev.touches[1].clientX, ev.touches[1].clientY);
-          pinchStartDist = Math.hypot(p1.x - p0.x, p1.y - p0.y) || 1;
+          pinchStartDist = Math.max(24, Math.hypot(p1.x - p0.x, p1.y - p0.y));
           pinchStartZoom = viewZoom;
           const midX = (p0.x + p1.x) / 2;
           const midY = (p0.y + p1.y) / 2;
@@ -2954,9 +3013,15 @@
       });
 
       window.addEventListener('resize', () => {
-        syncCanvasViewport(true);
+        syncCanvasViewport(!isFullscreen);
         redraw(false);
       });
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', () => {
+          syncCanvasViewport(false);
+          redraw(false);
+        });
+      }
       document.addEventListener('fullscreenchange', () => {
         setTimeout(() => { syncCanvasViewport(true); redraw(false); }, 60);
       });
